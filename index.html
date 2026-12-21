@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>台北公車 3D 追查 V17</title>
+<title>台北公車 3D 追查 V18</title>
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
@@ -104,18 +104,20 @@
   .pr .s.in{background:#dcf7e8;color:#2f9e6a}
   .pr .x{color:var(--mut);padding:0 3px;font-size:12px}
   .pr .x:hover{color:var(--acc)}
-  #stat{margin-top:10px;font-size:12.5px;color:var(--mut);line-height:1.6;background:var(--soft);border-radius:14px;padding:7px 10px}
+  #stat{margin-top:8px;font-size:12.5px;color:var(--mut);line-height:1.55;background:var(--soft);border-radius:12px;padding:6px 10px}
   #stat b{color:var(--fg)}
   .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:1px}
-  #jamBox{margin-top:8px;font-size:12.5px;color:var(--mut);line-height:1.6;background:#fff1ea;border-radius:14px;padding:7px 10px}
+  #jamBox{margin-top:6px;font-size:12.5px;color:var(--mut);line-height:1.55;background:#fff1ea;border-radius:12px;padding:6px 10px}
   #jamBox:empty{display:none}
   .jsp{color:#e0694a;text-decoration:underline;cursor:pointer}
   #banner{display:none;margin-top:6px;font-size:12px;background:#fff1d6;color:#a2641a;border-radius:12px;padding:7px 10px;line-height:1.5}
-  #bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
-  #bar button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;font-size:11px;background:#fff;box-shadow:var(--sh);border-radius:14px}
+  #bar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+  #bar button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;font-size:10.5px;background:#fff;box-shadow:var(--sh);border-radius:12px;min-width:0}
+  #bar button.on{background:#fff1ea;box-shadow:0 0 0 2px #ffc9a8;color:#c0563a;font-weight:700}
+  .sep{color:#d8c6b6}.ago{color:#bba696;font-size:11.5px}
   #bar button.acc{background:linear-gradient(135deg,#ffa27f,#ff7f8a);color:#fff}
-  #bar button span{font-size:16px;line-height:1.1}
-  #note{margin-top:8px;font-size:11px;color:#bba696}
+  #bar button span{font-size:16px;line-height:1.15}
+  #note{margin-top:6px;font-size:10.5px;color:#c4b2a3;text-align:center}
   #top.fold #body,#top.fold #bar,#top.fold #note{display:none}
   #card{display:none;right:12px;bottom:28px;width:min(290px,calc(100vw - 24px));padding:14px 16px}
   #card .rt{font-size:24px;font-weight:800;color:#e0694a;line-height:1.1;background:none;box-shadow:none;padding:0}
@@ -126,7 +128,10 @@
   #card .btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
   #card .btns button{padding:7px 10px;font-size:13px}
   #legend{left:12px;bottom:28px;padding:8px 12px;font-size:12px;color:var(--mut);border-radius:16px}
-  @media (max-width:700px){#legend{display:none}#card{right:10px;left:10px;width:auto;bottom:16px}}
+  @media (max-width:700px){#legend{display:none}#card{right:10px;left:10px;width:auto;bottom:16px}
+    #top{top:8px;left:8px;width:calc(100vw - 16px);padding:10px 11px;border-radius:20px;max-height:calc(100vh - 16px)}
+    .hd{margin-bottom:6px}#tabs{margin-bottom:8px}.tab{padding:6px 0}
+    input[type=text]{padding:7px 11px}.pl{padding:9px 10px}}
   .me-dot{width:18px;height:18px;border-radius:50%;background:#4a9ad8;border:3px solid #fff;box-shadow:0 0 0 7px rgba(74,154,216,.25)}
   #top::-webkit-scrollbar,#pList::-webkit-scrollbar{width:6px}
   #top::-webkit-scrollbar-thumb,#pList::-webkit-scrollbar-thumb{background:#ecd9c8;border-radius:9px}
@@ -139,7 +144,7 @@
 
 <div id="top" class="panel">
   <div class="hd">
-    <h1>🚌 台北公車 3D <span class="ver">V17</span></h1>
+    <h1>🚌 台北公車 3D <span class="ver">V18</span></h1>
     <button id="fold" class="ic" title="收合／展開">▾</button>
   </div>
   <div id="body">
@@ -173,13 +178,13 @@
   <div id="bar">
     <button id="home" title="回到看整個台北"><span>🏠</span>主頁</button>
     <button id="refresh" class="acc" title="立即抓最新資料"><span>⟳</span>更新</button>
-    <button id="me" title="定位我的位置，列出離我最近的車"><span>📍</span>我的位置</button>
+    <button id="me" title="定位我的位置"><span>📍</span>定位</button>
     <button id="view" title="俯視／立體切換"><span>🧊</span>視角</button>
-    <button id="north" title="地圖轉回正北（上面就是北）"><span>🧭</span>回正</button>
-    <button id="jamBtn" title="看哪裡在塞車"><span>🚦</span>塞車：關</button>
-    <button id="wxBtn" title="開啟／關閉天氣狀況（下雨動畫）"><span>🌧</span>天氣：開</button>
+    <button id="north" title="地圖轉回正北"><span>🧭</span>回正</button>
+    <button id="jamBtn" title="看哪裡在塞車（開／關）"><span>🚦</span>塞車</button>
+    <button id="wxBtn" title="天氣下雨動畫（開／關）"><span>🌧</span>天氣</button>
   </div>
-  <div id="note">公車和塞車每 15 秒、天氣每 5 分鐘自動更新；如果「資料時間」看起來不對，請按「更新」。</div>
+  <div id="note">資料會自動更新；時間不對請按「更新」</div>
 </div>
 
 <div id="card" class="panel">
@@ -205,7 +210,7 @@
 
 <script>
 (() => {
-  const VERSION = 'V17';
+  const VERSION = 'V18';
   const DEFAULT_API = 'https://taipei-bus.h947h947.workers.dev';
   const LS_KEY = 'tpbus3d_api';
   let API = (localStorage.getItem(LS_KEY) || DEFAULT_API).replace(/\/+$/, '');
@@ -810,15 +815,12 @@
 
   function updateStat() {
     const total = buses.size, shown = draw.shown ?? total;
-    let unnamed = 0;
-    if (mode === 'live' && Object.keys(routeNames).length) for (const st of buses.values()) if (!routeNames[String(st.r)]) unnamed++;
-    const src = mode === 'live'
-      ? `<span class="dot" style="background:var(--ok)"></span>真實資料`
-      : `<span class="dot" style="background:var(--warn)"></span>模擬資料`;
+    const d = lastDataTime || lastOk;
+    const hm = d ? d.toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—';
+    const dot = `<span class="dot" style="background:${mode === 'live' ? 'var(--ok)' : 'var(--warn)'}"></span>`;
     $('stat').innerHTML =
-      `${src}・路上 <b>${total}</b> 台${terms.length ? `・符合 <b>${shown}</b> 台` : ''}<br>` +
-      `資料時間 <b>${fmtTime(lastDataTime || lastOk)}</b>（${ago(lastDataTime || lastOk)}）` + wxLine() +
-      (unnamed ? `<br><span style="font-size:11.5px">（有 ${unnamed} 台車沒有路線名稱，搜不到）</span>` : '');
+      `${dot}<b>${terms.length ? shown + '</b> / ' + total : total + '</b>'} 台${mode === 'live' ? '' : '（模擬）'}` +
+      `<span class="sep">・</span>${hm}<span class="ago">（${ago(d)}）</span>` + wxLine();
   }
   function banner(html) { const b = $('banner'); b.innerHTML = html; b.style.display = html ? 'block' : 'none'; }
 
@@ -1456,14 +1458,27 @@
   let jamOn = false, jamSpots = [];
   try { jamOn = localStorage.getItem('tpbus3d_jam') === '1'; } catch (e) {}
   // 每台車最近 5 分鐘走過的位置，算「平均時速」（停站一下不算塞，要一段時間都慢才算）
+  // 總站（每條路線的第一站、最後一站）附近 250 公尺內的車不算：在等發車，不是塞車
+  let termGrid = null;
+  function buildTerminals() {
+    if (termGrid || !byRD) return;
+    termGrid = new Set();
+    for (const arr of byRD.values()) {
+      for (const s of [arr[0], arr[arr.length - 1]]) if (s)
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++)
+          termGrid.add((Math.floor(s.lat / 0.0025) + dy) + ',' + (Math.floor(s.lon / 0.0025) + dx));
+    }
+  }
+  function nearTerminal(p) { return termGrid && termGrid.has(Math.floor(p[1] / 0.0025) + ',' + Math.floor(p[0] / 0.0025)); }
   function busAvgKmh(s) {
     const h = s.hist; if (!h || h.length < 3) return null;
     const span = (h[h.length - 1][0] - h[0][0]) / 1000;
     if (span < 75) return null;
-    let d = 0;
-    for (let i = 1; i < h.length; i++) d += distM([h[i - 1][1], h[i - 1][2]], [h[i][1], h[i][2]]);
-    if (span >= 240 && d < 30) return null;   // 一直停著（多半在總站休息），不算
-    return d / span * 3.6;
+    // 用「頭尾直線距離」算，GPS 原地飄移不會被算成有在動
+    const d = distM([h[0][1], h[0][2]], [h[h.length - 1][1], h[h.length - 1][2]]);
+    if (span >= 180 && d < 40) return null;   // 幾乎沒動（多半在休息），不算
+    const v = d / span * 3.6;
+    return v < 1.2 ? null : v;
   }
   function jamWeight(v) { return v < 4 ? 1 : v < 8 ? 0.8 : v < 12 ? 0.45 : v < 18 ? 0.15 : 0.02; }
   function updateJam() {
@@ -1471,8 +1486,10 @@
     if (!jamOn) { map.getSource('jam').setData(fc([])); $('jamBox').innerHTML = ''; return; }
     const feats = [], cells = new Map(); let valid = 0, slow = 0;
     const now = performance.now();
+    buildTerminals();
     for (const s of buses.values()) {
       const v = busAvgKmh(s); if (v == null) continue;
+      if (nearTerminal(s.to)) continue;
       valid++; if (v < 8) slow++;
       const w = jamWeight(v), p = posOf(s, now);
       feats.push({ type: 'Feature', geometry: { type: 'Point', coordinates: p }, properties: { w } });
@@ -1499,12 +1516,12 @@
   }
   function renderJam(valid, slow) {
     const box = $('jamBox');
-    if (valid < 30) { box.innerHTML = '🚦 塞車：資料收集中，大約 2 分鐘後會比較準'; return; }
+    if (valid < 30) { box.innerHTML = '🚦 收集中，約 2 分鐘'; return; }
     const pct = Math.round(slow / valid * 100);
-    const word = pct < 12 ? '<b style="color:#2f9e6a">大致順暢</b>' : pct < 22 ? '<b style="color:#c98a12">有點塞</b>' : '<b style="color:#d65a5a">很塞</b>';
-    let html = `🚦 整體${word}：路上公車有 ${pct}% 開得很慢（時速不到 8 公里）`;
-    if (jamSpots.length) html += '<br>最塞：' + jamSpots.map((s, i) =>
-      `<span class="jsp" data-i="${i}">${esc(s.name ? s.name + ' 一帶' : '紅色區域 ' + (i + 1))}</span>`).join('、');
+    const word = pct < 12 ? '<b style="color:#2f9e6a">順暢</b>' : pct < 22 ? '<b style="color:#c98a12">有點塞</b>' : '<b style="color:#d65a5a">很塞</b>';
+    let html = `🚦 ${word}<span class="ago">（${pct}% 公車龜速）</span>`;
+    if (jamSpots.length) html += '<br>' + jamSpots.slice(0, 3).map((s, i) =>
+      `<span class="jsp" data-i="${i}">${esc(s.name || '紅區 ' + (i + 1))}</span>`).join('、');
     box.innerHTML = html;
   }
   $('jamBox').addEventListener('click', e => {
@@ -1514,8 +1531,7 @@
   function setJam(on) {
     jamOn = on;
     try { localStorage.setItem('tpbus3d_jam', on ? '1' : ''); } catch (e) {}
-    $('jamBtn').innerHTML = `<span>🚦</span>塞車：${on ? '開' : '關'}`;
-    $('jamBtn').style.outline = on ? '2px solid #ffc9a8' : '';
+    $('jamBtn').classList.toggle('on', on);
     if (on && !STOPS) ensureStops().then(updateJam).catch(() => {});   // 站名用來說「哪裡」塞
     updateJam();
   }
@@ -1586,23 +1602,15 @@
   function rainWord(mm) { return mm < 0.1 ? '沒有下雨' : mm < 2 ? '小雨' : mm < 10 ? '中雨' : '大雨'; }
   function wxLine() {
     if (rainMode === 'off') return '';
-    let t = '<br>天氣：';
-    if (!wxAt) t += '讀取中…';
-    else {
-      const c = map.getCenter(), mm = rainAt(c.lng, c.lat);
-      t += `畫面中間這一帶 <b>${rainWord(mm)}</b>${mm >= 0.1 ? `（每小時約 ${mm.toFixed(1)} 毫米）` : ''}`;
-      const wet = wx.filter(p => p.mm >= 0.1).length;
-      if (wet && mm < 0.1) t += wxSrc === 'cwa' ? `，附近有 ${wet} 個雨量站在下雨` : `，台北有 ${Math.round(wet / wx.length * 100)}% 的區域在下雨`;
-      t += wxSrc === 'cwa' ? `<span style="color:var(--mut)">（氣象署 ${wx.length} 個雨量站實測）</span>` : '<span style="color:var(--mut)">（預報估計）</span>';
-    }
-    return t;
+    if (!wxAt) return '<br>天氣讀取中…';
+    const c = map.getCenter(), mm = rainAt(c.lng, c.lat);
+    return mm < 0.1 ? '<br>☁️ 這一帶沒下雨' : `<br>🌧 這一帶<b>${rainWord(mm)}</b>（每小時 ${mm.toFixed(1)} 毫米）`;
   }
   function setRainMode(m) {
     rainMode = m;
     try { localStorage.setItem('tpbus3d_rain', rainMode); } catch (e) {}
     const on = rainMode !== 'off';
-    $('wxBtn').innerHTML = `<span>${on ? '🌧' : '🌂'}</span>天氣：${on ? '開' : '關'}`;
-    $('wxBtn').style.outline = on ? '2px solid #bfe0f7' : '';
+    $('wxBtn').classList.toggle('on', on);
     rainGridAt = 0; updateStat();
   }
   $('wxBtn').onclick = () => setRainMode(rainMode === 'off' ? 'auto' : 'off');
