@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>台北公車 3D 追查 V19</title>
+<title>台北公車 3D 追查 V22</title>
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
@@ -132,6 +132,9 @@
     #top{top:8px;left:8px;width:calc(100vw - 16px);padding:10px 11px;border-radius:20px;max-height:calc(100vh - 16px)}
     .hd{margin-bottom:6px}#tabs{margin-bottom:8px}.tab{padding:6px 0}
     input[type=text]{padding:7px 11px}.pl{padding:9px 10px}}
+  #toast{position:absolute;left:50%;bottom:90px;transform:translate(-50%,20px);background:rgba(74,55,40,.9);color:#fff;font-size:13.5px;padding:8px 16px;border-radius:99px;z-index:9;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  body.night{background:#0f1631}
   .me-dot{width:18px;height:18px;border-radius:50%;background:#4a9ad8;border:3px solid #fff;box-shadow:0 0 0 7px rgba(74,154,216,.25)}
   #top::-webkit-scrollbar,#pList::-webkit-scrollbar{width:6px}
   #top::-webkit-scrollbar-thumb,#pList::-webkit-scrollbar-thumb{background:#ecd9c8;border-radius:9px}
@@ -144,7 +147,7 @@
 
 <div id="top" class="panel">
   <div class="hd">
-    <h1>🚌 台北公車 3D <span class="ver">V19</span></h1>
+    <h1>🚌 台北公車 3D <span class="ver">V22</span></h1>
     <button id="fold" class="ic" title="收合／展開">▾</button>
   </div>
   <div id="body">
@@ -187,6 +190,8 @@
   <div id="note">資料會自動更新；時間不對請按「更新」</div>
 </div>
 
+<div id="toast"></div>
+
 <div id="card" class="panel">
   <div class="rt" id="cRt">—</div>
   <div class="sub" id="cSub">—</div>
@@ -210,14 +215,14 @@
 
 <script>
 (() => {
-  const VERSION = 'V19';
+  const VERSION = 'V22';
   const DEFAULT_API = 'https://taipei-bus.h947h947.workers.dev';
   const LS_KEY = 'tpbus3d_api';
   let API = (localStorage.getItem(LS_KEY) || DEFAULT_API).replace(/\/+$/, '');
   const POLL_MS = 15000;
   const STALE_MIN = 10;            // 超過 10 分鐘沒更新的車不顯示
   const SIZE = 2.2;                // 立體公車基本放大倍率
-  const HOME = { center: [121.535, 25.050], zoom: 12.6, pitch: 50, bearing: -15 };
+  const HOME = { center: [121.535, 25.050], zoom: 12.6, pitch: 0, bearing: 0 };   // 內定：上面是北、從正上方看
   const MODEL_ZOOM = 15.5;         // 拉近到這裡，全部換成立體公車
   const FILTER_3D_MAX = 150;       // 有搜尋、且車數不多時，遠看也用立體公車
   const FILTER_3D_ZOOM = 13;
@@ -666,6 +671,7 @@
       screenPts.push({ id: st.id, x: sp.x, y: sp.y });
     }
     list.sort((a, b) => a.ord - b.ord || a.y - b.y);
+    if (themeT > 0.05) drawNightLights(list, now, sc, cosP, bear, themeT);
     if (!use3D) {
       for (const it of list) {
         const col = busColor(it.st), spr = sprite(col.c, it.sel || it.pin);
@@ -689,8 +695,8 @@
       const l1 = it.pin || it.sel ? `${name}・${it.st.id}` : name;
       const yOff = use3D ? 34 : 22;
       bx.font = `${it.pin || it.sel ? 700 : 600} 12.5px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
-      bx.lineWidth = 3.5; bx.strokeStyle = cute ? '#ffffff' : (it.pin || it.sel ? '#000' : '#fff');
-      bx.fillStyle = cute ? '#5b4636' : (it.pin || it.sel ? '#fff' : '#111');
+      bx.lineWidth = 3.5; bx.strokeStyle = themeT > 0.5 ? '#0f1631' : '#ffffff';
+      bx.fillStyle = themeT > 0.5 ? '#fff6d8' : '#5b4636';
       bx.strokeText(l1, it.x, it.y - yOff - (v ? 13 : 0)); bx.fillText(l1, it.x, it.y - yOff - (v ? 13 : 0));
       if (v) {
         bx.font = `500 11px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
@@ -708,37 +714,7 @@
       map.setPaintProperty(id, prop, val);
     } catch (e) {}
   }
-  function applyCute(on) {
-    const st = map.getStyle(), layers = (st && st.layers) || [];
-    if (!on) {
-      for (const [k, v] of origPaint) { const i = k.lastIndexOf('|'); try { map.setPaintProperty(k.slice(0, i), k.slice(i + 1), v); } catch (e) {} }
-      return;
-    }
-    const PASTEL = ['match', ['%', ['floor', ['coalesce', ['get', 'render_height'], 10]], 5],
-      0, '#ffd6e0', 1, '#ffe9b5', 2, '#d6efff', 3, '#e4dbff', '#d9f5d3'];
-    for (const ly of layers) {
-      const id = ly.id;
-      if (id.startsWith('bus-')) continue;
-      if (ly.type === 'background') setP(id, 'background-color', '#fff4e2');
-      else if (ly.type === 'fill') {
-        if (/water|ocean|lake|river/i.test(id)) setP(id, 'fill-color', '#8fd6ff');
-        else if (/park|grass|wood|forest|scrub|wetland|cemetery|pitch|garden|green|landcover/i.test(id)) setP(id, 'fill-color', '#c3eea6');
-        else if (/building/i.test(id)) setP(id, 'fill-color', '#ffe0c7');
-        else if (/landuse|residential|aeroway|sand/i.test(id)) setP(id, 'fill-color', '#fdebd5');
-      } else if (ly.type === 'line') {
-        if (/waterway|river|stream|canal/i.test(id)) setP(id, 'line-color', '#8fd6ff');
-        else if (/casing/i.test(id)) setP(id, 'line-color', '#f2c9a6');
-        else if (/motorway|trunk/i.test(id)) setP(id, 'line-color', '#ffc46b');
-        else if (/primary|secondary/i.test(id)) setP(id, 'line-color', '#ffe38f');
-        else if (/road|street|minor|tertiary|service|highway|bridge|tunnel/i.test(id)) setP(id, 'line-color', '#ffffff');
-        else if (/rail|transit/i.test(id)) setP(id, 'line-color', '#c9b8ff');
-      } else if (ly.type === 'fill-extrusion') {
-        setP(id, 'fill-extrusion-color', PASTEL); setP(id, 'fill-extrusion-opacity', 0.92);
-      } else if (ly.type === 'symbol') {
-        setP(id, 'text-color', '#6b4f3a'); setP(id, 'text-halo-color', '#ffffff'); setP(id, 'text-halo-width', 2);
-      }
-    }
-  }
+  function applyCute(on) { applyTheme(themeT, true); }
 
   // ---------- 立體公車幾何 ----------
   function boxPoly(p, az, x0, x1, hw) {
@@ -962,7 +938,7 @@
     hit.forEach(s => b.extend(s.cur || s.to));
     if (myPos && distM(myPos, hit[0].cur || hit[0].to) < 20000) b.extend(myPos);
     const left = window.innerWidth > 700 ? 350 : 40;
-    map.fitBounds(b, { padding: { top: 80, bottom: 60, left, right: 60 }, maxZoom: 16.5, pitch: 55, duration: 1000 });
+    map.fitBounds(b, { padding: { top: 80, bottom: 60, left, right: 60 }, maxZoom: 16.5, duration: 1000 });
   }
 
   // 搜尋的號碼如果有好幾條不同路線，在標籤下面列出（起點>終點）各幾台
@@ -1067,7 +1043,7 @@
   $('refresh').onclick = () => { mode = 'live'; poll(true); };
   $('north').onclick = () => {
     if (follow) { follow = false; $('cFollow').textContent = '跟著這台車'; }   // 跟車時會一直轉，先停掉
-    map.easeTo({ bearing: 0, duration: 600 });
+    map.easeTo({ bearing: 0, pitch: 0, duration: 600 });
   };
   $('view').onclick = () => map.easeTo({ pitch: map.getPitch() > 20 ? 0 : 60, duration: 700 });
   $('fold').onclick = () => {
@@ -1079,14 +1055,14 @@
 
   $('me').onclick = () => {
     if (!navigator.geolocation) return alert('這個瀏覽器不支援定位');
-    if (myPos) { map.flyTo({ center: myPos, zoom: 15.5, pitch: 55 }); return; }
+    if (myPos) { map.flyTo({ center: myPos, zoom: 15.5 }); return; }
     const setMe = (p, fly) => {
       myPos = [p.coords.longitude, p.coords.latitude];
       if (!meMarker) {
         const el = document.createElement('div'); el.className = 'me-dot';
         meMarker = new maplibregl.Marker({ element: el }).setLngLat(myPos).addTo(map);
       } else meMarker.setLngLat(myPos);
-      if (fly) map.flyTo({ center: myPos, zoom: 15.5, pitch: 55 });
+      if (fly) map.flyTo({ center: myPos, zoom: 15.5 });
       renderNear();
     };
     navigator.geolocation.getCurrentPosition(
@@ -1559,6 +1535,124 @@
     }, map.getLayer('bus-shadow') ? 'bus-shadow' : undefined);
     setJam(jamOn);
   });
+
+  // ---------- 早晚自動切換（照台北的太陽位置，黃昏、清晨慢慢變） ----------
+  // themeT：0＝白天，1＝夜晚，中間是黃昏／清晨的過渡
+  let themeT = 0, themeApplied = -1, previewHour = null;
+  // 太陽在台北的高度（度）。用的是世界標準時間換算，手機時區設在哪都一樣照台灣的天色
+  function sunAlt(date, lat, lon) {
+    const rad = Math.PI / 180, d = (date.getTime() - Date.UTC(2000, 0, 1, 12)) / 86400000;
+    const g = (357.529 + 0.98560028 * d) * rad, q = 280.459 + 0.98564736 * d;
+    const L = (q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * rad, e = (23.439 - 0.00000036 * d) * rad;
+    const RA = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L));
+    const GMST = ((18.697374558 + 24.06570982441908 * d) % 24 + 24) % 24, H = (GMST * 15 + lon) * rad - RA;
+    return Math.asin(Math.sin(lat * rad) * Math.sin(dec) + Math.cos(lat * rad) * Math.cos(dec) * Math.cos(H)) / rad;
+  }
+  function taipeiNow() {
+    if (previewHour == null) return new Date();
+    const n = new Date(), tw = new Date(n.getTime() + 8 * 3600000);   // 台灣今天的日期
+    return new Date(Date.UTC(tw.getUTCFullYear(), tw.getUTCMonth(), tw.getUTCDate()) + (previewHour - 8) * 3600000);
+  }
+  // 太陽高 6 度以上＝白天；-6 度以下＝夜晚；中間（大約日落前後 50 分鐘）慢慢變
+  function calcThemeT() {
+    const a = sunAlt(taipeiNow(), 25.05, 121.53);
+    return Math.max(0, Math.min(1, (6 - a) / 12));
+  }
+  const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  function mix0(a, b, t) { const A = hx(a), B = hx(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
+  // 黃昏／清晨時染一點晚霞的橘粉色，中間不會變成灰灰的
+  function mix(a, b, t) { return mix0(mix0(a, b, t), '#ff8f6b', 0.28 * Math.sin(Math.PI * t)); }
+  const BLD_DAY = ['#ffd6e0', '#ffe9b5', '#d6efff', '#e4dbff', '#d9f5d3'];
+  const BLD_NIGHT = ['#262e57', '#2f3766', '#3b3462', '#5a4868', '#2b3b6b'];
+  // 每一類圖層：[屬性, 白天, 夜晚]
+  function themeRules(ly) {
+    const id = ly.id;
+    if (/^(bus-|jam|plan)/.test(id)) return null;
+    if (ly.type === 'background') return [['background-color', '#fff4e2', '#0f1631']];
+    if (ly.type === 'fill') {
+      if (/water|ocean|lake|river/i.test(id)) return [['fill-color', '#8fd6ff', '#15305a']];
+      if (/park|grass|wood|forest|scrub|wetland|cemetery|pitch|garden|green|landcover/i.test(id)) return [['fill-color', '#c3eea6', '#173029']];
+      if (/building/i.test(id)) return [['fill-color', '#ffe0c7', '#232a4f']];
+      return [['fill-color', '#fdebd5', '#141b38']];
+    }
+    if (ly.type === 'line') {
+      if (/waterway|river|stream|canal/i.test(id)) return [['line-color', '#8fd6ff', '#1d3d6e']];
+      if (/casing/i.test(id)) return [['line-color', '#f2c9a6', '#0f1631']];
+      if (/motorway|trunk/i.test(id)) return [['line-color', '#ffc46b', '#ffb24d'], ['line-blur', 0, 1.2]];
+      if (/primary|secondary/i.test(id)) return [['line-color', '#ffe38f', '#d98d40'], ['line-blur', 0, 0.8]];
+      if (/road|street|minor|tertiary|service|highway|bridge|tunnel/i.test(id)) return [['line-color', '#ffffff', '#3a4472']];
+      if (/rail|transit/i.test(id)) return [['line-color', '#c9b8ff', '#7a68c8']];
+      return null;
+    }
+    if (ly.type === 'fill-extrusion') return [['bld'], ['fill-extrusion-opacity', 0.92, 0.95]];
+    if (ly.type === 'symbol') return [['text-color', '#6b4f3a', '#cdd6ff'], ['text-halo-color', '#ffffff', '#0f1631'], ['text-halo-width', 2, 1.6], ['icon-opacity', 1, 0.6]];
+    return null;
+  }
+  function applyTheme(t, force) {
+    if (!map.isStyleLoaded()) return;
+    if (!force && Math.abs(t - themeApplied) < 0.02) return;
+    themeApplied = t;
+    const lerp = (a, b) => typeof a === 'number' ? a + (b - a) * t : mix(a, b, t);
+    for (const ly of (map.getStyle().layers || [])) {
+      const rules = themeRules(ly); if (!rules) continue;
+      for (const r of rules) {
+        if (r[0] === 'bld') {
+          const m = ['match', ['%', ['floor', ['coalesce', ['get', 'render_height'], 10]], 5]];
+          for (let i = 0; i < 4; i++) m.push(i, mix(BLD_DAY[i], BLD_NIGHT[i], t));
+          m.push(mix(BLD_DAY[4], BLD_NIGHT[4], t));
+          setP(ly.id, 'fill-extrusion-color', m);
+        } else setP(ly.id, r[0], lerp(r[1], r[2]));
+      }
+    }
+    if (map.getLayer('jam-veil')) map.setPaintProperty('jam-veil', 'fill-color', mix('#fffdf8', '#0b1028', t));
+    try { map.setSky({ 'sky-color': mix('#bfe6ff', '#0b1230', t), 'horizon-color': mix('#fff4e2', '#2a2f63', t), 'fog-color': mix('#fff4e2', '#141a3a', t) }); } catch (e) {}
+    document.body.style.background = mix('#fff4e2', '#0f1631', t);
+  }
+  function updateTheme(force) { themeT = calcThemeT(); applyTheme(themeT, force); }
+  map.on('load', () => { updateTheme(true); setInterval(() => updateTheme(false), 60000); });
+
+  // 夜裡公車的光：車身下一圈光暈、車頭燈、拖一小段光軌
+  const glowSprites = new Map();
+  function glowSprite(col) {
+    let c = glowSprites.get(col); if (c) return c;
+    c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, col); gr.addColorStop(0.35, col.replace('hsl(', 'hsla(').replace(')', ',0.45)')); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64); glowSprites.set(col, c); return c;
+  }
+  const coneSprite = (() => {
+    const c = document.createElement('canvas'); c.width = 40; c.height = 64;
+    const g = c.getContext('2d'), gr = g.createLinearGradient(0, 64, 0, 0);
+    gr.addColorStop(0, 'rgba(255,244,190,0.95)'); gr.addColorStop(1, 'rgba(255,244,190,0)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(14, 64); g.lineTo(26, 64); g.lineTo(40, 0); g.lineTo(0, 0); g.closePath(); g.fill();
+    return c;
+  })();
+  function drawNightLights(list, now, sc, cosP, bear, k) {
+    const many = list.length > 1200, gs = (use3D ? 42 : 24) * sc;
+    bx.globalCompositeOperation = 'lighter';
+    bx.lineCap = 'round';
+    for (const it of list) {
+      const col = busColor(it.st).c;
+      if (!many) {   // 光軌：從上一次回報的位置拉到現在
+        const fp = map.project(it.st.from), dx = it.x - fp.x, dy = it.y - fp.y;
+        if (dx * dx + dy * dy < 160000) {
+          const gr = bx.createLinearGradient(fp.x, fp.y, it.x, it.y);
+          gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, col);
+          bx.globalAlpha = 0.5 * k; bx.strokeStyle = gr; bx.lineWidth = 3.2 * sc;
+          bx.beginPath(); bx.moveTo(fp.x, fp.y); bx.lineTo(it.x, it.y); bx.stroke();
+        }
+      }
+      bx.globalAlpha = 0.6 * k; bx.drawImage(glowSprite(col), it.x - gs, it.y - gs, gs * 2, gs * 2);
+      if (!many || it.pin || it.sel) {
+        bx.globalAlpha = 0.55 * k;
+        bx.save(); bx.translate(it.x, it.y); bx.scale(1, cosP * 0.85 + 0.15);
+        bx.rotate((azOf(it.st, now) - bear) * Math.PI / 180);
+        bx.drawImage(coneSprite, -gs * 0.55, -gs * 2.1, gs * 1.1, gs * 1.6);
+        bx.restore();
+      }
+    }
+    bx.globalAlpha = 1; bx.globalCompositeOperation = 'source-over';
+  }
 
   // ---------- 下雨動畫 ----------
   // 天氣：Open-Meteo（免金鑰），台北切 4×4 個點，各點現在的雨量（毫米/小時）
