@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>台北公車 3D 追查 V24</title>
+<title>台北公車 3D 追查 V25</title>
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
@@ -159,7 +159,7 @@
 
 <div id="top" class="panel">
   <div class="hd">
-    <h1>🚌 台北公車 3D <span class="ver">V24</span></h1>
+    <h1>🚌 台北公車 3D <span class="ver">V25</span></h1>
     <button id="fold" class="ic" title="收合／展開">▾</button>
   </div>
   <div id="body">
@@ -227,7 +227,7 @@
 
 <script>
 (() => {
-  const VERSION = 'V24';
+  const VERSION = 'V25';
   const DEFAULT_API = 'https://taipei-bus.h947h947.workers.dev';
   const LS_KEY = 'tpbus3d_api';
   let API = (localStorage.getItem(LS_KEY) || DEFAULT_API).replace(/\/+$/, '');
@@ -380,6 +380,15 @@
   // ---------- 工具 ----------
   function fc(features) { return { type: 'FeatureCollection', features }; }
   const colorCache = {};
+  // 淺色路線（黃、淺綠）上面的字改深色，才看得清楚
+  function inkOn(hsl) {
+    const m = /hsl\((\d+),\s*(\d+)%,\s*(\d+)%\)/.exec(hsl); if (!m) return '#fff';
+    const h = +m[1] / 360, sat = +m[2] / 100, l = +m[3] / 100;
+    const q = l < .5 ? l * (1 + sat) : l + sat - l * sat, p = 2 * l - q;
+    const f = t => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+    const [r, g, b] = [f(h + 1 / 3), f(h), f(h - 1 / 3)];
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.55 ? '#3a2a10' : '#fff';
+  }
   function routeColor(s) {
     if (colorCache[s]) return colorCache[s];
     let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
@@ -1351,7 +1360,7 @@
 
   function renderPlans() {
     const fromName = planFrom ? planFrom.name : '你的位置';
-    const rt = s => `<span class="rt" style="--c:${routeColor(rdName(s)).c}">${esc(rdName(s))}</span>`;
+    const rt = s => { const c = routeColor(rdName(s)).c; return `<span class="rt" style="--c:${c};color:${inkOn(c)}">${esc(rdName(s))}</span>`; };
     $('pRes').innerHTML = `<div class="hint">從 <b>${esc(fromName)}</b> 到 <b>${esc(planTo.name)}</b>（點一張看路線）</div>` +
       plans.map((p, i) => {
         const L = p.legs, a0 = L[0].a, bN = L[L.length - 1].b;
@@ -1381,7 +1390,7 @@
           segs.push({ cls: 'r', m: l.n * 1.6, txt: `🚌${esc(rdName(l.a))}`, col: routeColor(rdName(l.a)).c });
         });
         wseg(walkMin(p.wd));
-        const bar = '<div class="sb">' + segs.map(g => `<span class="${g.cls}" style="flex:${Math.max(g.m, 2).toFixed(1)}${g.col ? ';--c:' + g.col : ''}" title="${g.cls === 'w' ? '走路' : g.cls === 'q' ? '等車' : '坐車'} 約 ${Math.max(1, Math.round(g.m))} 分鐘">${g.txt}</span>`).join('') + '</div>';
+        const bar = '<div class="sb">' + segs.map(g => `<span class="${g.cls}" style="flex:${Math.max(g.m, 2).toFixed(1)}${g.col ? ';--c:' + g.col + ';color:' + inkOn(g.col) + ';text-shadow:none' : ''}" title="${g.cls === 'w' ? '走路' : g.cls === 'q' ? '等車' : '坐車'} 約 ${Math.max(1, Math.round(g.m))} 分鐘">${g.txt}</span>`).join('') + '</div>';
         const tag = L.length > 1 ? `轉一次車${p.tw > 30 ? `（中間走 ${Math.max(1, Math.round(walkMin(p.tw)))} 分鐘）` : ''}` : '直達';
         return `<div class="pl${i === 0 ? ' on' : ''}" data-i="${i}"><div class="pt">${i === 0 ? '<span class="best">最快</span>' : ''}${names}${etaTxt}</div>` +
           `${bar}<div class="tl">${tl}</div><div class="pm">全程大約 ${p.total} 分鐘・${tag}</div></div>`;
@@ -1395,10 +1404,28 @@
     showPlan(+c.dataset.i);
   });
 
-  function segCoords(l) {
-    const arr = byRD.get(l.a.r + '|' + l.a.g) || [];
-    return arr.filter(s => s.seq >= l.a.seq && s.seq <= l.b.seq).map(s => [s.lon, s.lat]);
+  // 同一個路線代碼有時混了不同支線的站（站序對不起來），畫出來會來回折返。
+  // 這裡把站整理乾淨：同序號只留一個、跟前一站同名的跳過、明顯「往回走」（離下車站反而更遠）的站拿掉
+  function segStops(l) {
+    const arr = (byRD.get(l.a.r + '|' + l.a.g) || []).filter(s => s.seq >= l.a.seq && s.seq <= l.b.seq);
+    const end = [l.b.lon, l.b.lat], out = [];
+    let lastSeq = -1;
+    for (const s of arr) {
+      if (s.seq === lastSeq) continue;
+      const prev = out[out.length - 1];
+      if (prev && prev.n === s.n && s !== l.b) continue;
+      if (prev && s !== l.b) {
+        const dPrev = distM([prev.lon, prev.lat], end), dNow = distM([s.lon, s.lat], end);
+        if (dNow > dPrev + 250) continue;                                   // 往回走
+        if (distM([prev.lon, prev.lat], [s.lon, s.lat]) > 3000 && out.length > 1) continue;   // 突然跳很遠
+      }
+      out.push(s); lastSeq = s.seq;
+    }
+    if (!out.length || out[0] !== l.a) out.unshift(l.a);
+    if (out[out.length - 1] !== l.b) out.push(l.b);
+    return out;
   }
+  function segCoords(l) { return segStops(l).map(s => [s.lon, s.lat]); }
   function showPlan(i) {
     const p = plans[i]; if (!p || !map.getSource('plan')) return;
     const o = planFrom ? planFrom.pt : myPos, d = planTo.pt, L = p.legs;
@@ -1462,7 +1489,7 @@
       if (!r || !r.geometry || r.geometry.coordinates.length < 2) return coords;
       // 防呆：繞路繞太誇張（比站和站直線加總長 3 倍以上）就不用
       let straight = 0; for (let i = 1; i < pts.length; i++) straight += distM(pts[i - 1], pts[i]);
-      if (straight > 50 && r.distance > straight * 3 + 400) return coords;
+      if (straight > 50 && r.distance > straight * 1.6 + 300) return coords;   // 繞太多（多半是單行道繞圈）就退回直線
       roadCache.set(key, r.geometry.coordinates);
       return r.geometry.coordinates;
     } catch (e) { return coords; }
