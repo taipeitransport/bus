@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>台北公車 3D 追查 V28</title>
+<title>台北公車 3D 追查 V29</title>
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
@@ -161,7 +161,7 @@
 
 <div id="top" class="panel">
   <div class="hd">
-    <h1>🚌 台北公車 3D <span class="ver">V28</span></h1>
+    <h1>🚌 台北公車 3D <span class="ver">V29</span></h1>
     <button id="fold" class="ic" title="收合／展開">▾</button>
   </div>
   <div id="body">
@@ -229,7 +229,7 @@
 
 <script>
 (() => {
-  const VERSION = 'V28';
+  const VERSION = 'V29';
   const DEFAULT_API = 'https://taipei-bus.h947h947.workers.dev';
   const LS_KEY = 'tpbus3d_api';
   let API = (localStorage.getItem(LS_KEY) || DEFAULT_API).replace(/\/+$/, '');
@@ -1513,6 +1513,16 @@
     }
     if (!out.length || out[0] !== l.a) out.unshift(l.a);
     if (out[out.length - 1] !== l.b) out.push(l.b);
+    // 拿掉「尖刺」：A→B→C 繞去 B 再回來的距離，比 A 直接到 C 多很多，B 多半是別條支線混進來的站
+    const P = s => [s.lon, s.lat];
+    for (let pass = 0; pass < 3; pass++) {
+      let changed = false;
+      for (let i = 1; i < out.length - 1; i++) {
+        const ab = distM(P(out[i - 1]), P(out[i])), bc = distM(P(out[i]), P(out[i + 1])), ac = distM(P(out[i - 1]), P(out[i + 1]));
+        if (ab + bc > ac * 1.8 + 150) { out.splice(i, 1); i--; changed = true; }
+      }
+      if (!changed) break;
+    }
     return out;
   }
   function segCoords(l) { return segStops(l).map(s => [s.lon, s.lat]); }
@@ -1572,25 +1582,39 @@
   // 坐車用「開車」路線、走路用「走路」路線；抓不到就退回直線，不影響使用
   let planDrawId = 0;
   const roadCache = new Map();
+  // 一站一站接：每一小段（站到站）各自檢查，繞太遠的那一段才用直線，其他段照樣沿著路
   async function roadLine(coords, prof) {
     if (!coords || coords.length < 2) return coords;
-    let pts = coords;
-    if (pts.length > 80) { const step = (pts.length - 1) / 79; pts = Array.from({ length: 80 }, (_, i) => coords[Math.round(i * step)]); }
+    const out = [];
+    for (let i = 0; i < coords.length - 1; i += 60) {          // 一次最多 61 個點
+      const part = coords.slice(i, i + 61);
+      const seg = await roadPart(part, prof);
+      out.push(...(out.length ? seg.slice(1) : seg));
+    }
+    return out;
+  }
+  async function roadPart(pts, prof) {
     const q = pts.map(c => c[0].toFixed(6) + ',' + c[1].toFixed(6)).join(';');
     const key = prof + '|' + q;
     if (roadCache.has(key)) return roadCache.get(key);
-    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 7000);
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
     try {
-      const url = `https://routing.openstreetmap.de/routed-${prof}/route/v1/driving/${q}?overview=full&geometries=geojson`;
+      const url = `https://routing.openstreetmap.de/routed-${prof}/route/v1/driving/${q}?overview=false&steps=true&geometries=geojson`;
       const js = await (await fetch(url, { signal: ctl.signal })).json();
       const r = js && js.routes && js.routes[0];
-      if (!r || !r.geometry || r.geometry.coordinates.length < 2) return coords;
-      // 防呆：繞路繞太誇張（比站和站直線加總長 3 倍以上）就不用
-      let straight = 0; for (let i = 1; i < pts.length; i++) straight += distM(pts[i - 1], pts[i]);
-      if (straight > 50 && r.distance > straight * 1.6 + 300) return coords;   // 繞太多（多半是單行道繞圈）就退回直線
-      roadCache.set(key, r.geometry.coordinates);
-      return r.geometry.coordinates;
-    } catch (e) { return coords; }
+      if (!r || !r.legs || r.legs.length !== pts.length - 1) return pts;
+      const line = [pts[0]];
+      r.legs.forEach((lg, k) => {
+        const a = pts[k], b = pts[k + 1], straight = distM(a, b);
+        const geo = [];
+        for (const st of lg.steps || []) for (const c of (st.geometry && st.geometry.coordinates) || []) geo.push(c);
+        // 這一小段繞太遠（單行道繞一大圈）→ 這段用直線就好
+        if (geo.length < 2 || lg.distance > straight * 2.2 + 250) { line.push(b); return; }
+        line.push(...geo, b);
+      });
+      roadCache.set(key, line);
+      return line;
+    } catch (e) { return pts; }
     finally { clearTimeout(t); }
   }
   async function snapPlan(feats, id) {
