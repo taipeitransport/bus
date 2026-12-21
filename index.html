@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>台北公車 3D 追查 V12</title>
+<title>台北公車 3D 追查 V13</title>
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
@@ -69,7 +69,7 @@
   #stat b{color:var(--fg)}
   .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:1px}
   #banner{display:none;margin-top:6px;font-size:12px;background:#3a2a10;color:#ffd79a;border-radius:8px;padding:6px 8px;line-height:1.5}
-  #bar{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}
+  #bar{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:8px}
   #bar button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;font-size:11px}
   #bar button span{font-size:15px;line-height:1.1}
   #note{margin-top:6px;font-size:11.5px;color:var(--mut)}
@@ -94,7 +94,7 @@
 
 <div id="top" class="panel">
   <div class="hd">
-    <h1>🚌 台北公車 3D <span class="ver">V12</span></h1>
+    <h1>🚌 台北公車 3D <span class="ver">V13</span></h1>
     <button id="fold" class="ic" title="收合／展開">▾</button>
   </div>
   <div id="body">
@@ -114,6 +114,7 @@
     <button id="refresh" class="acc" title="立即抓最新資料"><span>⟳</span>更新</button>
     <button id="me" title="定位我的位置，列出離我最近的車"><span>📍</span>我的位置</button>
     <button id="view" title="俯視／立體切換"><span>🧊</span>視角</button>
+    <button id="north" title="地圖轉回正北（上面就是北）"><span>🧭</span>回正</button>
     <button id="wxBtn" title="開啟／關閉天氣狀況（下雨動畫）"><span>🌧</span>天氣：開</button>
   </div>
   <div id="note">公車資料每 15 秒、天氣每 5 分鐘自動更新；如果「資料時間」看起來不對，請按「更新」。</div>
@@ -142,7 +143,7 @@
 
 <script>
 (() => {
-  const VERSION = 'V12';
+  const VERSION = 'V13';
   const DEFAULT_API = 'https://taipei-bus.h947h947.workers.dev';
   const LS_KEY = 'tpbus3d_api';
   let API = (localStorage.getItem(LS_KEY) || DEFAULT_API).replace(/\/+$/, '');
@@ -997,6 +998,10 @@
   };
   $('home').onclick = () => { picked = []; $('q').value = ''; setFilter(null, true); };
   $('refresh').onclick = () => { mode = 'live'; poll(true); };
+  $('north').onclick = () => {
+    if (follow) { follow = false; $('cFollow').textContent = '跟著這台車'; }   // 跟車時會一直轉，先停掉
+    map.easeTo({ bearing: 0, duration: 600 });
+  };
   $('view').onclick = () => map.easeTo({ pitch: map.getPitch() > 20 ? 0 : 60, duration: 700 });
   $('fold').onclick = () => {
     const f = $('top').classList.toggle('fold');
