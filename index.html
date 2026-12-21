@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>台北公車 3D 追查 V6</title>
+<title>台北公車 3D 追查 V7</title>
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
@@ -89,12 +89,12 @@
 
 <div id="top" class="panel">
   <div class="hd">
-    <h1>🚌 台北公車 3D <span class="ver">V6</span></h1>
+    <h1>🚌 台北公車 3D <span class="ver">V7</span></h1>
     <button id="fold" class="ic" title="收合／展開">▾</button>
   </div>
   <div id="body">
     <div class="row">
-      <input id="q" type="text" placeholder="可輸入多條：307 262 紅30" autocomplete="off">
+      <input id="q" type="text" placeholder="打路線號碼，例如 307、紅30" autocomplete="off">
       <button id="clr" class="ic" title="清除">✕</button>
     </div>
     <div id="pills"></div>
@@ -137,7 +137,7 @@
 
 <script>
 (() => {
-  const VERSION = 'V6';
+  const VERSION = 'V7';
   const DEFAULT_API = 'https://taipei-bus.h947h947.workers.dev';
   const LS_KEY = 'tpbus3d_api';
   let API = (localStorage.getItem(LS_KEY) || DEFAULT_API).replace(/\/+$/, '');
@@ -440,7 +440,7 @@
     for (const s of buses.values()) { const n = routeName(s.r); m.set(n, (m.get(n) || 0) + 1); }
     return m;
   }
-  function refreshTerms(counts) { for (const o of terms) o.exact = counts.has(o.t); }
+  function refreshTerms(counts) { for (const o of terms) if (!o.pick) o.exact = counts.has(o.t); }
 
   // ---------- 路線名稱 ----------
   async function loadRoutes() {
@@ -763,18 +763,17 @@
   };
   $('cOnly').onclick = () => {
     const s = buses.get(selected); if (!s) return;
-    $('q').value = routeName(s.r); setFilter($('q').value, true);
+    picked = [routeName(s.r)]; $('q').value = ''; setFilter(null, true);
   };
-  $('cAdd').onclick = () => {
-    const s = buses.get(selected); if (!s) return;
-    const list = parseTerms($('q').value), n = routeName(s.r);
-    if (!list.includes(n)) list.push(n);
-    $('q').value = list.join(' '); setFilter($('q').value, false);
-  };
+  $('cAdd').onclick = () => { const s = buses.get(selected); if (s) commit(routeName(s.r), false); };
 
   // ---------- 搜尋 ----------
-  function setFilter(v, fly) {
-    terms = parseTerms(v).map(t => ({ t, exact: false }));
+  // picked＝已經確定的路線（上面的標籤）；輸入框只用來打「下一條」
+  let picked = [];
+  function setFilter(_, fly) {
+    const typing = parseTerms($('q').value).filter(t => !picked.includes(t));
+    terms = picked.map(t => ({ t, exact: true, pick: true })).concat(typing.map(t => ({ t, exact: false })));
+    $('q').placeholder = picked.length ? '再加一條路線…' : '打路線號碼，例如 307、紅30';
     const counts = routeCounts();
     refreshTerms(counts);
     renderChips(counts);
@@ -783,6 +782,13 @@
     updateStat(); renderNear();
     if (!terms.length) { if (fly) goHome(); return; }
     if (fly) fitMatched();
+  }
+  // 選定一條路線：加到上面的標籤，清空輸入框，可以直接打下一條
+  function commit(name, fly = true) {
+    if (!picked.includes(name)) picked.push(name);
+    $('q').value = '';
+    setFilter(null, fly);
+    if (!isTouch) $('q').focus();
   }
   function fitMatched(pred) {
     const hit = [...buses.values()].filter(pred || (st => hitTerm(st) >= 0));
@@ -823,20 +829,22 @@
     pills.innerHTML = terms.map((o, i) => {
       const k = perTerm[i];
       const col = termColor(i).c;
-      return `<span class="pill${o.exact ? '' : ' loose'}" data-i="${i}" title="點一下移到這條路線" style="--c:${col};cursor:pointer"><i></i>${esc(o.t)}${o.exact ? '' : '…'}<small>${k} 台</small>` +
-        `<span class="x" data-t="${esc(o.t)}" title="移除">✕</span></span>`;
+      return `<span class="pill${o.pick ? '' : ' loose'}" data-i="${i}" title="點一下移到這條路線" style="--c:${col};cursor:pointer"><i></i>${esc(o.t)}${o.exact ? '' : '…'}<small>${k} 台</small>` +
+        `<span class="x" data-t="${esc(o.t)}" data-p="${o.pick ? 1 : 0}" title="移除">✕</span></span>`;
     }).join('') + varsHtml();
 
     const out = [], used = new Set(terms.filter(o => o.exact).map(o => o.t));
     let none = [];
     for (const o of terms) {
-      if (o.exact) continue;
+      if (o.pick) continue;
       const cand = [...counts.entries()].filter(([n]) => n.includes(o.t) && !used.has(n) && !CODE_RE.test(n))
         .sort((a, b) => b[0].startsWith(o.t) - a[0].startsWith(o.t) || a[0].length - b[0].length || b[1] - a[1])
         .slice(0, 8);
+      if (o.exact) cand.unshift([o.t, counts.get(o.t) || 0]);   // 打的剛好是完整路線，也給一個按鈕直接加
       if (!cand.length) none.push(o.t);
       for (const [n, k] of cand) { used.add(n); out.push(`<span class="chip" data-term="${esc(o.t)}" data-n="${esc(n)}">${esc(n)}<small>${k} 台</small></span>`); }
     }
+    if (out.length) out.unshift('<span class="hint" style="flex-basis:100%">點一下加入 ↓</span>');
     chips.innerHTML = out.join('') +
       (none.length ? `<span class="hint">路上沒有「${none.map(esc).join('、')}」的車（可能還沒發車或已收班）</span>` : '');
   }
@@ -847,14 +855,13 @@
       const i = +pl.dataset.i; fitMatched(st => hitTerm(st) === i);   // 點標籤：只看那一條
       return;
     }
-    const list = parseTerms($('q').value).filter(t => t !== x.dataset.t);
-    $('q').value = list.join(' '); setFilter($('q').value, false);
+    if (x.dataset.p === '1') picked = picked.filter(t => t !== x.dataset.t);
+    else $('q').value = parseTerms($('q').value).filter(t => t !== x.dataset.t).join(' ');
+    setFilter(null, false);
   });
   $('chips').addEventListener('click', e => {
     const c = e.target.closest('.chip'); if (!c) return;
-    const list = parseTerms($('q').value).map(t => t === c.dataset.term ? c.dataset.n : t);
-    $('q').value = [...new Set(list)].join(' ') + ' ';
-    setFilter($('q').value, true);
+    commit(c.dataset.n);
   });
 
   function goHome() {
@@ -865,13 +872,33 @@
   $('q').addEventListener('input', e => {
     clearTimeout(qT);
     qT = setTimeout(() => {
-      setFilter(e.target.value, false);
+      setFilter(null, false);
       if (terms.length) fitMatched();   // 打完就自動移過去，不用再點
     }, 450);
   });
-  $('q').addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(qT); setFilter(e.target.value, true); e.target.blur(); } });
-  $('clr').onclick = () => { $('q').value = ''; setFilter('', false); };
-  $('home').onclick = () => { $('q').value = ''; setFilter('', true); };
+  // Enter：打的是完整路線就直接加；不是的話加第一個建議
+  $('q').addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    clearTimeout(qT);
+    const counts = routeCounts();
+    const add = [];
+    for (const t of parseTerms(e.target.value)) {
+      if (counts.has(t)) { add.push(t); continue; }
+      const top = [...counts.entries()].filter(([n]) => n.includes(t) && !CODE_RE.test(n))
+        .sort((a, b) => b[0].startsWith(t) - a[0].startsWith(t) || a[0].length - b[0].length || b[1] - a[1])[0];
+      if (top) add.push(top[0]);
+    }
+    if (!add.length) { setFilter(null, true); return; }
+    for (const n of add) if (!picked.includes(n)) picked.push(n);
+    e.target.value = '';
+    setFilter(null, true);
+  });
+  // ✕：有字先清字；沒字就清掉全部路線
+  $('clr').onclick = () => {
+    if ($('q').value) $('q').value = ''; else picked = [];
+    setFilter(null, false);
+  };
+  $('home').onclick = () => { picked = []; $('q').value = ''; setFilter(null, true); };
   $('refresh').onclick = () => { mode = 'live'; poll(true); };
   $('view').onclick = () => map.easeTo({ pitch: map.getPitch() > 20 ? 0 : 60, duration: 700 });
   $('fold').onclick = () => {
