@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>台北公車 3D 追查 V26</title>
+<title>台北公車 3D 追查 V27</title>
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
@@ -87,7 +87,8 @@
   .pm{font-size:12px;color:var(--mut);margin-top:4px}
   /* 色塊：一眼看出走路、等車、坐車各佔多久 */
   .sb{display:flex;gap:3px;margin-top:8px;height:24px}
-  .sb span{display:flex;align-items:center;justify-content:center;gap:2px;border-radius:8px;font-size:11.5px;font-weight:700;min-width:30px;white-space:nowrap;overflow:hidden;padding:0 4px}
+  .sb span{cursor:pointer;transition:transform .12s;display:flex;align-items:center;justify-content:center;gap:2px;border-radius:8px;font-size:11.5px;font-weight:700;min-width:30px;white-space:nowrap;overflow:hidden;padding:0 4px}
+  .sb span:hover{transform:translateY(-2px)}
   .sb .w{background:repeating-linear-gradient(135deg,#e6ecf4 0 6px,#d3dcea 6px 12px);color:#4f6380}
   .sb .q{background:#fff3d6;color:#a2641a}
   .sb .r{background:var(--c);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25)}
@@ -145,6 +146,7 @@
     .hd{margin-bottom:6px}#tabs{margin-bottom:8px}.tab{padding:6px 0}
     input[type=text]{padding:7px 11px}.pl{padding:9px 10px}}
   #toast{position:absolute;left:50%;bottom:90px;transform:translate(-50%,20px);background:rgba(74,55,40,.9);color:#fff;font-size:13.5px;padding:8px 16px;border-radius:99px;z-index:9;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap}
+  @keyframes fp{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.6);opacity:.2}}
   #toast.show{opacity:1;transform:translate(-50%,0)}
   body.night{background:#0f1631}
   .me-dot{width:18px;height:18px;border-radius:50%;background:#4a9ad8;border:3px solid #fff;box-shadow:0 0 0 7px rgba(74,154,216,.25)}
@@ -159,7 +161,7 @@
 
 <div id="top" class="panel">
   <div class="hd">
-    <h1>🚌 台北公車 3D <span class="ver">V26</span></h1>
+    <h1>🚌 台北公車 3D <span class="ver">V27</span></h1>
     <button id="fold" class="ic" title="收合／展開">▾</button>
   </div>
   <div id="body">
@@ -227,7 +229,7 @@
 
 <script>
 (() => {
-  const VERSION = 'V26';
+  const VERSION = 'V27';
   const DEFAULT_API = 'https://taipei-bus.h947h947.workers.dev';
   const LS_KEY = 'tpbus3d_api';
   let API = (localStorage.getItem(LS_KEY) || DEFAULT_API).replace(/\/+$/, '');
@@ -1199,7 +1201,10 @@
     return out;
   }
   function rdName(s) { return routeNames[s.r] || s.r; }
+  // 方向：直接看這條路線、這個方向「最後一站」叫什麼，跟地圖上畫的線一定一致
   function rdEnds(s) {
+    const arr = byRD && byRD.get(s.r + '|' + s.g);
+    if (arr && arr.length) return `往 ${arr[arr.length - 1].n}`;
     const i = routeInfo[s.r]; if (!i || !i.dep || !i.dest) return '';
     return s.g === '1' ? `往 ${i.dep}` : `往 ${i.dest}`;
   }
@@ -1217,7 +1222,7 @@
       const b = bestD.get(k);
       if (!b || b.s.seq <= a.s.seq) continue;
       const n = b.s.seq - a.s.seq;
-      direct.push({ legs: [{ a: a.s, b: b.s, n }], wo: a.d, wd: b.d, cost: walkMin(a.d + b.d) + n * 1.6 });
+      direct.push({ legs: [{ a: a.s, b: b.s, n }], wo: a.d, wd: b.d, cost: walkMin(a.d + b.d) + n * 1.6 + 4 });
     }
     // 同號碼只留最好的一條
     const seen = new Map();
@@ -1249,7 +1254,10 @@
               const tw = st.n === y.s.n ? 0 : distM([st.lon, st.lat], [y.s.lon, y.s.lat]);
               if (tw > TW) continue;
               const n1 = st.seq - a.s.seq, n2 = y.b.s.seq - y.s.seq;
-              const cost = walkMin(a.d + y.b.d + tw) + (n1 + n2) * 1.6 + 6;
+              // 只坐 1、2 站、走路就到得了的，不值得上車（多等一班車更久）
+              if (n1 <= 2 && distM([a.s.lon, a.s.lat], [st.lon, st.lat]) < 700) continue;
+              if (n2 <= 2 && distM([y.s.lon, y.s.lat], [y.b.s.lon, y.b.s.lat]) < 700) continue;
+              const cost = walkMin(a.d + y.b.d + tw) + (n1 + n2) * 1.6 + 6 + 8;   // 每多上一次車，多算等車時間
               const key = rdName(a.s) + '>' + rdName(y.b.s);
               const cur = best.get(key);
               if (!cur || cost < cur.cost) best.set(key, { legs: [{ a: a.s, b: st, n: n1 }, { a: y.s, b: y.b.s, n: n2 }], wo: a.d, wd: y.b.d, tw, cost });
@@ -1387,16 +1395,16 @@
         });
         tl += step('sd end', `走 ${fmtDist(p.wd)} 到終點`);
         // 色塊：走路（灰斜線）、等車（淡黃）、坐車（路線顏色），寬度照時間比例
-        const segs = [];
-        const wseg = m => segs.push({ cls: 'w', m, txt: `🚶${Math.max(1, Math.round(m))}` });
-        wseg(walkMin(p.wo));
-        if (p.eta.min != null && p.eta.min > 0) segs.push({ cls: 'q', m: p.eta.min, txt: `⏱${p.eta.min}` });
+        const segs = [], O = planFrom ? planFrom.pt : myPos, P = s => [s.lon, s.lat];
+        const wseg = (m, pt) => segs.push({ cls: 'w', m, txt: `🚶${Math.max(1, Math.round(m))}`, pt });
+        wseg(walkMin(p.wo), O);
+        if (p.eta.min != null && p.eta.min > 0) segs.push({ cls: 'q', m: p.eta.min, txt: `⏱${p.eta.min}`, pt: P(a0) });
         L.forEach((l, k) => {
-          if (k > 0) { if (p.tw > 30) wseg(walkMin(p.tw)); segs.push({ cls: 'q', m: 4, txt: '⏱' }); }
-          segs.push({ cls: 'r', m: l.n * 1.6, txt: `🚌${esc(rdName(l.a))}`, col: routeColor(rdName(l.a)).c });
+          if (k > 0) { if (p.tw > 30) wseg(walkMin(p.tw), P(L[k - 1].b)); segs.push({ cls: 'q', m: 4, txt: '⏱', pt: P(l.a) }); }
+          segs.push({ cls: 'r', m: l.n * 1.6, txt: `🚌${esc(rdName(l.a))}`, col: routeColor(rdName(l.a)).c, pt: P(l.a) });
         });
-        wseg(walkMin(p.wd));
-        const bar = '<div class="sb">' + segs.map(g => `<span class="${g.cls}" style="flex:${Math.max(g.m, 2).toFixed(1)}${g.col ? ';--c:' + g.col + ';color:' + inkOn(g.col) + ';text-shadow:none' : ''}" title="${g.cls === 'w' ? '走路' : g.cls === 'q' ? '等車' : '坐車'} 約 ${Math.max(1, Math.round(g.m))} 分鐘">${g.txt}</span>`).join('') + '</div>';
+        wseg(walkMin(p.wd), P(bN));
+        const bar = '<div class="sb">' + segs.map(g => `<span class="${g.cls}" style="flex:${Math.max(g.m, 2).toFixed(1)}${g.col ? ';--c:' + g.col + ';color:' + inkOn(g.col) + ';text-shadow:none' : ''}" data-pt="${g.pt ? g.pt.join(',') : ''}" title="點一下跳到這段的起點｜${g.cls === 'w' ? '走路' : g.cls === 'q' ? '等車' : '坐車'} 約 ${Math.max(1, Math.round(g.m))} 分鐘">${g.txt}</span>`).join('') + '</div>';
         const tag = L.length > 1 ? `轉一次車${p.tw > 30 ? `（中間走 ${Math.max(1, Math.round(walkMin(p.tw)))} 分鐘）` : ''}` : '直達';
         return `<div class="pl${i === 0 ? ' on' : ''}" data-i="${i}"><div class="pt">${i === 0 ? '<span class="best">最快</span>' : ''}${names}${etaTxt}</div>` +
           `${bar}<div class="tl">${tl}</div><div class="pm">全程大約 ${p.total} 分鐘・${tag}</div></div>`;
@@ -1406,8 +1414,16 @@
   $('pRes').addEventListener('click', e => {
     if (e.target.id === 'pClear') { clearPlanMap(); $('pRes').innerHTML = ''; planTo = null; $('pToQ').value = ''; picked = []; setFilter(null, false); return; }
     const c = e.target.closest('.pl'); if (!c) return;
-    document.querySelectorAll('#pRes .pl').forEach(x => x.classList.toggle('on', x === c));
-    showPlan(+c.dataset.i);
+    const seg = e.target.closest('.sb span');
+    if (!c.classList.contains('on')) {
+      document.querySelectorAll('#pRes .pl').forEach(x => x.classList.toggle('on', x === c));
+      showPlan(+c.dataset.i);
+    }
+    if (seg && seg.dataset.pt) {   // 點色塊：地圖飛到那一段的起點
+      const pt = seg.dataset.pt.split(',').map(Number);
+      setTimeout(() => map.flyTo({ center: pt, zoom: 17, duration: 900 }), seg && !c.classList.contains('on') ? 950 : 0);
+      flashPoint(pt);
+    }
   });
 
   // 同一個路線代碼有時混了不同支線的站（站序對不起來），畫出來會來回折返。
@@ -1474,6 +1490,14 @@
       '<span><span class="ld" style="background:#ffb020"></span>換車</span><span><span class="ld" style="background:#ff8a3d"></span>下車</span>' +
       '<span><span class="ld" style="background:#ff4d6d"></span>終點</span></div>' : LEGEND0;
   }
+  let flashMk = null;
+  function flashPoint(pt) {   // 跳過去的地方閃一下，知道是哪裡
+    if (flashMk) flashMk.remove();
+    const el = document.createElement('div');
+    el.style.cssText = 'width:26px;height:26px;border-radius:50%;border:4px solid #ff8f6b;box-shadow:0 0 0 6px rgba(255,143,107,.35);animation:fp 1s ease-out 3';
+    flashMk = new maplibregl.Marker({ element: el }).setLngLat(pt).addTo(map);
+    setTimeout(() => { if (flashMk) { flashMk.remove(); flashMk = null; } }, 3200);
+  }
   function clearPlanMap() { planColors = false; planLegend(false); planDrawId++; if (map.getSource('plan')) map.getSource('plan').setData(fc([])); }
 
   // ---- 路線沿著馬路畫（不要直線亂切）：用 OpenStreetMap 的免費導航服務，把站和站之間接成真的路 ----
@@ -1521,6 +1545,11 @@
       layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 9, 'line-opacity': 0.85 } });
     map.addLayer({ id: 'plan-walk', type: 'line', source: 'plan', filter: ['==', ['get', 'kind'], 'walk'],
       layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#7d8ca3', 'line-width': 5, 'line-dasharray': [0.2, 1.6] } });
+    ['plan-ride', 'plan-walk'].forEach(id => {
+      map.on('click', id, e => { const f = e.features && e.features[0]; if (!f) return; const c = f.geometry.coordinates[0]; map.flyTo({ center: c, zoom: 17, duration: 900 }); flashPoint(c); });
+      map.on('mouseenter', id, () => map.getCanvas().style.cursor = 'pointer');
+      map.on('mouseleave', id, () => map.getCanvas().style.cursor = '');
+    });
     map.addLayer({ id: 'plan-stop', type: 'circle', source: 'plan', filter: ['==', ['get', 'kind'], 'stop'],
       paint: { 'circle-radius': 4, 'circle-color': '#ffffff', 'circle-stroke-color': ['get', 'col'], 'circle-stroke-width': 2.5 } });
     map.addLayer({ id: 'plan-pt', type: 'circle', source: 'plan', filter: ['==', ['get', 'kind'], 'pt'],
