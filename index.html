@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>台北公車 3D 追查 V9</title>
+<title>台北公車 3D 追查 V10</title>
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
@@ -92,7 +92,7 @@
 
 <div id="top" class="panel">
   <div class="hd">
-    <h1>🚌 台北公車 3D <span class="ver">V9</span></h1>
+    <h1>🚌 台北公車 3D <span class="ver">V10</span></h1>
     <button id="fold" class="ic" title="收合／展開">▾</button>
   </div>
   <div id="body">
@@ -140,7 +140,7 @@
 
 <script>
 (() => {
-  const VERSION = 'V9';
+  const VERSION = 'V10';
   const DEFAULT_API = 'https://taipei-bus.h947h947.workers.dev';
   const LS_KEY = 'tpbus3d_api';
   let API = (localStorage.getItem(LS_KEY) || DEFAULT_API).replace(/\/+$/, '');
@@ -460,10 +460,14 @@
           keys.find(k => /name/i.test(k) && !/en/i.test(k) && !/(departure|destination|dep|dest|stop|start|end)/i.test(k));
         if (!idK || !nmK || o[idK] == null) continue;
         const id = String(o[idK]), nm = String(o[nmK]);
-        m2[id] = nm;
-        // 起點站／終點站（TDX 欄位：DepartureStopNameZh、DestinationStopNameZh）
+        // 起點站／終點站（台北市資料：departureZh、destinationZh）
         const dep = pick(o, keys, /^(departure|dep|start)/i), dest = pick(o, keys, /^(destination|dest|end)/i);
-        info[id] = { dep, dest };
+        const sub = o.pathAttributeName ? String(o.pathAttributeName) : '';
+        // 公車回報的是「子路線代碼」pathAttributeId（例如 33 是 118210），所以兩種代碼都要對照
+        for (const k of [id, o.pathAttributeId != null ? String(o.pathAttributeId) : null]) {
+          if (!k) continue;
+          if (!m2[k] || k !== id) { m2[k] = nm; info[k] = { dep, dest, sub }; }
+        }
         if (!byName.has(nm)) byName.set(nm, new Set());
         byName.get(nm).add(id);
       }
@@ -471,7 +475,7 @@
         routeNames = { ...learnedNames, ...m2 };
         routeInfo = { ...learnedInfo };
         for (const k in info) if (info[k].dep && info[k].dest || !routeInfo[k]) routeInfo[k] = info[k];
-        rebuildMulti();
+        nameMulti = new Set([...byName].filter(([, st]) => st.size > 1).map(([n]) => n));
         afterData();
       }
     } catch (e) {}
@@ -539,7 +543,6 @@
       if (learnFromBus(b)) namesChanged = true;
     }
     for (const [id, s] of buses) if (!seen.has(id) && ++s.miss >= 3) buses.delete(id);
-    if (namesChanged) rebuildMulti();
     if (newest) lastDataTime = newest;
     if (selected && !buses.has(selected)) closeCard();
     afterData();
