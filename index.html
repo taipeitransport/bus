@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>台北公車 3D 追查 V13</title>
+<title>台北公車 3D 追查 V14</title>
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
@@ -47,6 +47,29 @@
   .nr .d{color:var(--mut);min-width:58px}
   .nr .s{margin-left:auto;font-size:12px;padding:1px 7px;border-radius:99px;background:#2a3344;color:var(--mut)}
   .nr .s.in{background:#173a26;color:#7ff0a8}
+  #tabs{display:flex;gap:4px;margin-bottom:8px;background:#0f141c;border-radius:10px;padding:3px}
+  .tab{flex:1;background:transparent;color:var(--mut);padding:6px 0;font-size:13px}
+  .tab.on{background:#2a3344;color:var(--fg);font-weight:600}
+  .prow{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+  .plab{font-size:12px;color:var(--mut);width:30px;flex:none}
+  .pval{flex:1;font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #pList:empty,#pRes:empty{display:none}
+  #pList{margin:4px 0 6px;max-height:220px;overflow:auto}
+  .pc{padding:6px 8px;border-radius:8px;cursor:pointer;font-size:13.5px}
+  .pc:hover{background:#232c3b}
+  .pc small{display:block;color:var(--mut);font-size:11.5px}
+  #pRes{border-top:1px solid var(--line);padding-top:6px}
+  .pl{border:1px solid #2c3648;border-radius:10px;padding:8px 9px;margin-top:6px;cursor:pointer}
+  .pl.on{border-color:var(--acc);background:#2a1f16}
+  .pt{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:14px}
+  .rt{--c:#888;background:var(--c);color:#fff;font-weight:700;border-radius:6px;padding:1px 7px;text-shadow:0 1px 1px rgba(0,0,0,.35)}
+  .et{margin-left:auto;font-size:12px;background:#2a3344;color:var(--mut);border-radius:99px;padding:1px 8px}
+  .et.soon{background:#173a26;color:#7ff0a8}
+  .et.off{background:#3a1717;color:#ff9a9a}
+  .best{font-size:11px;background:var(--acc);color:#1b0f05;border-radius:99px;padding:1px 7px;font-weight:700}
+  .ps{font-size:12.5px;color:#cfd6e2;margin-top:5px;line-height:1.55}
+  .pm{font-size:12px;color:var(--mut);margin-top:3px}
+  .lnk{cursor:pointer;text-decoration:underline;margin-left:6px}
   #pins{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
   #pins:empty{display:none}
   #pins .t{font-size:12px;color:var(--mut);margin-bottom:3px;display:flex;justify-content:space-between}
@@ -94,18 +117,33 @@
 
 <div id="top" class="panel">
   <div class="hd">
-    <h1>🚌 台北公車 3D <span class="ver">V13</span></h1>
+    <h1>🚌 台北公車 3D <span class="ver">V14</span></h1>
     <button id="fold" class="ic" title="收合／展開">▾</button>
   </div>
   <div id="body">
-    <div class="row">
-      <input id="q" type="text" placeholder="打路線號碼，例如 307、紅30" autocomplete="off">
-      <button id="clr" class="ic" title="清除">✕</button>
+    <div id="tabs"><button id="tabBus" class="tab on">🚌 找公車</button><button id="tabPlan" class="tab">🗺 怎麼去</button></div>
+    <div id="busPane">
+      <div class="row">
+        <input id="q" type="text" placeholder="打路線號碼，例如 307、紅30" autocomplete="off">
+        <button id="clr" class="ic" title="清除">✕</button>
+      </div>
+      <div id="pills"></div>
+      <div id="chips"></div>
+      <div id="pins"></div>
+      <div id="near"></div>
     </div>
-    <div id="pills"></div>
-    <div id="chips"></div>
-    <div id="pins"></div>
-    <div id="near"></div>
+    <div id="planPane" style="display:none">
+      <div class="prow"><span class="plab">起點</span><span id="pFrom" class="pval">📍 我的位置</span><button id="pFromBtn" class="ic">改</button></div>
+      <div id="pFromBox" class="row" style="display:none;margin-bottom:6px">
+        <input id="pFromQ" type="text" placeholder="搜尋起點，或在地圖上點一下" autocomplete="off">
+        <button id="pMine" class="ic" title="用我的位置">📍</button>
+      </div>
+      <div class="prow"><span class="plab">終點</span>
+        <input id="pToQ" type="text" placeholder="地標或站名，例如 台北101" autocomplete="off">
+        <button id="pGo" class="acc ic">找</button></div>
+      <div id="pList"></div>
+      <div id="pRes"></div>
+    </div>
   </div>
   <div id="stat">讀取中…</div>
   <div id="banner"></div>
@@ -143,7 +181,7 @@
 
 <script>
 (() => {
-  const VERSION = 'V13';
+  const VERSION = 'V14';
   const DEFAULT_API = 'https://taipei-bus.h947h947.workers.dev';
   const LS_KEY = 'tpbus3d_api';
   let API = (localStorage.getItem(LS_KEY) || DEFAULT_API).replace(/\/+$/, '');
@@ -274,7 +312,7 @@
     });
 
     // 點車子：用畫面上的位置找最近的一台（公車畫在自己的畫布上，比較順）
-    map.on('click', e => { const id = hitBus(e.point.x, e.point.y); if (id) select(id); });
+    map.on('click', e => { if (planPick === 'from') { mapPickFrom(e.lngLat); return; } const id = hitBus(e.point.x, e.point.y); if (id) select(id); });
     let hovT = 0;
     map.on('mousemove', e => {
       if (performance.now() - hovT < 80) return; hovT = performance.now();
@@ -1031,6 +1069,342 @@
       { enableHighAccuracy: true, timeout: 10000 }
     );
   };
+
+  // ---------- 怎麼去（搜尋地標 → 算出要坐哪一班公車） ----------
+  // 站牌資料存在 IndexedDB（檔案大，不放 localStorage），一天更新一次
+  const idb = {
+    db: null,
+    open() {
+      return this.db || (this.db = new Promise((res, rej) => {
+        const r = indexedDB.open('tpbus3d', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+      }));
+    },
+    async get(k) { try { const db = await this.open(); return await new Promise(res => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch (e) { return null; } },
+    async set(k, v) { try { const db = await this.open(); return await new Promise(res => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(true); t.onerror = () => res(false); }); } catch (e) { return false; } }
+  };
+  async function fetchGzJson(url) {
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    let buf = new Uint8Array(await res.arrayBuffer());
+    if (buf[0] === 0x1f && buf[1] === 0x8b) {
+      const st = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+      buf = new Uint8Array(await new Response(st).arrayBuffer());
+    }
+    let text = new TextDecoder('utf-8').decode(buf);
+    if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+    const js = JSON.parse(text);
+    if (js && js.ok === false) throw new Error(js.msg || '資料網址錯誤');
+    return js;
+  }
+  const kf = (keys, re) => keys.find(k => re.test(k));
+
+  let STOPS = null, byRD = null, stopsLoading = null;   // byRD：「路線|方向」→ 依站序排好的站
+  async function ensureStops(note) {
+    if (STOPS) return STOPS;
+    if (stopsLoading) return stopsLoading;
+    stopsLoading = (async () => {
+      let cached = await idb.get('stops');
+      if (!cached || Date.now() - cached.at > 86400000) {
+        note && note('第一次使用要下載全台北的站牌資料，大約幾秒鐘…');
+        const arr = findArr(await fetchGzJson(API + '/stop'));
+        const list = [];
+        if (arr.length) {
+          const keys = Object.keys(arr[0]);
+          const kId = kf(keys, /^id$/i), kR = kf(keys, /^routeid$/i), kN = kf(keys, /^namezh$/i),
+            kS = kf(keys, /^seqno$/i), kG = kf(keys, /^goback$/i),
+            kLa = kf(keys, /^(latitude|showlat)$/i), kLo = kf(keys, /^(longitude|showlon)$/i);
+          for (const o of arr) {
+            const lat = +o[kLa], lon = +o[kLo];
+            if (!isFinite(lat) || !isFinite(lon) || !lat) continue;
+            list.push({ id: String(o[kId]), r: String(o[kR]), g: String(o[kG] ?? '0'), seq: +o[kS] || 0, n: String(o[kN] || ''), lat, lon });
+          }
+        }
+        if (!list.length) throw new Error('站牌資料是空的（Cloudflare 程式可能還沒更新成 V3）');
+        cached = { at: Date.now(), list };
+        idb.set('stops', cached);
+      }
+      STOPS = cached.list;
+      byRD = new Map();
+      for (const s of STOPS) { const k = s.r + '|' + s.g; if (!byRD.has(k)) byRD.set(k, []); byRD.get(k).push(s); }
+      for (const a of byRD.values()) a.sort((x, y) => x.seq - y.seq);
+      return STOPS;
+    })();
+    try { return await stopsLoading; } finally { stopsLoading = null; }
+  }
+
+  // 預估到站（每站幾秒後到），30 秒內不重抓
+  let etaMap = new Map(), etaAt = 0;
+  async function loadEta() {
+    if (Date.now() - etaAt < 30000) return;
+    try {
+      const arr = findArr(await fetchGzJson(API + '/eta'));
+      if (!arr.length) return;
+      const keys = Object.keys(arr[0]);
+      const kS = kf(keys, /^stopid$/i), kE = kf(keys, /^estimatetime$/i);
+      const m = new Map();
+      for (const o of arr) m.set(String(o[kS]), +o[kE]);
+      etaMap = m; etaAt = Date.now();
+    } catch (e) {}
+  }
+  function etaInfo(stopId) {
+    if (!etaMap.size) return { txt: '', min: null };
+    const v = etaMap.get(String(stopId));
+    if (v == null || isNaN(v)) return { txt: '', min: null };
+    if (v >= 0) { const m = Math.floor(v / 60); return { txt: m <= 1 ? '快到了' : `下一班 ${m} 分鐘`, min: m, soon: m <= 3 }; }
+    return { txt: { '-1': '還沒發車', '-2': '交通管制不停', '-3': '末班已過', '-4': '今天沒開' }[String(v)] || '', min: null, off: v <= -3 };
+  }
+
+  // 起點／終點
+  let planFrom = null, planTo = null, planPick = null, plans = [];
+  const TPE = [121.53, 25.05];
+  function walkMin(m) { return m / 75; }   // 走路每分鐘約 75 公尺
+  function nearStops(pt, R) {
+    const out = [];
+    for (const s of STOPS) {
+      if (Math.abs(s.lat - pt[1]) > 0.008 || Math.abs(s.lon - pt[0]) > 0.009) continue;
+      const d = distM(pt, [s.lon, s.lat]);
+      if (d <= R) out.push({ s, d });
+    }
+    return out;
+  }
+  function rdName(s) { return routeNames[s.r] || s.r; }
+  function rdEnds(s) {
+    const i = routeInfo[s.r]; if (!i || !i.dep || !i.dest) return '';
+    return s.g === '1' ? `往 ${i.dep}` : `往 ${i.dest}`;
+  }
+  function computePlans(o, d) {
+    let R = 500, O = nearStops(o, R), D = nearStops(d, R);
+    if (!O.length || !D.length) { R = 900; O = nearStops(o, R); D = nearStops(d, R); }
+    if (!O.length) return { err: '起點附近 900 公尺內找不到台北市的公車站' };
+    if (!D.length) return { err: '終點附近 900 公尺內找不到台北市的公車站' };
+    // 每個「路線|方向」只留離起點最近的上車站、離終點最近的下車站
+    const bestO = new Map(), bestD = new Map();
+    for (const x of O) { const k = x.s.r + '|' + x.s.g; if (!bestO.has(k) || x.d < bestO.get(k).d) bestO.set(k, x); }
+    for (const x of D) { const k = x.s.r + '|' + x.s.g; if (!bestD.has(k) || x.d < bestD.get(k).d) bestD.set(k, x); }
+    const direct = [];
+    for (const [k, a] of bestO) {
+      const b = bestD.get(k);
+      if (!b || b.s.seq <= a.s.seq) continue;
+      const n = b.s.seq - a.s.seq;
+      direct.push({ legs: [{ a: a.s, b: b.s, n }], wo: a.d, wd: b.d, cost: walkMin(a.d + b.d) + n * 1.6 });
+    }
+    // 同號碼只留最好的一條
+    const seen = new Map();
+    for (const p of direct.sort((x, y) => x.cost - y.cost)) { const nm = rdName(p.legs[0].a); if (!seen.has(nm)) seen.set(nm, p); }
+    let list = [...seen.values()].slice(0, 6);
+    // 直達太少 → 找轉一次車（在同名站轉乘）
+    if (list.length < 2) {
+      const down = [];   // 起點路線往下開會經過的站
+      for (const [k, a] of bestO) {
+        const arr = byRD.get(k) || [];
+        for (const s of arr) if (s.seq > a.s.seq && s.seq <= a.s.seq + 45) down.push({ a, s });
+      }
+      const upBy = new Map();   // 站名 → 能從這站坐到終點的路線
+      for (const [k, b] of bestD) {
+        const arr = byRD.get(k) || [];
+        for (const s of arr) if (s.seq < b.s.seq && s.seq >= b.s.seq - 45) {
+          if (!upBy.has(s.n)) upBy.set(s.n, []);
+          upBy.get(s.n).push({ b, s });
+        }
+      }
+      const tr = [];
+      for (const x of down) {
+        const ups = upBy.get(x.s.n); if (!ups) continue;
+        for (const y of ups) {
+          if (y.b.s.r === x.a.s.r) continue;
+          const n1 = x.s.seq - x.a.s.seq, n2 = y.b.s.seq - y.s.seq;
+          tr.push({ legs: [{ a: x.a.s, b: x.s, n: n1 }, { a: y.s, b: y.b.s, n: n2 }], wo: x.a.d, wd: y.b.d,
+            cost: walkMin(x.a.d + y.b.d) + (n1 + n2) * 1.6 + 8 });
+        }
+      }
+      const seenT = new Set();
+      for (const p of tr.sort((x, y) => x.cost - y.cost)) {
+        const key = rdName(p.legs[0].a) + '>' + rdName(p.legs[1].a);
+        if (seenT.has(key)) continue; seenT.add(key);
+        list.push(p); if (list.length >= 5) break;
+      }
+    }
+    return { list };
+  }
+
+  // ---- 畫面 ----
+  function showPane(which) {
+    const plan = which === 'plan';
+    $('busPane').style.display = plan ? 'none' : '';
+    $('planPane').style.display = plan ? '' : 'none';
+    $('tabBus').classList.toggle('on', !plan); $('tabPlan').classList.toggle('on', plan);
+    if (!plan) { planPick = null; clearPlanMap(); }
+    else { updateFromLabel(); if (!planTo) setTimeout(() => $('pToQ').focus(), 50); }
+  }
+  $('tabBus').onclick = () => showPane('bus');
+  $('tabPlan').onclick = () => showPane('plan');
+
+  function updateFromLabel() {
+    $('pFrom').textContent = planFrom ? '📌 ' + planFrom.name : (myPos ? '📍 我的位置' : '📍 我的位置（按「找」時會定位）');
+  }
+  $('pFromBtn').onclick = () => {
+    const box = $('pFromBox'), show = box.style.display === 'none';
+    box.style.display = show ? '' : 'none';
+    planPick = show ? 'from' : null;
+    $('pList').innerHTML = show ? '<div class="hint">搜尋起點，或直接在地圖上點一下</div>' : '';
+    if (show) $('pFromQ').focus();
+  };
+  $('pMine').onclick = () => { planFrom = null; $('pFromBox').style.display = 'none'; planPick = null; updateFromLabel(); if (planTo) runPlan(); };
+
+  function pnote(html) { $('pRes').innerHTML = `<div class="hint">${html}</div>`; }
+
+  // 搜尋地標：先找站名（本機），再找地標（OpenStreetMap）
+  async function searchPlace(q, role) {
+    q = q.trim(); if (!q) return;
+    const box = $('pList');
+    box.innerHTML = '<div class="hint">搜尋中…</div>';
+    const out = [];
+    try {
+      await ensureStops(t => box.innerHTML = `<div class="hint">${t}</div>`);
+      const by = new Map();
+      for (const s of STOPS) if (s.n.includes(q) && !by.has(s.n)) by.set(s.n, s);
+      [...by.values()].sort((a, b) => b.n.startsWith(q) - a.n.startsWith(q) || a.n.length - b.n.length).slice(0, 5)
+        .forEach(s => out.push({ name: s.n, sub: '公車站', pt: [s.lon, s.lat] }));
+    } catch (e) { box.innerHTML = `<div class="hint">站牌資料讀不到：${esc(e.message)}</div>`; }
+    try {
+      const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=zh-TW&countrycodes=tw' +
+        '&viewbox=121.35,25.25,121.75,24.90&bounded=1&q=' + encodeURIComponent(q);
+      const arr = await (await fetch(url)).json();
+      for (const r of arr || []) {
+        const parts = String(r.display_name || '').split(',').map(x => x.trim());
+        out.push({ name: r.name || parts[0], sub: parts.slice(1, 3).join('・') || '地標', pt: [+r.lon, +r.lat] });
+      }
+    } catch (e) {}
+    if (!out.length) { box.innerHTML = '<div class="hint">找不到，換個說法試試（例如「台北101」「台大醫院」「西門」）</div>'; return; }
+    box.innerHTML = out.map((o, i) => `<div class="pc" data-i="${i}"><b>${esc(o.name)}</b><small>${esc(o.sub)}</small></div>`).join('');
+    box.onclick = e => {
+      const c = e.target.closest('.pc'); if (!c) return;
+      const o = out[+c.dataset.i];
+      if (role === 'from') { planFrom = o; $('pFromBox').style.display = 'none'; planPick = null; updateFromLabel(); }
+      else { planTo = o; $('pToQ').value = o.name; }
+      box.innerHTML = '';
+      if (planTo) runPlan();
+    };
+  }
+  $('pToQ').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) searchPlace(e.target.value, 'to'); });
+  $('pFromQ').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) searchPlace(e.target.value, 'from'); });
+  $('pGo').onclick = () => searchPlace($('pToQ').value, 'to');
+
+  function locate(cb) {
+    if (!navigator.geolocation) { pnote('這個瀏覽器不支援定位，請按「改」選起點'); return; }
+    pnote('定位中…');
+    navigator.geolocation.getCurrentPosition(p => {
+      myPos = [p.coords.longitude, p.coords.latitude];
+      if (!meMarker) { const el = document.createElement('div'); el.className = 'me-dot'; meMarker = new maplibregl.Marker({ element: el }).setLngLat(myPos).addTo(map); }
+      else meMarker.setLngLat(myPos);
+      updateFromLabel(); cb();
+    }, () => pnote('無法取得位置，請確認已允許定位，或按「改」選起點'), { enableHighAccuracy: true, timeout: 10000 });
+  }
+
+  async function runPlan() {
+    if (!planTo) return;
+    let o = planFrom ? planFrom.pt : myPos;
+    if (!o) { locate(runPlan); return; }
+    if (!planFrom && distM(o, TPE) > 40000) {
+      pnote('你現在的位置不在台北，沒辦法從這裡出發。<br>請按起點旁的「改」，搜尋起點或在地圖上點一下。');
+      return;
+    }
+    pnote('計算中…');
+    try { await ensureStops(t => pnote(t)); } catch (e) { pnote('站牌資料讀不到：' + esc(e.message)); return; }
+    const r = computePlans(o, planTo.pt);
+    if (r.err) { pnote(r.err + '（目前只有台北市的站牌資料）'); return; }
+    if (!r.list.length) { pnote('找不到直達或轉一次就到的公車，可能要轉兩次以上或改搭捷運。'); return; }
+    await loadEta();
+    for (const p of r.list) {
+      const e = etaInfo(p.legs[0].a.id);
+      p.eta = e;
+      p.total = Math.round(walkMin(p.wo + p.wd) + p.legs.reduce((t, l) => t + l.n * 1.6, 0) + (p.legs.length > 1 ? 6 : 0) + (e.min ?? 5));
+      p.rank = p.total + (e.off ? 999 : 0);
+    }
+    plans = r.list.sort((a, b) => a.rank - b.rank);
+    renderPlans();
+    showPlan(0);
+  }
+
+  function renderPlans() {
+    const fromName = planFrom ? planFrom.name : '你的位置';
+    $('pRes').innerHTML = `<div class="hint">從 <b>${esc(fromName)}</b> 到 <b>${esc(planTo.name)}</b>（點一張看路線）</div>` +
+      plans.map((p, i) => {
+        const L = p.legs, a0 = L[0].a, bN = L[L.length - 1].b;
+        const names = L.map(l => `<span class="rt" style="--c:${routeColor(rdName(l.a)).c}">${esc(rdName(l.a))}</span>`).join(' → ');
+        const etaTxt = p.eta.txt ? `<span class="et${p.eta.soon ? ' soon' : ''}${p.eta.off ? ' off' : ''}">${p.eta.txt}</span>` : '';
+        let steps = `走 ${fmtDist(p.wo)} 到「<b>${esc(a0.n)}</b>」上車（${esc(rdEnds(a0) || '方向照站牌')}）<br>`;
+        if (L.length === 1) steps += `坐 ${L[0].n} 站，在「<b>${esc(bN.n)}</b>」下車`;
+        else steps += `坐 ${L[0].n} 站到「<b>${esc(L[0].b.n)}</b>」換 ${esc(rdName(L[1].a))}，再坐 ${L[1].n} 站到「<b>${esc(bN.n)}</b>」下車`;
+        steps += `，再走 ${fmtDist(p.wd)}`;
+        return `<div class="pl${i === 0 ? ' on' : ''}" data-i="${i}"><div class="pt">${i === 0 ? '<span class="best">最快</span>' : ''}${names}${etaTxt}</div>` +
+          `<div class="ps">${steps}</div><div class="pm">全程大約 ${p.total} 分鐘${L.length > 1 ? '・要轉一次車' : '・直達'}</div></div>`;
+      }).join('') + '<div class="hint" style="margin-top:4px">時間是粗估（每站約 1.6 分鐘＋走路），實際看路況。<span class="lnk" id="pClear">清除路線</span></div>';
+  }
+  $('pRes').addEventListener('click', e => {
+    if (e.target.id === 'pClear') { clearPlanMap(); $('pRes').innerHTML = ''; planTo = null; $('pToQ').value = ''; picked = []; setFilter(null, false); return; }
+    const c = e.target.closest('.pl'); if (!c) return;
+    document.querySelectorAll('#pRes .pl').forEach(x => x.classList.toggle('on', x === c));
+    showPlan(+c.dataset.i);
+  });
+
+  function segCoords(l) {
+    const arr = byRD.get(l.a.r + '|' + l.a.g) || [];
+    return arr.filter(s => s.seq >= l.a.seq && s.seq <= l.b.seq).map(s => [s.lon, s.lat]);
+  }
+  function showPlan(i) {
+    const p = plans[i]; if (!p || !map.getSource('plan')) return;
+    const o = planFrom ? planFrom.pt : myPos, d = planTo.pt, L = p.legs;
+    const F = (geom, props) => ({ type: 'Feature', geometry: geom, properties: props });
+    const feats = [];
+    const a0 = L[0].a, bN = L[L.length - 1].b;
+    feats.push(F({ type: 'LineString', coordinates: [o, [a0.lon, a0.lat]] }, { kind: 'walk' }));
+    feats.push(F({ type: 'LineString', coordinates: [[bN.lon, bN.lat], d] }, { kind: 'walk' }));
+    L.forEach((l, k) => {
+      feats.push(F({ type: 'LineString', coordinates: segCoords(l) }, { kind: 'ride', col: routeColor(rdName(l.a)).c }));
+      if (k > 0) feats.push(F({ type: 'LineString', coordinates: [[L[k - 1].b.lon, L[k - 1].b.lat], [l.a.lon, l.a.lat]] }, { kind: 'walk' }));
+    });
+    const pt = (c, label, col) => feats.push(F({ type: 'Point', coordinates: c }, { kind: 'pt', label, col }));
+    pt(o, '起點', '#2d8cff');
+    pt([a0.lon, a0.lat], `上車：${a0.n}`, '#3ccf7a');
+    if (L.length > 1) pt([L[1].a.lon, L[1].a.lat], `換車：${L[1].a.n}`, '#ffb020');
+    pt([bN.lon, bN.lat], `下車：${bN.n}`, '#ff8a3d');
+    pt(d, planTo.name, '#ff4d6d');
+    map.getSource('plan').setData(fc(feats));
+    // 地圖上只留這幾條路線的車，看得到車子開過來
+    picked = [...new Set(L.map(l => rdName(l.a)))];
+    $('q').value = ''; setFilter(null, false);
+    const b = new maplibregl.LngLatBounds();
+    feats.forEach(f => (f.geometry.type === 'Point' ? [f.geometry.coordinates] : f.geometry.coordinates).forEach(c => b.extend(c)));
+    const left = window.innerWidth > 700 ? 360 : 30;
+    map.fitBounds(b, { padding: { top: 70, bottom: 60, left, right: 60 }, maxZoom: 16, duration: 900 });
+  }
+  function clearPlanMap() { if (map.getSource('plan')) map.getSource('plan').setData(fc([])); }
+
+  map.on('load', () => {
+    map.addSource('plan', { type: 'geojson', data: fc([]) });
+    map.addLayer({ id: 'plan-ride-casing', type: 'line', source: 'plan', filter: ['==', ['get', 'kind'], 'ride'],
+      layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 11 } });
+    map.addLayer({ id: 'plan-ride', type: 'line', source: 'plan', filter: ['==', ['get', 'kind'], 'ride'],
+      layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'col'], 'line-width': 6 } });
+    map.addLayer({ id: 'plan-walk', type: 'line', source: 'plan', filter: ['==', ['get', 'kind'], 'walk'],
+      layout: { 'line-cap': 'round' }, paint: { 'line-color': '#6b4f3a', 'line-width': 3.5, 'line-dasharray': [0.1, 2] } });
+    map.addLayer({ id: 'plan-pt', type: 'circle', source: 'plan', filter: ['==', ['get', 'kind'], 'pt'],
+      paint: { 'circle-radius': 9, 'circle-color': ['get', 'col'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 } });
+    map.addLayer({ id: 'plan-label', type: 'symbol', source: 'plan', filter: ['==', ['get', 'kind'], 'pt'],
+      layout: { 'text-field': ['get', 'label'], 'text-size': 13, 'text-offset': [0, -1.6], 'text-font': ['Noto Sans Regular'], 'text-allow-overlap': true },
+      paint: { 'text-color': '#4a3426', 'text-halo-color': '#fff', 'text-halo-width': 2.2 } });
+  });
+
+  // 起點選「在地圖上點」
+  function mapPickFrom(lngLat) {
+    planFrom = { name: '地圖上點的位置', pt: [lngLat.lng, lngLat.lat] };
+    $('pFromBox').style.display = 'none'; planPick = null; $('pList').innerHTML = '';
+    updateFromLabel();
+    if (planTo) runPlan();
+  }
 
   // ---------- 下雨動畫 ----------
   // 天氣：Open-Meteo（免金鑰），台北切 4×4 個點，各點現在的雨量（毫米/小時）
