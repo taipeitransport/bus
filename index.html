@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>台北公車 3D 追查 V29</title>
+<title>台北公車 3D 追查 V31</title>
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
@@ -161,7 +161,7 @@
 
 <div id="top" class="panel">
   <div class="hd">
-    <h1>🚌 台北公車 3D <span class="ver">V29</span></h1>
+    <h1>🚌 台北公車 3D <span class="ver">V31</span></h1>
     <button id="fold" class="ic" title="收合／展開">▾</button>
   </div>
   <div id="body">
@@ -229,7 +229,7 @@
 
 <script>
 (() => {
-  const VERSION = 'V29';
+  const VERSION = 'V31';
   const DEFAULT_API = 'https://taipei-bus.h947h947.workers.dev';
   const LS_KEY = 'tpbus3d_api';
   let API = (localStorage.getItem(LS_KEY) || DEFAULT_API).replace(/\/+$/, '');
@@ -1256,8 +1256,10 @@
     if (!D.length) return { err: '終點附近 900 公尺內找不到台北市的公車站' };
     // 每個「路線|方向」只留離起點最近的上車站、離終點最近的下車站
     const bestO = new Map(), bestD = new Map();
-    for (const x of O) { const k = x.s.r + '|' + x.s.g; if (!bestO.has(k) || x.d < bestO.get(k).d) bestO.set(k, x); }
-    for (const x of D) { const k = x.s.r + '|' + x.s.g; if (!bestD.has(k) || x.d < bestD.get(k).d) bestD.set(k, x); }
+    // 觀光巴士要另外買票、站很少，不拿來排路線
+    const okRoute = s => !/觀光巴士/.test(rdName(s));
+    for (const x of O) { if (!okRoute(x.s)) continue; const k = x.s.r + '|' + x.s.g; if (!bestO.has(k) || x.d < bestO.get(k).d) bestO.set(k, x); }
+    for (const x of D) { if (!okRoute(x.s)) continue; const k = x.s.r + '|' + x.s.g; if (!bestD.has(k) || x.d < bestD.get(k).d) bestD.set(k, x); }
     const direct = [];
     for (const [k, a] of bestO) {
       const b = bestD.get(k);
@@ -1585,13 +1587,14 @@
   // 一站一站接：每一小段（站到站）各自檢查，繞太遠的那一段才用直線，其他段照樣沿著路
   async function roadLine(coords, prof) {
     if (!coords || coords.length < 2) return coords;
-    const out = [];
+    const out = []; let snapped = false;
     for (let i = 0; i < coords.length - 1; i += 60) {          // 一次最多 61 個點
       const part = coords.slice(i, i + 61);
       const seg = await roadPart(part, prof);
+      if (seg !== part) snapped = true;
       out.push(...(out.length ? seg.slice(1) : seg));
     }
-    return out;
+    return snapped ? out : coords;
   }
   async function roadPart(pts, prof) {
     const q = pts.map(c => c[0].toFixed(6) + ',' + c[1].toFixed(6)).join(';');
@@ -1600,7 +1603,11 @@
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
     try {
       const url = `https://routing.openstreetmap.de/routed-${prof}/route/v1/driving/${q}?overview=false&steps=true&geometries=geojson`;
-      const js = await (await fetch(url, { signal: ctl.signal })).json();
+      let js = null;
+      for (let tryN = 0; tryN < 2 && !(js && js.routes); tryN++) {   // 導航服務偶爾忙，失敗就再試一次
+        try { const res = await fetch(url, { signal: ctl.signal }); if (res.ok) js = await res.json(); } catch (e) {}
+        if (!(js && js.routes) && tryN === 0) await new Promise(r => setTimeout(r, 800));
+      }
       const r = js && js.routes && js.routes[0];
       if (!r || !r.legs || r.legs.length !== pts.length - 1) return pts;
       const line = [pts[0]];
@@ -1609,7 +1616,10 @@
         const geo = [];
         for (const st of lg.steps || []) for (const c of (st.geometry && st.geometry.coordinates) || []) geo.push(c);
         // 這一小段繞太遠（單行道繞一大圈）→ 這段用直線就好
-        if (geo.length < 2 || lg.distance > straight * 2.2 + 250) { line.push(b); return; }
+        // 站距短的才嚴格檢查；站距長（快速、直達車）本來就會轉好幾個彎，放寬，免得整段變成一條斜線飛過去
+        // 走路：人一定照著馬路、人行道走，幾乎不退回直線（只有繞超過 5 倍這種明顯算錯的才放棄）
+        const limit = prof === 'foot' ? straight * 5 + 600 : straight < 500 ? straight * 2.2 + 250 : straight * 3.2 + 400;
+        if (geo.length < 2 || lg.distance > limit) { line.push(b); return; }
         line.push(...geo, b);
       });
       roadCache.set(key, line);
@@ -1620,8 +1630,12 @@
   async function snapPlan(feats, id) {
     const jobs = feats.map(async f => {
       if (f.properties.kind === 'ride') f.geometry.coordinates = await roadLine(f.geometry.coordinates, 'car');
-      else if (f.properties.kind === 'walk' && distM(f.geometry.coordinates[0], f.geometry.coordinates[f.geometry.coordinates.length - 1]) > 60)
-        f.geometry.coordinates = await roadLine(f.geometry.coordinates, 'foot');
+      else if (f.properties.kind === 'walk' && distM(f.geometry.coordinates[0], f.geometry.coordinates[f.geometry.coordinates.length - 1]) > 25) {
+        const raw = f.geometry.coordinates;
+        let g = await roadLine(raw, 'foot');
+        if (g === raw || g.length <= raw.length) g = await roadLine(raw, 'car');   // 走路導航抓不到，就借用開車的路（一樣是沿著馬路）
+        f.geometry.coordinates = g;
+      }
     });
     await Promise.all(jobs);
     if (id === planDrawId && map.getSource('plan')) map.getSource('plan').setData(fc(feats));
