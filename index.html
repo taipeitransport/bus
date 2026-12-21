@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>台北公車 3D 追查 V27</title>
+<title>台北公車 3D 追查 V28</title>
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
@@ -161,7 +161,7 @@
 
 <div id="top" class="panel">
   <div class="hd">
-    <h1>🚌 台北公車 3D <span class="ver">V27</span></h1>
+    <h1>🚌 台北公車 3D <span class="ver">V28</span></h1>
     <button id="fold" class="ic" title="收合／展開">▾</button>
   </div>
   <div id="body">
@@ -179,11 +179,11 @@
     <div id="planPane" style="display:none">
       <div class="prow"><span class="plab">起點</span><span id="pFrom" class="pval">📍 我的位置</span><button id="pFromBtn" class="ic">改</button></div>
       <div id="pFromBox" class="row" style="display:none;margin-bottom:6px">
-        <input id="pFromQ" type="text" placeholder="搜尋起點，或在地圖上點一下" autocomplete="off">
+        <input id="pFromQ" type="text" placeholder="地標或站名，或在地圖上點一下" autocomplete="off">
         <button id="pMine" class="ic" title="用我的位置">📍</button>
       </div>
       <div class="prow"><span class="plab">終點</span>
-        <input id="pToQ" type="text" placeholder="地標或站名，例如 台北101" autocomplete="off">
+        <input id="pToQ" type="text" placeholder="地標或站名，例如 國防部、台北101" autocomplete="off">
         <button id="pGo" class="acc ic">找</button></div>
       <div id="pList"></div>
       <div id="pRes"></div>
@@ -229,7 +229,7 @@
 
 <script>
 (() => {
-  const VERSION = 'V27';
+  const VERSION = 'V28';
   const DEFAULT_API = 'https://taipei-bus.h947h947.workers.dev';
   const LS_KEY = 'tpbus3d_api';
   let API = (localStorage.getItem(LS_KEY) || DEFAULT_API).replace(/\/+$/, '');
@@ -713,10 +713,11 @@
     bx.textAlign = 'center'; bx.lineJoin = 'round';
     let labels = 0;
     for (const it of list) {
-      const showName = it.pin || it.sel || (use3D && z >= MODEL_ZOOM && labels < 120);
+      const pTag = planBus.get(it.st.id);
+      const showName = pTag || it.pin || it.sel || (use3D && z >= MODEL_ZOOM && labels < 120);
       if (!showName) continue;
       labels++;
-      const name = routeName(it.st.r), v = variantText(it.st);
+      const name = routeName(it.st.r), v = pTag || variantText(it.st);
       const l1 = it.pin || it.sel ? `${name}・${it.st.id}` : name;
       const yOff = use3D ? 34 : 22;
       bx.font = `${it.pin || it.sel ? 700 : 600} 12.5px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
@@ -812,7 +813,46 @@
 
   }
 
-  function tick1s() { updateStat(); if (selected) fillCard(); renderNear(); renderPins(); }
+  function tick1s() { updateStat(); if (selected) fillCard(); renderNear(); renderPins(); updateCorridor(); }
+
+  // ---- 「怎麼去」：這段路上正在跑的車（同路線、同方向，在上車站之前或你要坐的這段上） ----
+  let planBus = new Map();   // 車號 → 地圖上要顯示的小字
+  function corridorFor(l) {
+    const arr = byRD && byRD.get(l.a.r + '|' + l.a.g); if (!arr) return [];
+    const nm = rdName(l.a), out = [], now = performance.now();
+    for (const st of buses.values()) {
+      if (routeName(st.r) !== nm) continue;
+      if (st.dir != null && String(st.dir) !== '2' && String(st.dir) !== l.a.g) continue;   // 反方向的不算
+      const p = posOf(st, now);
+      let best = null, bd = 260;
+      for (const s of arr) {
+        if (s.seq < l.a.seq - 25 || s.seq > l.b.seq) continue;
+        if (Math.abs(s.lat - p[1]) > 0.003 || Math.abs(s.lon - p[0]) > 0.003) continue;
+        const d = distM(p, [s.lon, s.lat]); if (d < bd) { bd = d; best = s; }
+      }
+      if (!best) continue;
+      const left = l.a.seq - best.seq;
+      out.push({ st, left, on: left <= 0 });
+    }
+    return out.sort((x, y) => (x.on - y.on) || (x.left - y.left));
+  }
+  function updateCorridor() {
+    const card = document.querySelector('#pRes .pl.on');
+    planBus = new Map();
+    if (!card || !plans[+card.dataset.i]) { dirty = true; return; }
+    const p = plans[+card.dataset.i];
+    p.legs.forEach((l, k) => {
+      const list = corridorFor(l), coming = list.filter(x => !x.on);
+      for (const x of list) planBus.set(x.st.id, x.on ? '在你要坐的這段' : (x.left === 0 ? '快到上車站' : `還有 ${x.left} 站到上車站`));
+      const el = card.querySelector(`.lc[data-k="${k}"]`); if (!el) return;
+      if (coming.length) {
+        const n = coming[0];
+        el.innerHTML = `🟢 往你這來 <b>${coming.length}</b> 台，最近的還有 <b>${n.left}</b> 站（約 ${Math.max(1, Math.round(n.left * 1.6))} 分）`;
+      } else if (list.length) el.innerHTML = `🚌 這段上有 ${list.length} 台，上車站之前暫時沒有車`;
+      else el.innerHTML = '';
+    });
+    dirty = true;
+  }
 
   function updateStat() {
     const total = buses.size, shown = draw.shown ?? total;
@@ -1200,6 +1240,7 @@
     }
     return out;
   }
+  function isCommute(n) { return /^通勤/.test(String(n)); }
   function rdName(s) { return routeNames[s.r] || s.r; }
   // 方向：直接看這條路線、這個方向「最後一站」叫什麼，跟地圖上畫的線一定一致
   function rdEnds(s) {
@@ -1300,26 +1341,47 @@
   async function searchPlace(q, role) {
     q = q.trim(); if (!q) return;
     const box = $('pList');
-    box.innerHTML = '<div class="hint">搜尋中…</div>';
-    const out = [];
+    box.innerHTML = '<div class="hint">搜尋中…（地標和公車站一起找）</div>';
+    const marks = [], stops = [];
+    const addMark = (name, sub, pt) => {
+      if (!name || !isFinite(pt[0]) || !isFinite(pt[1])) return;
+      if (marks.some(m => m.name === name && distM(m.pt, pt) < 150)) return;   // 兩個來源重複的只留一個
+      marks.push({ name, sub: sub || '地標', pt, ico: '📍' });
+    };
+    const photon = (async () => {   // Photon：中文地標（政府機關、學校、商店）比較找得到
+      try {
+        const url = 'https://photon.komoot.io/api/?limit=7&lat=25.05&lon=121.53&bbox=121.35,24.9,121.75,25.25&q=' + encodeURIComponent(q);
+        const js = await (await fetch(url)).json();
+        for (const f of (js && js.features) || []) {
+          const pr = f.properties || {}, c = f.geometry && f.geometry.coordinates;
+          if (!c) continue;
+          addMark(pr.name || pr.street, [pr.street && pr.housenumber ? pr.street + pr.housenumber + '號' : pr.street, pr.district || pr.city].filter(Boolean).join('・'), [+c[0], +c[1]]);
+        }
+      } catch (e) {}
+    })();
+    const nomi = (async () => {
+      try {
+        const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=zh-TW&countrycodes=tw' +
+          '&viewbox=121.35,25.25,121.75,24.90&bounded=1&q=' + encodeURIComponent(q);
+        const arr = await (await fetch(url)).json();
+        for (const r of arr || []) {
+          const parts = String(r.display_name || '').split(',').map(x => x.trim());
+          addMark(r.name || parts[0], parts.slice(1, 3).join('・'), [+r.lon, +r.lat]);
+        }
+      } catch (e) {}
+    })();
     try {
       await ensureStops(t => box.innerHTML = `<div class="hint">${t}</div>`);
       const by = new Map();
       for (const s of STOPS) if (s.n.includes(q) && !by.has(s.n)) by.set(s.n, s);
       [...by.values()].sort((a, b) => b.n.startsWith(q) - a.n.startsWith(q) || a.n.length - b.n.length).slice(0, 5)
-        .forEach(s => out.push({ name: s.n, sub: '公車站', pt: [s.lon, s.lat] }));
-    } catch (e) { box.innerHTML = `<div class="hint">站牌資料讀不到：${esc(e.message)}</div>`; }
-    try {
-      const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=zh-TW&countrycodes=tw' +
-        '&viewbox=121.35,25.25,121.75,24.90&bounded=1&q=' + encodeURIComponent(q);
-      const arr = await (await fetch(url)).json();
-      for (const r of arr || []) {
-        const parts = String(r.display_name || '').split(',').map(x => x.trim());
-        out.push({ name: r.name || parts[0], sub: parts.slice(1, 3).join('・') || '地標', pt: [+r.lon, +r.lat] });
-      }
+        .forEach(s => stops.push({ name: s.n, sub: '公車站', pt: [s.lon, s.lat], ico: '🚏' }));
     } catch (e) {}
-    if (!out.length) { box.innerHTML = '<div class="hint">找不到，換個說法試試（例如「台北101」「台大醫院」「西門」）</div>'; return; }
-    box.innerHTML = out.map((o, i) => `<div class="pc" data-i="${i}"><b>${esc(o.name)}</b><small>${esc(o.sub)}</small></div>`).join('');
+    await Promise.all([photon, nomi]);
+    // 地標排前面（打「國防部」就是要去國防部），公車站排後面
+    const out = [...marks.slice(0, 8), ...stops];
+    if (!out.length) { box.innerHTML = '<div class="hint">找不到，換個說法試試（例如「台北101」「國防部」「台大醫院」）</div>'; return; }
+    box.innerHTML = out.map((o, i) => `<div class="pc" data-i="${i}"><b>${o.ico || ''} ${esc(o.name)}</b><small>${esc(o.sub)}</small></div>`).join('');
     box.onclick = e => {
       const c = e.target.closest('.pc'); if (!c) return;
       const o = out[+c.dataset.i];
@@ -1362,11 +1424,15 @@
       const e = etaInfo(p.legs[0].a.id);
       p.eta = e;
       p.total = Math.round(walkMin(p.wo + p.wd + (p.tw || 0)) + p.legs.reduce((t, l) => t + l.n * 1.6, 0) + (p.legs.length > 1 ? 6 : 0) + (e.min ?? 5));
-      p.rank = p.total + (e.off ? 999 : 0);
+      // 路上一台車都沒有（通勤車、收班了）就排到後面
+      const cnt = routeCounts();
+      p.idle = p.legs.some(l => !(cnt.get(rdName(l.a)) || 0));
+      p.rank = p.total + (e.off ? 999 : 0) + (p.idle ? 120 : 0);
     }
     plans = r.list.sort((a, b) => a.rank - b.rank);
     renderPlans();
     showPlan(0);
+    updateCorridor();
   }
 
   function renderPlans() {
@@ -1390,7 +1456,9 @@
           }
           const onRoad = cnt.get(rdName(l.a)) || 0;
           tl += step('ride', `${k > 0 ? '換 ' : '坐 '}<b style="color:var(--c)">${esc(rdName(l.a))}</b> <small>${l.n} 站・${esc(rdEnds(l.a) || '方向照站牌')}</small>` +
-            `<br><small>${onRoad ? `🚌 路上有 ${onRoad} 台（地圖上同色的車）` : '⚠ 路上現在沒有這條的車（可能還沒發車或已收班）'}</small>`, col);
+            `<br><small>${onRoad ? `🚌 路上有 ${onRoad} 台（地圖上同色的車）` : '⚠ 路上現在沒有這條的車（可能還沒發車或已收班）'}</small>` +
+            `${isCommute(rdName(l.a)) ? '<br><small>ℹ️ 通勤專車：只在上下班固定時段開</small>' : ''}` +
+            `<br><small class="lc" data-k="${k}"></small>`, col);
           tl += step('sd ' + (k === L.length - 1 ? 'off' : 'xfer'), `「<b>${esc(l.b.n)}</b>」下車`);
         });
         tl += step('sd end', `走 ${fmtDist(p.wd)} 到終點`);
@@ -1406,7 +1474,7 @@
         wseg(walkMin(p.wd), P(bN));
         const bar = '<div class="sb">' + segs.map(g => `<span class="${g.cls}" style="flex:${Math.max(g.m, 2).toFixed(1)}${g.col ? ';--c:' + g.col + ';color:' + inkOn(g.col) + ';text-shadow:none' : ''}" data-pt="${g.pt ? g.pt.join(',') : ''}" title="點一下跳到這段的起點｜${g.cls === 'w' ? '走路' : g.cls === 'q' ? '等車' : '坐車'} 約 ${Math.max(1, Math.round(g.m))} 分鐘">${g.txt}</span>`).join('') + '</div>';
         const tag = L.length > 1 ? `轉一次車${p.tw > 30 ? `（中間走 ${Math.max(1, Math.round(walkMin(p.tw)))} 分鐘）` : ''}` : '直達';
-        return `<div class="pl${i === 0 ? ' on' : ''}" data-i="${i}"><div class="pt">${i === 0 ? '<span class="best">最快</span>' : ''}${names}${etaTxt}</div>` +
+        return `<div class="pl${i === 0 ? ' on' : ''}" data-i="${i}"><div class="pt">${i === 0 && !p.idle ? '<span class="best">最快</span>' : ''}${p.idle ? '<span class="et off">現在沒車</span>' : ''}${names}${etaTxt}</div>` +
           `${bar}<div class="tl">${tl}</div><div class="pm">全程大約 ${p.total} 分鐘・${tag}</div></div>`;
       }).join('') + '<div class="sbk"><span><i style="background:repeating-linear-gradient(135deg,#e6ecf4 0 3px,#d3dcea 3px 6px)"></i>走路</span><span><i style="background:#fff3d6;box-shadow:0 0 0 1px #f0d9a8"></i>等車</span><span><i style="background:#ff8f6b"></i>坐車（路線顏色）</span><span>數字＝分鐘</span></div>' +
         '<div class="hint" style="margin-top:6px">時間是粗估（每站約 1.6 分鐘＋走路），實際看路況。<span class="lnk" id="pClear">清除路線</span></div>';
@@ -1417,7 +1485,7 @@
     const seg = e.target.closest('.sb span');
     if (!c.classList.contains('on')) {
       document.querySelectorAll('#pRes .pl').forEach(x => x.classList.toggle('on', x === c));
-      showPlan(+c.dataset.i);
+      showPlan(+c.dataset.i); updateCorridor();
     }
     if (seg && seg.dataset.pt) {   // 點色塊：地圖飛到那一段的起點
       const pt = seg.dataset.pt.split(',').map(Number);
