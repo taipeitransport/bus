@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>台北公車 3D 追查 V22</title>
+<link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+  /* 柔和奶油色主題：圓角、粉嫩、軟陰影，跟 Q 版地圖一致 */
+  :root{--bg:rgba(255,250,243,.95);--fg:#4a3728;--mut:#a08a78;--acc:#ff8f6b;--acc2:#ffb89e;--ok:#4cc38a;--warn:#f5a524;--line:#f1e4d6;
+        --soft:#fff3e8;--soft2:#fde8d9;--card:#ffffff;--sh:0 4px 14px rgba(160,110,70,.12)}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:#fff4e2;color:var(--fg)}
+  #map{position:absolute;inset:0}
+  #rain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+  #busCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+  .rbtn{cursor:pointer;text-decoration:underline;color:#4a9ad8}
+  .panel{position:absolute;background:var(--bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:22px;box-shadow:0 10px 30px rgba(140,90,50,.18);border:1.5px solid #fff;z-index:5}
+  #top{top:10px;left:10px;padding:12px 14px;width:min(330px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto}
+  .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+  .hd h1{margin:0;font-size:16px;display:flex;align-items:center;gap:7px;color:#5a3d28}
+  .ver{font-size:10.5px;background:var(--soft2);color:#c0704f;padding:2px 8px;border-radius:99px;font-weight:600}
+  .row{display:flex;gap:6px;align-items:center}
+  input[type=text]{flex:1;min-width:0;background:#fff;border:1.5px solid var(--line);color:var(--fg);border-radius:14px;padding:8px 12px;font-size:15px;outline:none;transition:border-color .2s,box-shadow .2s}
+  input[type=text]::placeholder{color:#c4b2a3}
+  input[type=text]:focus{border-color:var(--acc2);box-shadow:0 0 0 4px rgba(255,143,107,.15)}
+  button{background:var(--soft);color:var(--fg);border:0;border-radius:14px;padding:8px 11px;font-size:13.5px;cursor:pointer;white-space:nowrap;transition:transform .15s,background .2s}
+  button:hover{background:var(--soft2)}
+  button:active{transform:scale(.96)}
+  button.acc{background:linear-gradient(135deg,#ffa27f,#ff7f8a);color:#fff;font-weight:700;box-shadow:0 4px 10px rgba(255,127,138,.3)}
+  button.ic{padding:7px 11px}
+  #pills,#chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  #pills:empty,#chips:empty,#near:empty{display:none}
+  .pill{--c:#888;display:inline-flex;align-items:center;gap:5px;background:#fff;border:2px solid var(--c);border-radius:99px;padding:3px 5px 3px 10px;font-size:13px;box-shadow:var(--sh)}
+  .pill i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+  .pill.loose{border-style:dashed}
+  .pill small{color:var(--mut)}
+  .pill .x{cursor:pointer;color:var(--mut);padding:0 5px;font-size:12px}
+  .pill .x:hover{color:var(--acc)}
+  .chip{background:#fff;border:1.5px solid var(--line);border-radius:99px;padding:4px 11px;font-size:12.5px;cursor:pointer}
+  .chip:hover{border-color:var(--acc2);color:#e0694a}
+  .chip small{color:var(--mut);margin-left:3px}
+  .hint{font-size:12px;color:var(--mut);line-height:1.6}
+  #near{margin-top:10px;border-top:1.5px dashed var(--line);padding-top:8px}
+  #near .t{font-size:12px;color:var(--mut);margin-bottom:4px}
+  .nr{display:flex;align-items:center;gap:7px;font-size:13px;padding:6px 8px;border-radius:12px;cursor:pointer}
+  .nr:hover{background:var(--soft)}
+  .nr i{width:10px;height:10px;border-radius:50%;flex:none}
+  .nr b{min-width:54px}
+  .nr .d{color:var(--mut);min-width:58px}
+  .nr .s{margin-left:auto;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--mut)}
+  .nr .s.in{background:#dcf7e8;color:#2f9e6a}
+  #tabs{display:flex;gap:4px;margin-bottom:10px;background:var(--soft);border-radius:16px;padding:4px}
+  .tab{flex:1;background:transparent;color:var(--mut);padding:7px 0;font-size:13.5px;border-radius:12px}
+  .tab.on{background:#fff;color:#5a3d28;font-weight:700;box-shadow:var(--sh)}
+  .prow{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+  .plab{font-size:12px;color:var(--mut);width:30px;flex:none}
+  .pval{flex:1;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #pList:empty,#pRes:empty{display:none}
+  #pList{margin:4px 0 8px;max-height:230px;overflow:auto;background:#fff;border-radius:14px;padding:4px;box-shadow:var(--sh)}
+  .pc{padding:8px 10px;border-radius:10px;cursor:pointer;font-size:14px}
+  .pc:hover{background:var(--soft)}
+  .pc small{display:block;color:var(--mut);font-size:11.5px}
+  #pRes{border-top:1.5px dashed var(--line);padding-top:8px}
+  .pl{background:var(--card);border:2px solid transparent;border-radius:18px;padding:10px 12px;margin-top:8px;cursor:pointer;box-shadow:var(--sh);transition:border-color .2s,transform .15s}
+  .pl:hover{transform:translateY(-1px)}
+  .pl.on{border-color:var(--acc2);background:#fffaf6}
+  .pt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+  .rt{--c:#888;background:var(--c);color:#fff;font-weight:700;border-radius:10px;padding:2px 10px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+  .et{margin-left:auto;font-size:12px;background:var(--soft);color:var(--mut);border-radius:99px;padding:2px 10px}
+  .et.soon{background:#dcf7e8;color:#2f9e6a;font-weight:700}
+  .et.off{background:#ffe6e6;color:#d65a5a}
+  .best{font-size:11px;background:linear-gradient(135deg,#ffd36e,#ffa96e);color:#7a3f12;border-radius:99px;padding:2px 9px;font-weight:700}
+  .wk{font-size:12px;color:#c0704f}
+  .tl{position:relative;margin:9px 0 2px 4px;padding-left:20px;font-size:13px;color:#6b5444;line-height:1.5}
+  .tl::before{content:'';position:absolute;left:6px;top:8px;bottom:8px;border-left:3px dotted #dcc8b6}
+  .tl b{color:#4a3728;font-weight:700}
+  .tl small{color:var(--mut);font-size:11.5px}
+  .st{position:relative;margin:0 0 6px}
+  .st.sd::before{content:'';position:absolute;left:-19px;top:3px;width:12px;height:12px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 0 0 1px #ecd9c8}
+  .st.from::before{background:#4a9ad8}.st.xfer::before{background:#ffb020}.st.off::before{background:#ff8f6b}.st.end::before{background:#ff4d6d}
+  .st.ride::before{content:'';position:absolute;left:-17px;top:-2px;bottom:-2px;width:6px;border-radius:4px;background:var(--c)}
+  .st.walk{background:var(--soft);border-radius:12px;padding:5px 9px;color:#a2641a;margin-left:-4px}
+  .ps{font-size:13px;color:#6b5444;margin-top:7px;line-height:1.65}
+  .ps b{color:#4a3728}
+  .pm{font-size:12px;color:var(--mut);margin-top:4px}
+  .lnk{cursor:pointer;text-decoration:underline;margin-left:6px;color:#e0694a}
+  #pins{margin-top:10px;border-top:1.5px dashed var(--line);padding-top:8px}
+  #pins:empty{display:none}
+  #pins .t{font-size:12px;color:var(--mut);margin-bottom:4px;display:flex;justify-content:space-between}
+  #pins .clr{cursor:pointer;text-decoration:underline}
+  .pr{display:flex;align-items:center;gap:6px;font-size:13px;padding:6px 8px;border-radius:12px;cursor:pointer}
+  .pr:hover{background:var(--soft)}
+  .pr.on{background:#fff;box-shadow:var(--sh)}
+  .pr.off{opacity:.5}
+  .pr i{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--line)}
+  .pr b{min-width:40px}
+  .v{display:block;font-size:10.5px;font-weight:400;color:#c0704f;line-height:1.2}
+  .vars{flex-basis:100%;font-size:11.5px;color:var(--mut);line-height:1.5}
+  .vars span{color:#c0704f}
+  .pr .id{color:var(--mut);font-size:12px}
+  .pr .s{margin-left:auto;font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--mut);white-space:nowrap}
+  .pr .s.in{background:#dcf7e8;color:#2f9e6a}
+  .pr .x{color:var(--mut);padding:0 3px;font-size:12px}
+  .pr .x:hover{color:var(--acc)}
+  #stat{margin-top:8px;font-size:12.5px;color:var(--mut);line-height:1.55;background:var(--soft);border-radius:12px;padding:6px 10px}
+  #stat b{color:var(--fg)}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:1px}
+  #jamBox{margin-top:6px;font-size:12.5px;color:var(--mut);line-height:1.55;background:#fff1ea;border-radius:12px;padding:6px 10px}
+  #jamBox:empty{display:none}
+  .jsp{color:#e0694a;text-decoration:underline;cursor:pointer}
+  #banner{display:none;margin-top:6px;font-size:12px;background:#fff1d6;color:#a2641a;border-radius:12px;padding:7px 10px;line-height:1.5}
+  #bar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+  #bar button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;font-size:10.5px;background:#fff;box-shadow:var(--sh);border-radius:12px;min-width:0}
+  #bar button.on{background:#fff1ea;box-shadow:0 0 0 2px #ffc9a8;color:#c0563a;font-weight:700}
+  .sep{color:#d8c6b6}.ago{color:#bba696;font-size:11.5px}
+  #bar button.acc{background:linear-gradient(135deg,#ffa27f,#ff7f8a);color:#fff}
+  #bar button span{font-size:16px;line-height:1.15}
+  #note{margin-top:6px;font-size:10.5px;color:#c4b2a3;text-align:center}
+  #top.fold #body,#top.fold #bar,#top.fold #note{display:none}
+  #card{display:none;right:12px;bottom:28px;width:min(290px,calc(100vw - 24px));padding:14px 16px}
+  #card .rt{font-size:24px;font-weight:800;color:#e0694a;line-height:1.1;background:none;box-shadow:none;padding:0}
+  #card .sub{color:var(--mut);font-size:12.5px;margin:3px 0 9px}
+  #card table{width:100%;font-size:13.5px;border-collapse:collapse}
+  #card td{padding:3px 0}
+  #card td:first-child{color:var(--mut);width:68px}
+  #card .btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  #card .btns button{padding:7px 10px;font-size:13px}
+  #legend{left:12px;bottom:28px;padding:8px 12px;font-size:12px;color:var(--mut);border-radius:16px}
+  @media (max-width:700px){#legend{display:none}#card{right:10px;left:10px;width:auto;bottom:16px}
+    #top{top:8px;left:8px;width:calc(100vw - 16px);padding:10px 11px;border-radius:20px;max-height:calc(100vh - 16px)}
+    .hd{margin-bottom:6px}#tabs{margin-bottom:8px}.tab{padding:6px 0}
+    input[type=text]{padding:7px 11px}.pl{padding:9px 10px}}
+  #toast{position:absolute;left:50%;bottom:90px;transform:translate(-50%,20px);background:rgba(74,55,40,.9);color:#fff;font-size:13.5px;padding:8px 16px;border-radius:99px;z-index:9;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  body.night{background:#0f1631}
+  .me-dot{width:18px;height:18px;border-radius:50%;background:#4a9ad8;border:3px solid #fff;box-shadow:0 0 0 7px rgba(74,154,216,.25)}
+  #top::-webkit-scrollbar,#pList::-webkit-scrollbar{width:6px}
+  #top::-webkit-scrollbar-thumb,#pList::-webkit-scrollbar-thumb{background:#ecd9c8;border-radius:9px}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<canvas id="busCv"></canvas>
+<canvas id="rain"></canvas>
+
+<div id="top" class="panel">
+  <div class="hd">
+    <h1>🚌 台北公車 3D <span class="ver">V22</span></h1>
+    <button id="fold" class="ic" title="收合／展開">▾</button>
+  </div>
+  <div id="body">
+    <div id="tabs"><button id="tabBus" class="tab on">🚌 找公車</button><button id="tabPlan" class="tab">🗺 怎麼去</button></div>
+    <div id="busPane">
+      <div class="row">
+        <input id="q" type="text" placeholder="打路線號碼，例如 307、紅30" autocomplete="off">
+        <button id="clr" class="ic" title="清除">✕</button>
+      </div>
+      <div id="pills"></div>
+      <div id="chips"></div>
+      <div id="pins"></div>
+      <div id="near"></div>
+    </div>
+    <div id="planPane" style="display:none">
+      <div class="prow"><span class="plab">起點</span><span id="pFrom" class="pval">📍 我的位置</span><button id="pFromBtn" class="ic">改</button></div>
+      <div id="pFromBox" class="row" style="display:none;margin-bottom:6px">
+        <input id="pFromQ" type="text" placeholder="搜尋起點，或在地圖上點一下" autocomplete="off">
+        <button id="pMine" class="ic" title="用我的位置">📍</button>
+      </div>
+      <div class="prow"><span class="plab">終點</span>
+        <input id="pToQ" type="text" placeholder="地標或站名，例如 台北101" autocomplete="off">
+        <button id="pGo" class="acc ic">找</button></div>
+      <div id="pList"></div>
+      <div id="pRes"></div>
+    </div>
+  </div>
+  <div id="stat">讀取中…</div>
+  <div id="jamBox"></div>
+  <div id="banner"></div>
+  <div id="bar">
+    <button id="home" title="回到看整個台北"><span>🏠</span>主頁</button>
+    <button id="refresh" class="acc" title="立即抓最新資料"><span>⟳</span>更新</button>
+    <button id="me" title="定位我的位置"><span>📍</span>定位</button>
+    <button id="view" title="俯視／立體切換"><span>🧊</span>視角</button>
+    <button id="north" title="地圖轉回正北"><span>🧭</span>回正</button>
+    <button id="jamBtn" title="看哪裡在塞車（開／關）"><span>🚦</span>塞車</button>
+    <button id="wxBtn" title="天氣下雨動畫（開／關）"><span>🌧</span>天氣</button>
+  </div>
+  <div id="note">資料會自動更新；時間不對請按「更新」</div>
+</div>
+
+<div id="toast"></div>
+
+<div id="card" class="panel">
+  <div class="rt" id="cRt">—</div>
+  <div class="sub" id="cSub">—</div>
+  <table>
+    <tr><td>車牌</td><td id="cId">—</td></tr>
+    <tr><td>時速</td><td id="cSpd">—</td></tr>
+    <tr><td>方向</td><td id="cDir">—</td></tr>
+    <tr id="cMeRow" style="display:none"><td>離我</td><td id="cMe">—</td></tr>
+    <tr><td>資料時間</td><td id="cT">—</td></tr>
+  </table>
+  <div class="btns">
+    <button id="cFollow" class="acc">跟著這台車</button>
+    <button id="cOnly">只看這條</button>
+    <button id="cAdd">＋加入搜尋</button>
+    <button id="cUnpin">移出清單</button>
+    <button id="cClose">關閉</button>
+  </div>
+</div>
+
+<div id="legend" class="panel">顏色＝路線・拉近看立體公車・點車子看詳細・右鍵拖曳可轉角度</div>
+
+<script>
+(() => {
+  const VERSION = 'V22';
+  const DEFAULT_API = 'https://taipei-bus.h947h947.workers.dev';
+  const LS_KEY = 'tpbus3d_api';
+  let API = (localStorage.getItem(LS_KEY) || DEFAULT_API).replace(/\/+$/, '');
+  const POLL_MS = 15000;
+  const STALE_MIN = 10;            // 超過 10 分鐘沒更新的車不顯示
+  const SIZE = 2.2;                // 立體公車基本放大倍率
+  const HOME = { center: [121.535, 25.050], zoom: 12.6, pitch: 0, bearing: 0 };   // 內定：上面是北、從正上方看
+  const MODEL_ZOOM = 15.5;         // 拉近到這裡，全部換成立體公車
+  const FILTER_3D_MAX = 150;       // 有搜尋、且車數不多時，遠看也用立體公車
+  const FILTER_3D_ZOOM = 13;
+  const NEAR_MAX_M = 5000;         // 「離我最近」只列 5 公里內
+
+  const $ = id => document.getElementById(id);
+  const buses = new Map();
+  let routeNames = {};
+  let terms = [];                  // [{t:'307', exact:true}]
+  let selected = null, follow = false, mode = 'live';
+  let lastOk = null, lastDataTime = null, pollTimer = null, loading = false;
+  let dirty = true, use3D = false, empty3D = true;
+  let myPos = null, meMarker = null, watchId = null;
+  const isTouch = matchMedia('(pointer:coarse)').matches;
+  const cute = true;   // Q 版地圖
+
+  // 我選過的車（釘在面板上，只存車號和路線名，很小）
+  const PIN_KEY = 'tpbus3d_pins', PIN_MAX = 10;
+  const pinned = new Map();
+  try { for (const p of JSON.parse(localStorage.getItem(PIN_KEY) || '[]')) if (p && p.id) pinned.set(p.id, p); } catch (e) {}
+  function savePins() { try { localStorage.setItem(PIN_KEY, JSON.stringify([...pinned.values()])); } catch (e) {} }
+
+  // 搜尋的每條路線用固定、好分辨的顏色（同一條路線的車全部同色）
+  const TERM_HUES = [0, 210, 48, 140, 280, 24, 180, 320];
+  const termColorCache = [];
+  function termColor(i) {
+    const h = TERM_HUES[i % TERM_HUES.length];
+    return termColorCache[i] || (termColorCache[i] = { c: `hsl(${h},85%,${h === 48 ? 50 : 56}%)`, c2: `hsl(${h},85%,74%)` });
+  }
+  const CODE_RE = /^\d{5,}$/;   // 沒有中文名稱、只剩代碼的路線
+
+  // 同號不同路線：用（起點>終點）分辨
+  let routeInfo = {};           // RouteID -> { dep, dest }
+  let nameMulti = new Set();    // 有兩條以上不同路線共用的號碼
+  function routeEnds(st) {
+    const i = routeInfo[String(st.r)];
+    if (!i || !i.dep || !i.dest) return '';
+    return String(st.dir) === '1' ? `(${i.dest}>${i.dep})` : `(${i.dep}>${i.dest})`;
+  }
+  function variantText(st) {
+    const e = routeEnds(st);
+    if (e) return e;
+    return nameMulti.has(routeName(st.r)) ? `(代碼 ${st.r})` : '';
+  }
+  function rebuildMulti() {
+    const byName = new Map();
+    for (const id in routeNames) { const n = routeNames[id]; if (!byName.has(n)) byName.set(n, new Set()); byName.get(n).add(id); }
+    nameMulti = new Set([...byName].filter(([, s]) => s.size > 1).map(([n]) => n));
+  }
+  // 公車資料本身若帶路線名稱／起訖站，就拿來補（/route 清單不完整時用）
+  const learnedNames = {}, learnedInfo = {};
+  function pickKey(o, re, bad) {
+    for (const k of Object.keys(o)) {
+      if (!re.test(k) || /en$|_en|english/i.test(k) || (bad && bad.test(k))) continue;
+      const v = o[k];
+      if (v && typeof v === 'object') { const z = v.Zh_tw || v.zh_tw || v.Zh || v.zh; if (z) return String(z).trim(); continue; }
+      if (v != null && String(v).trim()) return String(v).trim();
+    }
+    return '';
+  }
+  function learnFromBus(b) {
+    const r = String(b.r || ''); if (!r) return false;
+    let changed = false;
+    if (!routeNames[r]) {
+      const nm = pickKey(b, /^(rn|rname|routename|route_name|name|namezh|routenamezh)$/i);
+      if (nm) { learnedNames[r] = nm; routeNames[r] = nm; changed = true; }
+    }
+    const cur = routeInfo[r];
+    if (!cur || !cur.dep || !cur.dest) {
+      const dep = pickKey(b, /^(dep|departure|departurestopname|departurestopnamezh|start|from)$/i);
+      const dest = pickKey(b, /^(dest|destination|destinationstopname|destinationstopnamezh|end|to)$/i);
+      if (dep && dest) { learnedInfo[r] = routeInfo[r] = { dep, dest }; changed = true; }
+    }
+    return changed;
+  }
+
+  // ---------- 地圖 ----------
+  const map = new maplibregl.Map({
+    container: 'map',
+    style: 'https://tiles.openfreemap.org/styles/liberty',
+    center: HOME.center, zoom: HOME.zoom, pitch: HOME.pitch, bearing: HOME.bearing,
+    maxPitch: 80, antialias: !isTouch, fadeDuration: 0,
+    pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+    attributionControl: { compact: true }
+  });
+  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
+
+  map.on('load', () => {
+    if (!map.getLayer('building-3d')) {
+      try {
+        map.addLayer({
+          id: 'building-3d-x', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 14,
+          paint: {
+            'fill-extrusion-color': '#d9d4cc',
+            'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 10],
+            'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+            'fill-extrusion-opacity': 0.75
+          }
+        });
+      } catch (e) {}
+    }
+
+    map.addSource('bus-3d', { type: 'geojson', data: fc([]), maxzoom: 16, buffer: 8, tolerance: 0 });
+
+    // 立體公車：地面陰影＋一個圖層畫全部零件（車裙、車身、車窗、車頂、冷氣、LED 路線牌、頭燈、尾燈）
+    map.addLayer({
+      id: 'bus-shadow', type: 'fill', source: 'bus-3d',
+      filter: ['==', ['get', 'part'], 'shadow'],
+      paint: { 'fill-color': ['get', 'col'], 'fill-opacity': ['coalesce', ['get', 'op'], 0.28] }
+    });
+    map.addLayer({
+      id: 'bus-3d-x', type: 'fill-extrusion', source: 'bus-3d',
+      filter: ['!=', ['get', 'part'], 'shadow'],
+      paint: {
+        'fill-extrusion-color': ['get', 'col'],
+        'fill-extrusion-base': ['get', 'b'],
+        'fill-extrusion-height': ['get', 'h'],
+        'fill-extrusion-opacity': 1,
+        'fill-extrusion-vertical-gradient': true
+      }
+    });
+
+    // 點車子：用畫面上的位置找最近的一台（公車畫在自己的畫布上，比較順）
+    map.on('click', e => { if (planPick === 'from') { mapPickFrom(e.lngLat); return; } const id = hitBus(e.point.x, e.point.y); if (id) select(id); });
+    let hovT = 0;
+    map.on('mousemove', e => {
+      if (performance.now() - hovT < 80) return; hovT = performance.now();
+      map.getCanvas().style.cursor = hitBus(e.point.x, e.point.y) ? 'pointer' : '';
+    });
+    map.on('dragstart', () => { if (follow) { follow = false; $('cFollow').textContent = '跟著這台車'; } });
+    map.on('moveend', () => { dirty = true; });
+    map.on('zoom', () => { if (use3D) dirty = true; });
+
+    loadRoutes();
+    renderPins();
+    poll();
+    requestAnimationFrame(loop);
+    requestAnimationFrame(busFrame);
+    if (cute) applyCute(true);
+    setInterval(tick1s, 1000);
+  });
+
+  // ---------- 工具 ----------
+  function fc(features) { return { type: 'FeatureCollection', features }; }
+  const colorCache = {};
+  function routeColor(s) {
+    if (colorCache[s]) return colorCache[s];
+    let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const hue = h % 360, l = 46 + (h >> 9) % 10;
+    return (colorCache[s] = { c: `hsl(${hue},75%,${l}%)`, c2: `hsl(${hue},70%,${Math.min(l + 22, 82)}%)` });
+  }
+
+  // 俯視公車圖示（車頭朝上），加陰影和車頂明暗，看起來有厚度
+  function drawBusIcon(color, sel) {
+    const P = 6, BW = 28, BH = 68, W = BW + P * 2, H = BH + P * 2;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+    // 落地陰影＋外框
+    g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 6;
+    rr(P, P, BW, BH, 8); g.fillStyle = sel ? '#ffffff' : '#0b0f15'; g.fill(); g.restore();
+    // 車身
+    rr(P + 2, P + 2, BW - 4, BH - 4, 6); g.fillStyle = color; g.fill();
+    // 車頂弧面明暗（兩側暗、中間亮）
+    const gr = g.createLinearGradient(P, 0, P + BW, 0);
+    gr.addColorStop(0, 'rgba(0,0,0,.5)'); gr.addColorStop(.22, 'rgba(0,0,0,0)');
+    gr.addColorStop(.5, 'rgba(255,255,255,.3)'); gr.addColorStop(.78, 'rgba(0,0,0,0)');
+    gr.addColorStop(1, 'rgba(0,0,0,.5)');
+    rr(P + 2, P + 2, BW - 4, BH - 4, 6); g.fillStyle = gr; g.fill();
+    // 前擋風玻璃（有反光）
+    const gw = g.createLinearGradient(0, P + 4, 0, P + 14);
+    gw.addColorStop(0, '#3a4a5e'); gw.addColorStop(1, '#141c26');
+    rr(P + 4, P + 4, BW - 8, 10, 3); g.fillStyle = gw; g.fill();
+    // LED 路線牌
+    g.fillStyle = '#ffae3d'; g.fillRect(P + 7, P + 15, BW - 14, 2);
+    // 側窗
+    g.fillStyle = 'rgba(14,20,30,.85)';
+    g.fillRect(P + 3, P + 19, 3, BH - 28); g.fillRect(P + BW - 6, P + 19, 3, BH - 28);
+    // 冷氣機（凸起有影子）
+    g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 3; g.shadowOffsetY = 2;
+    rr(P + 8, P + 26, BW - 16, 20, 3); g.fillStyle = '#eef2f6'; g.fill(); g.restore();
+    g.fillStyle = 'rgba(0,0,0,.18)';
+    for (let y = P + 30; y < P + 44; y += 4) g.fillRect(P + 10, y, BW - 20, 1);
+    // 頭燈、尾燈
+    g.fillStyle = '#fff4b8'; g.fillRect(P + 4, P + 2, 5, 2); g.fillRect(P + BW - 9, P + 2, 5, 2);
+    g.fillStyle = '#ff3b30'; g.fillRect(P + 4, P + BH - 4, 5, 2); g.fillRect(P + BW - 9, P + BH - 4, 5, 2);
+    return g.getImageData(0, 0, W, H);
+  }
+  function findArr(d) {
+    if (Array.isArray(d)) return d;
+    if (d && typeof d === 'object') for (const k of Object.keys(d)) if (Array.isArray(d[k])) return d[k];
+    return [];
+  }
+  function parseTime(t) {
+    if (!t) return null;
+    let s = String(t).trim();
+    if (/^\d{4}[-/]\d{1,2}[-/]\d{1,2}[ T]\d{1,2}:\d{2}/.test(s) && !/[zZ]|[+-]\d{2}:?\d{2}$/.test(s)) {
+      s = s.replace(/\//g, '-').replace(' ', 'T') + '+08:00';
+    }
+    const d = new Date(s); return isNaN(d) ? null : d;
+  }
+  function fmtTime(d) {
+    if (!d) return '—';
+    return d.toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false, month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+  function ago(d) {
+    if (!d) return '';
+    const s = Math.round((Date.now() - d.getTime()) / 1000);
+    if (s < 60) return `${Math.max(s, 0)} 秒前`;
+    return `${Math.round(s / 60)} 分鐘前`;
+  }
+  function distM(a, b) {
+    const dy = (b[1] - a[1]) * 111320, dx = (b[0] - a[0]) * 111320 * Math.cos(a[1] * Math.PI / 180);
+    return Math.hypot(dx, dy);
+  }
+  function fmtDist(d) { return d < 1000 ? `${Math.round(d / 10) * 10} 公尺` : `${(d / 1000).toFixed(1)} 公里`; }
+  function headingDeg(a, b) {
+    const dy = (b[1] - a[1]), dx = (b[0] - a[0]) * Math.cos(a[1] * Math.PI / 180);
+    return (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
+  }
+  function lerpAngle(a, b, t) { let d = ((b - a + 540) % 360) - 180; return (a + d * t + 360) % 360; }
+  function routeName(r) { return routeNames[String(r)] || String(r || '未知路線'); }
+  function dirText(d) {
+    const s = String(d);
+    if (s === '0') return '去程'; if (s === '1') return '返程'; if (s === '2') return '尚未確定';
+    return s || '—';
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+  // ---------- 多條路線搜尋 ----------
+  function parseTerms(v) {
+    return [...new Set(String(v).split(/[\s,，、;；+]+/).map(x => x.trim()).filter(Boolean))];
+  }
+  // 車牌比對只在打了英文字母、「-」或 4 位數以上時才做（避免打 33 就配到一堆車牌有 33 的車）
+  function plateTerm(t) { return /[A-Za-z-]/.test(t) || /^\d{4,}$/.test(t); }
+  function termHit(o, name, id) {
+    if (o.exact) return name === o.t;
+    if (!CODE_RE.test(name) && name.includes(o.t)) return true;
+    return plateTerm(o.t) && String(id).toUpperCase().includes(o.t.toUpperCase());
+  }
+  function hitTerm(b) {
+    const n = routeName(b.r);
+    for (let i = 0; i < terms.length; i++) if (termHit(terms[i], n, b.id)) return i;
+    return -1;
+  }
+  function matches(b) {
+    if (!terms.length || pinned.has(b.id)) return true;
+    return hitTerm(b) >= 0;
+  }
+  function busColor(st) {
+    if (terms.length) { const i = hitTerm(st); if (i >= 0) return termColor(i); }
+    return routeColor(routeName(st.r));
+  }
+  function routeCounts() {
+    const m = new Map();
+    for (const s of buses.values()) { const n = routeName(s.r); m.set(n, (m.get(n) || 0) + 1); }
+    return m;
+  }
+  function refreshTerms(counts) { for (const o of terms) if (!o.pick) o.exact = counts.has(o.t); }
+
+  // ---------- 路線名稱 ----------
+  async function loadRoutes() {
+    try {
+      const res = await fetch(API + '/route', { cache: 'no-store' });
+      if (!res.ok) return;
+      const arr = findArr(await res.json());
+      const m2 = {}, info = {}, byName = new Map();
+      const pick = (o, keys, re) => { const k = keys.find(x => re.test(x) && !/en$/i.test(x)); return k && o[k] != null ? String(o[k]).trim() : ''; };
+      for (const o of arr) {
+        const keys = Object.keys(o);
+        const idK = keys.find(k => /^(id|routeid|route_id)$/i.test(k));
+        const nmK = keys.find(k => /^namezh$/i.test(k)) ||
+          keys.find(k => /name/i.test(k) && !/en/i.test(k) && !/(departure|destination|dep|dest|stop|start|end)/i.test(k));
+        if (!idK || !nmK || o[idK] == null) continue;
+        const id = String(o[idK]), nm = String(o[nmK]);
+        // 起點站／終點站（台北市資料：departureZh、destinationZh）
+        const dep = pick(o, keys, /^(departure|dep|start)/i), dest = pick(o, keys, /^(destination|dest|end)/i);
+        const sub = o.pathAttributeName ? String(o.pathAttributeName) : '';
+        // 公車回報的是「子路線代碼」pathAttributeId（例如 33 是 118210），所以兩種代碼都要對照
+        for (const k of [id, o.pathAttributeId != null ? String(o.pathAttributeId) : null]) {
+          if (!k) continue;
+          if (!m2[k] || k !== id) { m2[k] = nm; info[k] = { dep, dest, sub }; }
+        }
+        if (!byName.has(nm)) byName.set(nm, new Set());
+        byName.get(nm).add(id);
+      }
+      if (Object.keys(m2).length) {
+        routeNames = { ...learnedNames, ...m2 };
+        routeInfo = { ...learnedInfo };
+        for (const k in info) if (info[k].dep && info[k].dest || !routeInfo[k]) routeInfo[k] = info[k];
+        nameMulti = new Set([...byName].filter(([, st]) => st.size > 1).map(([n]) => n));
+        afterData();
+      }
+    } catch (e) {}
+  }
+
+  // ---------- 抓資料 ----------
+  async function poll(manual) {
+    clearTimeout(pollTimer);
+    if (loading) return; loading = true;
+    if (manual) $('stat').innerHTML = '更新中…';
+    try {
+      if (mode === 'sim' && !manual) throw new Error('sim');
+      const res = await fetch(API + '/bus', { cache: 'no-store' });
+      const js = await res.json();
+      if (!res.ok || js.ok === false) throw new Error(js.msg || ('HTTP ' + res.status));
+      const list = js.buses || [];
+      if (!list.length) throw new Error('資料是空的');
+      mode = 'live'; banner('');
+      applyData(list);
+      lastOk = new Date();
+    } catch (e) {
+      if (e.message !== 'sim') {
+        banner(`還沒接上真實資料（${esc(e.message)}），目前顯示的是<b>模擬公車</b>。確認 Cloudflare 已按 Deploy，再按「更新」。`);
+      }
+      mode = 'sim';
+      applyData(simStep());
+      lastOk = new Date();
+    } finally {
+      loading = false;
+      updateStat();
+      pollTimer = setTimeout(poll, mode === 'sim' ? 3000 : POLL_MS);
+      if (mode === 'sim') { clearTimeout(poll.retry); poll.retry = setTimeout(() => { mode = 'live'; }, 60000); }
+    }
+  }
+
+  function applyData(list) {
+    const now = performance.now();
+    const dur = mode === 'sim' ? 3000 : POLL_MS;
+    const seen = new Set();
+    let newest = null, namesChanged = false;
+    for (const b of list) {
+      const id = String(b.id || '').trim();
+      if (!id) continue;
+      const t = parseTime(b.t);
+      if (t && Date.now() - t.getTime() > STALE_MIN * 60000) continue;
+      if (t && (!newest || t > newest)) newest = t;
+      const to = [+b.lon, +b.lat];
+      seen.add(id);
+      let s = buses.get(id);
+      if (!s) {
+        s = { id, from: to, to, t0: now, dur, az: +b.az || 0, azFrom: +b.az || 0, miss: 0 };
+        buses.set(id, s);
+      } else {
+        const cur = posOf(s, now);
+        s.azFrom = azOf(s, now);
+        if (distM(cur, to) > 2500) { s.from = to; s.azFrom = +b.az || s.az; }
+        else s.from = cur;
+        s.to = to; s.t0 = now; s.dur = dur;
+        const moved = distM(s.from, to);
+        if (moved > 8) s.az = headingDeg(s.from, to);
+        else if (+b.spd > 0 && b.az !== undefined) s.az = +b.az;
+        s.miss = 0;
+      }
+      Object.assign(s, { r: b.r, spd: +b.spd || 0, dir: b.dir, t, raw: b });
+      // 塞車用：記下最近 5 分鐘的位置
+      if (mode === 'live') { const nowMs = Date.now(); (s.hist = s.hist || []).push([nowMs, to[0], to[1]]); while (s.hist.length && nowMs - s.hist[0][0] > 300000) s.hist.shift(); }
+      if (learnFromBus(b)) namesChanged = true;
+    }
+    for (const [id, s] of buses) if (!seen.has(id) && ++s.miss >= 3) buses.delete(id);
+    if (newest) lastDataTime = newest;
+    if (selected && !buses.has(selected)) closeCard();
+    afterData();
+    if (jamOn) updateJam();
+  }
+  function afterData() {
+    if (terms.length) { const c = routeCounts(); refreshTerms(c); renderChips(c); }
+    dirty = true;
+  }
+
+  function posOf(s, now) {
+    const k = Math.min(1, Math.max(0, (now - s.t0) / s.dur));
+    return [s.from[0] + (s.to[0] - s.from[0]) * k, s.from[1] + (s.to[1] - s.from[1]) * k];
+  }
+  function azOf(s, now) {
+    const k = Math.min(1, Math.max(0, (now - s.t0) / Math.min(s.dur, 2500)));
+    return lerpAngle(s.azFrom, s.az, k);
+  }
+
+  // ---------- 公車畫布（每秒 60 格，比地圖圖層順很多） ----------
+  const bc = $('busCv'), bx = bc.getContext('2d');
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  function sizeBus() { bc.width = innerWidth * DPR; bc.height = innerHeight * DPR; }
+  addEventListener('resize', sizeBus); sizeBus();
+  const sprites = new Map();
+  function sprite(color, sel) {
+    const key = color + '|' + (sel ? 1 : 0) + '|' + (cute ? 1 : 0);
+    let c = sprites.get(key);
+    if (!c) { c = cute ? drawCuteBus(color, sel) : drawBusCanvas(color, sel); sprites.set(key, c); }
+    return c;
+  }
+  function drawBusCanvas(color, sel) {
+    const img = drawBusIcon(color, sel), c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height; c.getContext('2d').putImageData(img, 0, 0); return c;
+  }
+  // Q 版公車：圓滾滾、白邊、大窗戶
+  function drawCuteBus(color, sel) {
+    const P = 7, BW = 34, BH = 54, c = document.createElement('canvas');
+    c.width = BW + P * 2; c.height = BH + P * 2;
+    const g = c.getContext('2d');
+    const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+    g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 7; g.shadowOffsetY = 3;
+    rr(P, P, BW, BH, 15); g.fillStyle = sel ? '#ffe14d' : '#ffffff'; g.fill(); g.restore();
+    rr(P + 3, P + 3, BW - 6, BH - 6, 12); g.fillStyle = color; g.fill();
+    const gl = g.createLinearGradient(P, 0, P + BW, 0);
+    gl.addColorStop(0, 'rgba(255,255,255,0)'); gl.addColorStop(.35, 'rgba(255,255,255,.35)'); gl.addColorStop(.6, 'rgba(255,255,255,0)');
+    rr(P + 3, P + 3, BW - 6, BH - 6, 12); g.fillStyle = gl; g.fill();
+    rr(P + 7, P + 6, BW - 14, 12, 6); g.fillStyle = '#2b3a55'; g.fill();
+    g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.ellipse(P + 13, P + 10, 3, 1.6, -0.4, 0, 7); g.fill();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(P + BW / 2, P + BH / 2 + 5, 7, 0, 7); g.fill();
+    g.fillStyle = color; g.beginPath(); g.arc(P + BW / 2, P + BH / 2 + 5, 3, 0, 7); g.fill();
+    g.fillStyle = '#fff6a8'; g.beginPath(); g.arc(P + 8, P + 4, 2.5, 0, 7); g.arc(P + BW - 8, P + 4, 2.5, 0, 7); g.fill();
+    return c;
+  }
+  const lerpZ = (z, pts) => { if (z <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (z <= pts[i][0]) { const [a, va] = pts[i - 1], [b, vb] = pts[i]; return va + (vb - va) * (z - a) / (b - a); } return pts[pts.length - 1][1]; };
+  let screenPts = [], lastBF = 0;
+  function hitBus(x, y) {
+    let best = null, bd = 22 * 22;
+    for (const q of screenPts) { const d = (q.x - x) ** 2 + (q.y - y) ** 2; if (d < bd) { bd = d; best = q.id; } }
+    return best;
+  }
+  function busFrame(ts) {
+    requestAnimationFrame(busFrame);
+    if (isTouch && ts - lastBF < 30) return;
+    lastBF = ts;
+    const now = performance.now();
+    if (follow && selected && buses.get(selected)) {
+      const st = buses.get(selected), p = posOf(st, now);
+      map.jumpTo({ center: p, bearing: map.getBearing() + (((azOf(st, now) - map.getBearing() + 540) % 360) - 180) * 0.03 });
+    }
+    const Wv = innerWidth, Hv = innerHeight;
+    bx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    bx.clearRect(0, 0, Wv, Hv);
+    const z = map.getZoom(), pitch = map.getPitch() * Math.PI / 180, bear = map.getBearing();
+    const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+    const sc = lerpZ(z, [[10, 0.5], [12.5, 0.75], [15.5, 1.0], [18, 1.3]]) * (cute ? 1.1 : 1);
+    const list = [];
+    screenPts = [];
+    for (const st of buses.values()) {
+      if (!matches(st)) continue;
+      const p = posOf(st, now); st.cur = p;
+      const sp = map.project(p);
+      if (sp.x < -40 || sp.y < -40 || sp.x > Wv + 40 || sp.y > Hv + 40) continue;
+      const pin = pinned.has(st.id), sel = st.id === selected;
+      list.push({ st, x: sp.x, y: sp.y, pin, sel, ord: sel ? 2 : pin ? 1 : 0 });
+      screenPts.push({ id: st.id, x: sp.x, y: sp.y });
+    }
+    list.sort((a, b) => a.ord - b.ord || a.y - b.y);
+    if (themeT > 0.05) drawNightLights(list, now, sc, cosP, bear, themeT);
+    if (!use3D) {
+      for (const it of list) {
+        const col = busColor(it.st), spr = sprite(col.c, it.sel || it.pin);
+        const f = Math.max(0.45, Math.min(1.6, 1 + (it.y - Hv / 2) / Hv * sinP * 1.1)) * sc;
+        const w = spr.width / 2 * f, h = spr.height / 2 * f;
+        bx.save();
+        bx.translate(it.x, it.y);
+        bx.scale(1, cosP * 0.85 + 0.15);
+        bx.rotate((azOf(it.st, now) - bear) * Math.PI / 180);
+        bx.drawImage(spr, -w / 2, -h / 2, w, h);
+        bx.restore();
+      }
+    }
+    bx.textAlign = 'center'; bx.lineJoin = 'round';
+    let labels = 0;
+    for (const it of list) {
+      const showName = it.pin || it.sel || (use3D && z >= MODEL_ZOOM && labels < 120);
+      if (!showName) continue;
+      labels++;
+      const name = routeName(it.st.r), v = variantText(it.st);
+      const l1 = it.pin || it.sel ? `${name}・${it.st.id}` : name;
+      const yOff = use3D ? 34 : 22;
+      bx.font = `${it.pin || it.sel ? 700 : 600} 12.5px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
+      bx.lineWidth = 3.5; bx.strokeStyle = themeT > 0.5 ? '#0f1631' : '#ffffff';
+      bx.fillStyle = themeT > 0.5 ? '#fff6d8' : '#5b4636';
+      bx.strokeText(l1, it.x, it.y - yOff - (v ? 13 : 0)); bx.fillText(l1, it.x, it.y - yOff - (v ? 13 : 0));
+      if (v) {
+        bx.font = `500 11px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
+        bx.strokeText(v, it.x, it.y - yOff); bx.fillText(v, it.x, it.y - yOff);
+      }
+    }
+  }
+
+  // ---------- Q 版地圖（粉嫩配色、道路變白、建築糖果色） ----------
+  const origPaint = new Map();
+  function setP(id, prop, val) {
+    try {
+      const k = id + '|' + prop;
+      if (!origPaint.has(k)) origPaint.set(k, map.getPaintProperty(id, prop));
+      map.setPaintProperty(id, prop, val);
+    } catch (e) {}
+  }
+  function applyCute(on) { applyTheme(themeT, true); }
+
+  // ---------- 立體公車幾何 ----------
+  function boxPoly(p, az, x0, x1, hw) {
+    const lat = p[1], mLat = 1 / 111320, mLon = 1 / (111320 * Math.cos(lat * Math.PI / 180));
+    const r = az * Math.PI / 180, fx = Math.sin(r), fy = Math.cos(r), rx = Math.cos(r), ry = -Math.sin(r);
+    const pts = [[x0, -hw], [x1, -hw], [x1, hw], [x0, hw], [x0, -hw]].map(([a, b]) => {
+      const e = a * fx + b * rx, n = a * fy + b * ry;
+      return [p[0] + e * mLon, p[1] + n * mLat];
+    });
+    return [pts];
+  }
+  // k＝放大倍率；x 往車頭、y 往右，單位公尺
+  function busParts(p, az, k, col, sel, id, pin) {
+    const L = (cute ? 4.6 : 6) * k, W = (cute ? 1.45 : 1.275) * k;
+    const body = sel ? '#ffffff' : col.c, roof = sel ? '#ffffff' : col.c2;
+    const out = [];
+    const add = (part, x0, x1, hw, b, h, c, op) => out.push({
+      type: 'Feature', geometry: { type: 'Polygon', coordinates: boxPoly(p, az, x0, x1, hw) },
+      properties: { id, part, b, h, col: c, op }
+    });
+    if (pin) add('shadow', -L - 1.2 * k, L + 1.4 * k, W + 1.1 * k, 0, 0, '#ffffff', 0.85);   // 選過的車：地上白框
+    else add('shadow', -L - 0.2 * k, L + 0.5 * k, W + 0.45 * k, 0, 0, '#000', 0.28);
+    add('skirt', -L + 0.25 * k, L - 0.25 * k, W * 0.93, 0.12 * k, 0.75 * k, '#1c2129');   // 車輪區
+    add('body', -L, L, W, 0.75 * k, 1.6 * k, body);                                     // 下半車身
+    add('glass', -L + 0.08 * k, L - 0.04 * k, W * 0.985, 1.6 * k, 2.8 * k, '#15202c');  // 車窗帶
+    add('roof', -L, L - 1.2 * k, W, 2.8 * k, 3.12 * k, roof);                           // 車頂（前面縮，看得出車頭）
+    add('sign', L - 0.32 * k, L + 0.01 * k, W * 0.72, 2.8 * k, 3.1 * k, '#ffae3d');     // LED 路線牌
+    add('ac', -L * 0.4, L * 0.25, W * 0.62, 3.12 * k, 3.5 * k, '#e9eef3');              // 冷氣機
+    add('head', L, L + 0.12 * k, W * 0.8, 0.85 * k, 1.2 * k, '#fff4b8');                // 頭燈
+    add('tail', -L - 0.12 * k, -L, W * 0.8, 0.9 * k, 1.3 * k, '#ff3b30');               // 尾燈
+    return out;
+  }
+
+  // ---------- 畫面更新（依縮放決定頻率，遠看不用每秒 20 次） ----------
+  let lastDraw = 0;
+  function loop(ts) {
+    requestAnimationFrame(loop);
+    if (!map.getSource('bus-3d')) return;
+    const z = map.getZoom();
+    const iv = use3D ? 50 : 400;   // 遠看的公車畫在畫布上（每秒 60 格），這裡只管立體模型
+    const gap = ts - lastDraw;
+    if (dirty ? gap < 60 : gap < iv) return;
+    dirty = false; lastDraw = ts;
+    draw(z);
+  }
+
+  function draw(z) {
+    const now = performance.now();
+    const bd = map.getBounds();
+    const w = bd.getWest(), e = bd.getEast(), s = bd.getSouth(), n = bd.getNorth();
+    const px = (e - w), py = (n - s);          // 畫面外多留一整個畫面寬，拖曳時不會空掉
+    const px3 = px * 0.25, py3 = py * 0.25;
+    const matched = [];
+    for (const st of buses.values()) if (matches(st)) matched.push(st);
+    const shown = matched.length;
+
+    const want3D = z >= MODEL_ZOOM || (terms.length > 0 && shown <= FILTER_3D_MAX && z >= FILTER_3D_ZOOM);
+    if (want3D !== use3D) use3D = want3D;
+    const cull = z >= 13;
+    const k = SIZE * Math.pow(2, Math.max(0, 17.5 - z));   // 遠看自動放大，看起來大小差不多
+    const polys = [];
+    if (use3D) for (const st of matched) {
+      const p = posOf(st, now), az = azOf(st, now);
+      if (p[0] < w - px3 || p[0] > e + px3 || p[1] < s - py3 || p[1] > n + py3) continue;
+      const parts = busParts(p, az, k, busColor(st), st.id === selected, st.id, pinned.has(st.id));
+      for (const f of parts) polys.push(f);
+    }
+    if (polys.length || !empty3D) { map.getSource('bus-3d').setData(fc(polys)); empty3D = !polys.length; }
+    draw.shown = shown;
+
+  }
+
+  function tick1s() { updateStat(); if (selected) fillCard(); renderNear(); renderPins(); }
+
+  function updateStat() {
+    const total = buses.size, shown = draw.shown ?? total;
+    const d = lastDataTime || lastOk;
+    const hm = d ? d.toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—';
+    const dot = `<span class="dot" style="background:${mode === 'live' ? 'var(--ok)' : 'var(--warn)'}"></span>`;
+    $('stat').innerHTML =
+      `${dot}<b>${terms.length ? shown + '</b> / ' + total : total + '</b>'} 台${mode === 'live' ? '' : '（模擬）'}` +
+      `<span class="sep">・</span>${hm}<span class="ago">（${ago(d)}）</span>` + wxLine();
+  }
+  function banner(html) { const b = $('banner'); b.innerHTML = html; b.style.display = html ? 'block' : 'none'; }
+
+  // ---------- 離我最近 ----------
+  function nearState(st, now) {
+    const d = distM(posOf(st, now), myPos);
+    const dTo = distM(st.to, myPos), dFrom = distM(st.from, myPos);
+    const state = dTo < dFrom - 10 ? 'in' : dTo > dFrom + 10 ? 'out' : 'stop';
+    let tag = state === 'in' ? '往我這來' : state === 'out' ? '已經離開' : '停著';
+    if (state === 'in' && st.spd >= 5) tag += `・約 ${Math.max(1, Math.round(d * 1.4 / (st.spd / 3.6) / 60))} 分`;
+    return { st, d, state, tag };
+  }
+  function renderNear() {
+    const box = $('near');
+    if (!myPos) { box.innerHTML = ''; return; }
+    const now = performance.now(), list = [];
+    for (const st of buses.values()) {
+      if (!matches(st) || pinned.has(st.id)) continue;   // 選過的車已經列在上面
+      const x = nearState(st, now);
+      if (x.d <= NEAR_MAX_M) list.push(x);
+    }
+    const rank = x => x.state === 'in' ? 0 : x.state === 'stop' ? 1 : 2;
+    list.sort((a, b) => rank(a) - rank(b) || a.d - b.d);
+    const top = list.slice(0, 5);
+    const title = terms.length ? '搜尋的路線中，離我最近' : '離我最近的公車';
+    if (!top.length) { box.innerHTML = `<div class="t">${title}</div><div class="hint">5 公里內沒有符合的車</div>`; return; }
+    box.innerHTML = `<div class="t">${title}（直線距離，分鐘是粗估）</div>` + top.map(x => {
+      const name = routeName(x.st.r), col = busColor(x.st).c;
+      return `<div class="nr" data-id="${esc(x.st.id)}"><i style="background:${col}"></i><b>${esc(name)}${vHtml(x.st)}</b>` +
+        `<span class="d">${fmtDist(x.d)}</span><span class="s${x.state === 'in' ? ' in' : ''}">${x.tag}</span></div>`;
+    }).join('');
+  }
+
+  // ---------- 我選過的車（點一台就釘一台，可以同時盯好幾台） ----------
+  function addPin(id) {
+    if (pinned.has(id)) return;
+    const s = buses.get(id); if (!s) return;
+    pinned.set(id, { id, name: routeName(s.r) });
+    while (pinned.size > PIN_MAX) pinned.delete(pinned.keys().next().value);
+    savePins(); renderPins(); dirty = true;
+  }
+  function removePin(id) { pinned.delete(id); savePins(); renderPins(); dirty = true; }
+  function renderPins() {
+    const box = $('pins');
+    if (!pinned.size) { box.innerHTML = ''; return; }
+    const now = performance.now();
+    box.innerHTML = `<div class="t"><span>我選過的車（${pinned.size}）</span><span class="clr" id="pinClr">全部清除</span></div>` +
+      [...pinned.values()].map(p => {
+        const st = buses.get(p.id);
+        if (!st) return `<div class="pr off" data-id="${esc(p.id)}"><i style="background:#555"></i><b>${esc(p.name)}</b>` +
+          `<span class="id">${esc(p.id)}</span><span class="s">目前沒訊號</span><span class="x" data-x="${esc(p.id)}">✕</span></div>`;
+        const name = routeName(st.r); p.name = name;
+        let info = `${Math.round(st.spd)} 公里/時`, cls = '';
+        if (myPos) { const x = nearState(st, now); info = `${fmtDist(x.d)}・${x.tag}`; if (x.state === 'in') cls = ' in'; }
+        return `<div class="pr${p.id === selected ? ' on' : ''}" data-id="${esc(p.id)}"><i style="background:${busColor(st).c}"></i>` +
+          `<b>${esc(name)}${vHtml(st)}</b><span class="id">${esc(p.id)}</span><span class="s${cls}">${info}</span>` +
+          `<span class="x" data-x="${esc(p.id)}" title="移出清單">✕</span></div>`;
+      }).join('');
+  }
+  $('pins').addEventListener('click', e => {
+    if (e.target.id === 'pinClr') { pinned.clear(); savePins(); renderPins(); dirty = true; return; }
+    const x = e.target.closest('.x');
+    if (x) { if (x.dataset.x === selected) closeCard(); removePin(x.dataset.x); return; }
+    const r = e.target.closest('.pr'); if (!r) return;
+    const st = buses.get(r.dataset.id); if (!st) return;
+    select(st.id);
+    map.easeTo({ center: st.cur || st.to, zoom: Math.max(map.getZoom(), 15.5), duration: 800 });
+  });
+  $('near').addEventListener('click', e => {
+    const r = e.target.closest('.nr'); if (!r) return;
+    const st = buses.get(r.dataset.id); if (!st) return;
+    select(st.id);
+    map.easeTo({ center: st.cur || st.to, zoom: Math.max(map.getZoom(), 15.5), duration: 800 });
+  });
+
+  // ---------- 單車資訊卡 ----------
+  function select(id) {
+    selected = id; follow = false; dirty = true;
+    addPin(id);
+    $('cFollow').textContent = '跟著這台車';
+    $('card').style.display = 'block';
+    fillCard(); renderPins();
+  }
+  function fillCard() {
+    const s = buses.get(selected); if (!s) return;
+    $('cRt').textContent = routeName(s.r);
+    $('cSub').textContent = mode === 'sim' ? '（模擬公車）' : `${routeEnds(s) ? routeEnds(s) + '　' : ''}路線代碼 ${s.r || '—'}`;
+    $('cId').textContent = s.id;
+    $('cSpd').textContent = `${Math.round(s.spd)} 公里`;
+    $('cDir').textContent = dirText(s.dir);
+    $('cT').textContent = s.t ? `${fmtTime(s.t)}（${ago(s.t)}）` : '—';
+    if (myPos) {
+      $('cMeRow').style.display = '';
+      $('cMe').textContent = '直線 ' + fmtDist(distM(posOf(s, performance.now()), myPos));
+    } else $('cMeRow').style.display = 'none';
+  }
+  function closeCard() { selected = null; follow = false; dirty = true; $('card').style.display = 'none'; renderPins(); }
+  $('cClose').onclick = closeCard;
+  $('cUnpin').onclick = () => { const id = selected; closeCard(); if (id) removePin(id); };
+  $('cFollow').onclick = () => {
+    follow = !follow;
+    $('cFollow').textContent = follow ? '停止跟車' : '跟著這台車';
+    const s = buses.get(selected);
+    if (follow && s) map.easeTo({ center: s.cur, zoom: Math.max(map.getZoom(), 17), pitch: 65, duration: 800 });
+  };
+  $('cOnly').onclick = () => {
+    const s = buses.get(selected); if (!s) return;
+    picked = [routeName(s.r)]; $('q').value = ''; setFilter(null, true);
+  };
+  $('cAdd').onclick = () => { const s = buses.get(selected); if (s) commit(routeName(s.r), false); };
+
+  // ---------- 搜尋 ----------
+  // picked＝已經確定的路線（上面的標籤）；輸入框只用來打「下一條」
+  let picked = [];
+  function setFilter(_, fly) {
+    const typing = parseTerms($('q').value).filter(t => !picked.includes(t));
+    terms = picked.map(t => ({ t, exact: true, pick: true })).concat(typing.map(t => ({ t, exact: false })));
+    $('q').placeholder = picked.length ? '再加一條路線…' : '打路線號碼，例如 307、紅30';
+    const counts = routeCounts();
+    refreshTerms(counts);
+    renderChips(counts);
+    dirty = true;
+    draw.shown = [...buses.values()].filter(matches).length;
+    updateStat(); renderNear();
+    if (!terms.length) { if (fly) goHome(); return; }
+    if (fly) fitMatched();
+  }
+  // 選定一條路線：加到上面的標籤，清空輸入框，可以直接打下一條
+  function commit(name, fly = true) {
+    if (!picked.includes(name)) picked.push(name);
+    $('q').value = '';
+    setFilter(null, fly);
+    if (!isTouch) $('q').focus();
+  }
+  function fitMatched(pred) {
+    const hit = [...buses.values()].filter(pred || (st => hitTerm(st) >= 0));
+    if (!hit.length) return;
+    const b = new maplibregl.LngLatBounds();
+    hit.forEach(s => b.extend(s.cur || s.to));
+    if (myPos && distM(myPos, hit[0].cur || hit[0].to) < 20000) b.extend(myPos);
+    const left = window.innerWidth > 700 ? 350 : 40;
+    map.fitBounds(b, { padding: { top: 80, bottom: 60, left, right: 60 }, maxZoom: 16.5, duration: 1000 });
+  }
+
+  // 搜尋的號碼如果有好幾條不同路線，在標籤下面列出（起點>終點）各幾台
+  function varsHtml() {
+    let html = '';
+    for (const o of terms) {
+      if (!o.exact) continue;
+      const g = new Map();
+      for (const st of buses.values()) {
+        if (routeName(st.r) !== o.t) continue;
+        const i = routeInfo[String(st.r)] || {};
+        const key = i.dep && i.dest ? `(${i.dep}>${i.dest})` : `(代碼 ${st.r})`;
+        g.set(key, (g.get(key) || 0) + 1);
+      }
+      if (g.size > 1) html += `<div class="vars">${esc(o.t)} 有 ${g.size} 條不同路線：` +
+        [...g].map(([k, n]) => `<span>${esc(k)}</span> ${n} 台`).join('・') + '</div>';
+      else if (g.size === 1) { const k = [...g.keys()][0]; if (!k.startsWith('(代碼')) html += `<div class="vars">${esc(o.t)}：<span>${esc(k)}</span> 來回</div>`; }
+    }
+    return html;
+  }
+  function vHtml(st) { const v = variantText(st); return v ? `<span class="v">${esc(v)}</span>` : ''; }
+
+  // 已選路線（色塊＝地圖上的顏色）＋候選路線
+  function renderChips(counts) {
+    const pills = $('pills'), chips = $('chips');
+    if (!terms.length) { pills.innerHTML = ''; chips.innerHTML = ''; return; }
+    const perTerm = terms.map(() => 0);
+    for (const st of buses.values()) { const i = hitTerm(st); if (i >= 0) perTerm[i]++; }
+    pills.innerHTML = terms.map((o, i) => {
+      const k = perTerm[i];
+      const col = termColor(i).c;
+      return `<span class="pill${o.pick ? '' : ' loose'}" data-i="${i}" title="點一下移到這條路線" style="--c:${col};cursor:pointer"><i></i>${esc(o.t)}${o.exact ? '' : '…'}<small>${k} 台</small>` +
+        `<span class="x" data-t="${esc(o.t)}" data-p="${o.pick ? 1 : 0}" title="移除">✕</span></span>`;
+    }).join('') + varsHtml();
+
+    const out = [], used = new Set(terms.filter(o => o.exact).map(o => o.t));
+    let none = [];
+    for (const o of terms) {
+      if (o.pick) continue;
+      const cand = [...counts.entries()].filter(([n]) => n.includes(o.t) && !used.has(n) && !CODE_RE.test(n))
+        .sort((a, b) => b[0].startsWith(o.t) - a[0].startsWith(o.t) || a[0].length - b[0].length || b[1] - a[1])
+        .slice(0, 8);
+      if (o.exact) cand.unshift([o.t, counts.get(o.t) || 0]);   // 打的剛好是完整路線，也給一個按鈕直接加
+      if (!cand.length) none.push(o.t);
+      for (const [n, k] of cand) { used.add(n); out.push(`<span class="chip" data-term="${esc(o.t)}" data-n="${esc(n)}">${esc(n)}<small>${k} 台</small></span>`); }
+    }
+    if (out.length) out.unshift('<span class="hint" style="flex-basis:100%">點一下加入 ↓</span>');
+    chips.innerHTML = out.join('') +
+      (none.length ? `<span class="hint">路上沒有「${none.map(esc).join('、')}」的車（可能還沒發車或已收班）</span>` : '');
+  }
+  $('pills').addEventListener('click', e => {
+    const x = e.target.closest('.x');
+    if (!x) {
+      const pl = e.target.closest('.pill'); if (!pl) return;
+      const i = +pl.dataset.i; fitMatched(st => hitTerm(st) === i);   // 點標籤：只看那一條
+      return;
+    }
+    if (x.dataset.p === '1') picked = picked.filter(t => t !== x.dataset.t);
+    else $('q').value = parseTerms($('q').value).filter(t => t !== x.dataset.t).join(' ');
+    setFilter(null, false);
+  });
+  $('chips').addEventListener('click', e => {
+    const c = e.target.closest('.chip'); if (!c) return;
+    commit(c.dataset.n);
+  });
+
+  function goHome() {
+    closeCard();
+    map.flyTo({ center: HOME.center, zoom: HOME.zoom, pitch: HOME.pitch, bearing: HOME.bearing, duration: 1200 });
+  }
+  let qT;
+  $('q').addEventListener('input', e => {
+    clearTimeout(qT);
+    qT = setTimeout(() => {
+      setFilter(null, false);
+      if (terms.length) fitMatched();   // 打完就自動移過去，不用再點
+    }, 450);
+  });
+  // Enter：打的是完整路線就直接加；不是的話加第一個建議
+  $('q').addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    clearTimeout(qT);
+    const counts = routeCounts();
+    const add = [];
+    for (const t of parseTerms(e.target.value)) {
+      if (counts.has(t)) { add.push(t); continue; }
+      const top = [...counts.entries()].filter(([n]) => n.includes(t) && !CODE_RE.test(n))
+        .sort((a, b) => b[0].startsWith(t) - a[0].startsWith(t) || a[0].length - b[0].length || b[1] - a[1])[0];
+      if (top) add.push(top[0]);
+    }
+    if (!add.length) { setFilter(null, true); return; }
+    for (const n of add) if (!picked.includes(n)) picked.push(n);
+    e.target.value = '';
+    setFilter(null, true);
+  });
+  // ✕：有字先清字；沒字就清掉全部路線
+  $('clr').onclick = () => {
+    if ($('q').value) $('q').value = ''; else picked = [];
+    setFilter(null, false);
+  };
+  $('home').onclick = () => { picked = []; $('q').value = ''; setFilter(null, true); };
+  $('refresh').onclick = () => { mode = 'live'; poll(true); };
+  $('north').onclick = () => {
+    if (follow) { follow = false; $('cFollow').textContent = '跟著這台車'; }   // 跟車時會一直轉，先停掉
+    map.easeTo({ bearing: 0, pitch: 0, duration: 600 });
+  };
+  $('view').onclick = () => map.easeTo({ pitch: map.getPitch() > 20 ? 0 : 60, duration: 700 });
+  $('fold').onclick = () => {
+    const f = $('top').classList.toggle('fold');
+    $('fold').textContent = f ? '▸' : '▾';
+    try { localStorage.setItem('tpbus3d_fold', f ? '1' : ''); } catch (e) {}
+  };
+  try { if (localStorage.getItem('tpbus3d_fold')) { $('top').classList.add('fold'); $('fold').textContent = '▸'; } } catch (e) {}
+
+  $('me').onclick = () => {
+    if (!navigator.geolocation) return alert('這個瀏覽器不支援定位');
+    if (myPos) { map.flyTo({ center: myPos, zoom: 15.5 }); return; }
+    const setMe = (p, fly) => {
+      myPos = [p.coords.longitude, p.coords.latitude];
+      if (!meMarker) {
+        const el = document.createElement('div'); el.className = 'me-dot';
+        meMarker = new maplibregl.Marker({ element: el }).setLngLat(myPos).addTo(map);
+      } else meMarker.setLngLat(myPos);
+      if (fly) map.flyTo({ center: myPos, zoom: 15.5 });
+      renderNear();
+    };
+    navigator.geolocation.getCurrentPosition(
+      p => {
+        setMe(p, true);
+        if (watchId == null) watchId = navigator.geolocation.watchPosition(q => setMe(q, false), () => {}, { enableHighAccuracy: true, maximumAge: 10000 });
+      },
+      () => alert('無法取得位置，請確認已允許定位'),
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
+  // ---------- 怎麼去（搜尋地標 → 算出要坐哪一班公車） ----------
+  // 站牌資料存在 IndexedDB（檔案大，不放 localStorage），一天更新一次
+  const idb = {
+    db: null,
+    open() {
+      return this.db || (this.db = new Promise((res, rej) => {
+        const r = indexedDB.open('tpbus3d', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+      }));
+    },
+    async get(k) { try { const db = await this.open(); return await new Promise(res => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch (e) { return null; } },
+    async set(k, v) { try { const db = await this.open(); return await new Promise(res => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(true); t.onerror = () => res(false); }); } catch (e) { return false; } }
+  };
+  async function fetchGzJson(url) {
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    let buf = new Uint8Array(await res.arrayBuffer());
+    if (buf[0] === 0x1f && buf[1] === 0x8b) {
+      const st = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+      buf = new Uint8Array(await new Response(st).arrayBuffer());
+    }
+    let text = new TextDecoder('utf-8').decode(buf);
+    if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+    const js = JSON.parse(text);
+    if (js && js.ok === false) throw new Error(js.msg || '資料網址錯誤');
+    return js;
+  }
+  const kf = (keys, re) => keys.find(k => re.test(k));
+
+  let STOPS = null, byRD = null, stopsLoading = null;   // byRD：「路線|方向」→ 依站序排好的站
+  async function ensureStops(note) {
+    if (STOPS) return STOPS;
+    if (stopsLoading) return stopsLoading;
+    stopsLoading = (async () => {
+      let cached = await idb.get('stops');
+      if (!cached || Date.now() - cached.at > 86400000) {
+        note && note('第一次使用要下載全台北的站牌資料，大約幾秒鐘…');
+        const arr = findArr(await fetchGzJson(API + '/stop'));
+        const list = [];
+        if (arr.length) {
+          const keys = Object.keys(arr[0]);
+          const kId = kf(keys, /^id$/i), kR = kf(keys, /^routeid$/i), kN = kf(keys, /^namezh$/i),
+            kS = kf(keys, /^seqno$/i), kG = kf(keys, /^goback$/i),
+            kLa = kf(keys, /^(latitude|showlat)$/i), kLo = kf(keys, /^(longitude|showlon)$/i);
+          for (const o of arr) {
+            const lat = +o[kLa], lon = +o[kLo];
+            if (!isFinite(lat) || !isFinite(lon) || !lat) continue;
+            list.push({ id: String(o[kId]), r: String(o[kR]), g: String(o[kG] ?? '0'), seq: +o[kS] || 0, n: String(o[kN] || ''), lat, lon });
+          }
+        }
+        if (!list.length) throw new Error('站牌資料是空的（Cloudflare 程式可能還沒更新成 V3）');
+        cached = { at: Date.now(), list };
+        idb.set('stops', cached);
+      }
+      STOPS = cached.list;
+      byRD = new Map();
+      for (const s of STOPS) { const k = s.r + '|' + s.g; if (!byRD.has(k)) byRD.set(k, []); byRD.get(k).push(s); }
+      for (const a of byRD.values()) a.sort((x, y) => x.seq - y.seq);
+      return STOPS;
+    })();
+    try { return await stopsLoading; } finally { stopsLoading = null; }
+  }
+
+  // 預估到站（每站幾秒後到），30 秒內不重抓
+  let etaMap = new Map(), etaAt = 0;
+  async function loadEta() {
+    if (Date.now() - etaAt < 30000) return;
+    try {
+      const arr = findArr(await fetchGzJson(API + '/eta'));
+      if (!arr.length) return;
+      const keys = Object.keys(arr[0]);
+      const kS = kf(keys, /^stopid$/i), kE = kf(keys, /^estimatetime$/i);
+      const m = new Map();
+      for (const o of arr) m.set(String(o[kS]), +o[kE]);
+      etaMap = m; etaAt = Date.now();
+    } catch (e) {}
+  }
+  function etaInfo(stopId) {
+    if (!etaMap.size) return { txt: '', min: null };
+    const v = etaMap.get(String(stopId));
+    if (v == null || isNaN(v)) return { txt: '', min: null };
+    if (v >= 0) { const m = Math.floor(v / 60); return { txt: m <= 1 ? '快到了' : `下一班 ${m} 分鐘`, min: m, soon: m <= 3 }; }
+    return { txt: { '-1': '還沒發車', '-2': '交通管制不停', '-3': '末班已過', '-4': '今天沒開' }[String(v)] || '', min: null, off: v <= -3 };
+  }
+
+  // 起點／終點
+  let planFrom = null, planTo = null, planPick = null, plans = [];
+  const TPE = [121.53, 25.05];
+  function walkMin(m) { return m / 75; }   // 走路每分鐘約 75 公尺
+  function nearStops(pt, R) {
+    const out = [];
+    for (const s of STOPS) {
+      if (Math.abs(s.lat - pt[1]) > 0.008 || Math.abs(s.lon - pt[0]) > 0.009) continue;
+      const d = distM(pt, [s.lon, s.lat]);
+      if (d <= R) out.push({ s, d });
+    }
+    return out;
+  }
+  function rdName(s) { return routeNames[s.r] || s.r; }
+  function rdEnds(s) {
+    const i = routeInfo[s.r]; if (!i || !i.dep || !i.dest) return '';
+    return s.g === '1' ? `往 ${i.dep}` : `往 ${i.dest}`;
+  }
+  function computePlans(o, d) {
+    let R = 500, O = nearStops(o, R), D = nearStops(d, R);
+    if (!O.length || !D.length) { R = 900; O = nearStops(o, R); D = nearStops(d, R); }
+    if (!O.length) return { err: '起點附近 900 公尺內找不到台北市的公車站' };
+    if (!D.length) return { err: '終點附近 900 公尺內找不到台北市的公車站' };
+    // 每個「路線|方向」只留離起點最近的上車站、離終點最近的下車站
+    const bestO = new Map(), bestD = new Map();
+    for (const x of O) { const k = x.s.r + '|' + x.s.g; if (!bestO.has(k) || x.d < bestO.get(k).d) bestO.set(k, x); }
+    for (const x of D) { const k = x.s.r + '|' + x.s.g; if (!bestD.has(k) || x.d < bestD.get(k).d) bestD.set(k, x); }
+    const direct = [];
+    for (const [k, a] of bestO) {
+      const b = bestD.get(k);
+      if (!b || b.s.seq <= a.s.seq) continue;
+      const n = b.s.seq - a.s.seq;
+      direct.push({ legs: [{ a: a.s, b: b.s, n }], wo: a.d, wd: b.d, cost: walkMin(a.d + b.d) + n * 1.6 });
+    }
+    // 同號碼只留最好的一條
+    const seen = new Map();
+    for (const p of direct.sort((x, y) => x.cost - y.cost)) { const nm = rdName(p.legs[0].a); if (!seen.has(nm)) seen.set(nm, p); }
+    let list = [...seen.values()].slice(0, 6);
+    // 直達太少 → 找轉一次車：下車後可以走到 300 公尺內的另一個站再上車
+    if (list.length < 3) {
+      const TW = 300, CELL = 0.003;
+      const cellKey = (lat, lon) => Math.floor(lat / CELL) + ',' + Math.floor(lon / CELL);
+      const grid = new Map();   // 能從這附近坐到終點的站（往終點方向、還沒到下車站）
+      for (const [k, b] of bestD) {
+        const arr = byRD.get(k) || [];
+        for (const st of arr) if (st.seq < b.s.seq && st.seq >= b.s.seq - 45) {
+          const ck = cellKey(st.lat, st.lon);
+          if (!grid.has(ck)) grid.set(ck, []);
+          grid.get(ck).push({ b, s: st });
+        }
+      }
+      const best = new Map();   // 同一組「A → B」只留最好的
+      for (const [k, a] of bestO) {
+        const arr = byRD.get(k) || [];
+        for (const st of arr) {
+          if (st.seq <= a.s.seq || st.seq > a.s.seq + 45) continue;
+          const cy = Math.floor(st.lat / CELL), cx = Math.floor(st.lon / CELL);
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            const ups = grid.get((cy + dy) + ',' + (cx + dx)); if (!ups) continue;
+            for (const y of ups) {
+              if (y.b.s.r === a.s.r) continue;
+              const tw = st.n === y.s.n ? 0 : distM([st.lon, st.lat], [y.s.lon, y.s.lat]);
+              if (tw > TW) continue;
+              const n1 = st.seq - a.s.seq, n2 = y.b.s.seq - y.s.seq;
+              const cost = walkMin(a.d + y.b.d + tw) + (n1 + n2) * 1.6 + 6;
+              const key = rdName(a.s) + '>' + rdName(y.b.s);
+              const cur = best.get(key);
+              if (!cur || cost < cur.cost) best.set(key, { legs: [{ a: a.s, b: st, n: n1 }, { a: y.s, b: y.b.s, n: n2 }], wo: a.d, wd: y.b.d, tw, cost });
+            }
+          }
+        }
+      }
+      for (const p of [...best.values()].sort((x, y) => x.cost - y.cost)) { list.push(p); if (list.length >= 5) break; }
+    }
+    return { list };
+  }
+
+  // ---- 畫面 ----
+  function showPane(which) {
+    const plan = which === 'plan';
+    $('busPane').style.display = plan ? 'none' : '';
+    $('planPane').style.display = plan ? '' : 'none';
+    $('tabBus').classList.toggle('on', !plan); $('tabPlan').classList.toggle('on', plan);
+    if (!plan) { planPick = null; clearPlanMap(); }
+    else { updateFromLabel(); if (!planTo) setTimeout(() => $('pToQ').focus(), 50); }
+  }
+  $('tabBus').onclick = () => showPane('bus');
+  $('tabPlan').onclick = () => showPane('plan');
+
+  function updateFromLabel() {
+    $('pFrom').textContent = planFrom ? '📌 ' + planFrom.name : (myPos ? '📍 我的位置' : '📍 我的位置（按「找」時會定位）');
+  }
+  $('pFromBtn').onclick = () => {
+    const box = $('pFromBox'), show = box.style.display === 'none';
+    box.style.display = show ? '' : 'none';
+    planPick = show ? 'from' : null;
+    $('pList').innerHTML = show ? '<div class="hint">搜尋起點，或直接在地圖上點一下</div>' : '';
+    if (show) $('pFromQ').focus();
+  };
+  $('pMine').onclick = () => { planFrom = null; $('pFromBox').style.display = 'none'; planPick = null; updateFromLabel(); if (planTo) runPlan(); };
+
+  function pnote(html) { $('pRes').innerHTML = `<div class="hint">${html}</div>`; }
+
+  // 搜尋地標：先找站名（本機），再找地標（OpenStreetMap）
+  async function searchPlace(q, role) {
+    q = q.trim(); if (!q) return;
+    const box = $('pList');
+    box.innerHTML = '<div class="hint">搜尋中…</div>';
+    const out = [];
+    try {
+      await ensureStops(t => box.innerHTML = `<div class="hint">${t}</div>`);
+      const by = new Map();
+      for (const s of STOPS) if (s.n.includes(q) && !by.has(s.n)) by.set(s.n, s);
+      [...by.values()].sort((a, b) => b.n.startsWith(q) - a.n.startsWith(q) || a.n.length - b.n.length).slice(0, 5)
+        .forEach(s => out.push({ name: s.n, sub: '公車站', pt: [s.lon, s.lat] }));
+    } catch (e) { box.innerHTML = `<div class="hint">站牌資料讀不到：${esc(e.message)}</div>`; }
+    try {
+      const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=zh-TW&countrycodes=tw' +
+        '&viewbox=121.35,25.25,121.75,24.90&bounded=1&q=' + encodeURIComponent(q);
+      const arr = await (await fetch(url)).json();
+      for (const r of arr || []) {
+        const parts = String(r.display_name || '').split(',').map(x => x.trim());
+        out.push({ name: r.name || parts[0], sub: parts.slice(1, 3).join('・') || '地標', pt: [+r.lon, +r.lat] });
+      }
+    } catch (e) {}
+    if (!out.length) { box.innerHTML = '<div class="hint">找不到，換個說法試試（例如「台北101」「台大醫院」「西門」）</div>'; return; }
+    box.innerHTML = out.map((o, i) => `<div class="pc" data-i="${i}"><b>${esc(o.name)}</b><small>${esc(o.sub)}</small></div>`).join('');
+    box.onclick = e => {
+      const c = e.target.closest('.pc'); if (!c) return;
+      const o = out[+c.dataset.i];
+      if (role === 'from') { planFrom = o; $('pFromBox').style.display = 'none'; planPick = null; updateFromLabel(); }
+      else { planTo = o; $('pToQ').value = o.name; }
+      box.innerHTML = '';
+      if (planTo) runPlan();
+    };
+  }
+  $('pToQ').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) searchPlace(e.target.value, 'to'); });
+  $('pFromQ').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) searchPlace(e.target.value, 'from'); });
+  $('pGo').onclick = () => searchPlace($('pToQ').value, 'to');
+
+  function locate(cb) {
+    if (!navigator.geolocation) { pnote('這個瀏覽器不支援定位，請按「改」選起點'); return; }
+    pnote('定位中…');
+    navigator.geolocation.getCurrentPosition(p => {
+      myPos = [p.coords.longitude, p.coords.latitude];
+      if (!meMarker) { const el = document.createElement('div'); el.className = 'me-dot'; meMarker = new maplibregl.Marker({ element: el }).setLngLat(myPos).addTo(map); }
+      else meMarker.setLngLat(myPos);
+      updateFromLabel(); cb();
+    }, () => pnote('無法取得位置，請確認已允許定位，或按「改」選起點'), { enableHighAccuracy: true, timeout: 10000 });
+  }
+
+  async function runPlan() {
+    if (!planTo) return;
+    let o = planFrom ? planFrom.pt : myPos;
+    if (!o) { locate(runPlan); return; }
+    if (!planFrom && distM(o, TPE) > 40000) {
+      pnote('你現在的位置不在台北，沒辦法從這裡出發。<br>請按起點旁的「改」，搜尋起點或在地圖上點一下。');
+      return;
+    }
+    pnote('計算中…');
+    try { await ensureStops(t => pnote(t)); } catch (e) { pnote('站牌資料讀不到：' + esc(e.message)); return; }
+    const r = computePlans(o, planTo.pt);
+    if (r.err) { pnote(r.err + '（目前只有台北市的站牌資料）'); return; }
+    if (!r.list.length) { pnote('找不到直達或轉一次就到的公車，可能要轉兩次以上或改搭捷運。'); return; }
+    await loadEta();
+    for (const p of r.list) {
+      const e = etaInfo(p.legs[0].a.id);
+      p.eta = e;
+      p.total = Math.round(walkMin(p.wo + p.wd + (p.tw || 0)) + p.legs.reduce((t, l) => t + l.n * 1.6, 0) + (p.legs.length > 1 ? 6 : 0) + (e.min ?? 5));
+      p.rank = p.total + (e.off ? 999 : 0);
+    }
+    plans = r.list.sort((a, b) => a.rank - b.rank);
+    renderPlans();
+    showPlan(0);
+  }
+
+  function renderPlans() {
+    const fromName = planFrom ? planFrom.name : '你的位置';
+    const rt = s => `<span class="rt" style="--c:${routeColor(rdName(s)).c}">${esc(rdName(s))}</span>`;
+    $('pRes').innerHTML = `<div class="hint">從 <b>${esc(fromName)}</b> 到 <b>${esc(planTo.name)}</b>（點一張看路線）</div>` +
+      plans.map((p, i) => {
+        const L = p.legs, a0 = L[0].a, bN = L[L.length - 1].b;
+        const walkTx = p.tw > 30 ? ' <span class="wk">→ 走 →</span> ' : ' → ';
+        const names = L.map(l => rt(l.a)).join(walkTx);
+        const etaTxt = p.eta.txt ? `<span class="et${p.eta.soon ? ' soon' : ''}${p.eta.off ? ' off' : ''}">${p.eta.txt}</span>` : '';
+        // 時間軸：走路 → 坐車 → (走路轉乘 → 坐車) → 走路
+        const step = (cls, html, col) => `<div class="st ${cls}"${col ? ` style="--c:${col}"` : ''}>${html}</div>`;
+        let tl = step('sd from', `走 ${fmtDist(p.wo)} 到「<b>${esc(a0.n)}</b>」`);
+        L.forEach((l, k) => {
+          const col = routeColor(rdName(l.a)).c;
+          if (k > 0) {
+            if (p.tw > 30) tl += step('walk', `🚶 走 ${fmtDist(p.tw)}・約 ${Math.max(1, Math.round(walkMin(p.tw)))} 分鐘<br><small>到「${esc(l.a.n)}」換車</small>`);
+            else tl += step('walk', `🔁 同一站換車「${esc(l.a.n)}」`);
+          }
+          tl += step('ride', `${k > 0 ? '換 ' : '坐 '}<b style="color:var(--c)">${esc(rdName(l.a))}</b> <small>${l.n} 站・${esc(rdEnds(l.a) || '方向照站牌')}</small>`, col);
+          tl += step('sd ' + (k === L.length - 1 ? 'off' : 'xfer'), `「<b>${esc(l.b.n)}</b>」下車`);
+        });
+        tl += step('sd end', `走 ${fmtDist(p.wd)} 到終點`);
+        const tag = L.length > 1 ? `轉一次車${p.tw > 30 ? `（中間走 ${Math.max(1, Math.round(walkMin(p.tw)))} 分鐘）` : ''}` : '直達';
+        return `<div class="pl${i === 0 ? ' on' : ''}" data-i="${i}"><div class="pt">${i === 0 ? '<span class="best">最快</span>' : ''}${names}${etaTxt}</div>` +
+          `<div class="tl">${tl}</div><div class="pm">全程大約 ${p.total} 分鐘・${tag}</div></div>`;
+      }).join('') + '<div class="hint" style="margin-top:6px">時間是粗估（每站約 1.6 分鐘＋走路），實際看路況。<span class="lnk" id="pClear">清除路線</span></div>';
+  }
+  $('pRes').addEventListener('click', e => {
+    if (e.target.id === 'pClear') { clearPlanMap(); $('pRes').innerHTML = ''; planTo = null; $('pToQ').value = ''; picked = []; setFilter(null, false); return; }
+    const c = e.target.closest('.pl'); if (!c) return;
+    document.querySelectorAll('#pRes .pl').forEach(x => x.classList.toggle('on', x === c));
+    showPlan(+c.dataset.i);
+  });
+
+  function segCoords(l) {
+    const arr = byRD.get(l.a.r + '|' + l.a.g) || [];
+    return arr.filter(s => s.seq >= l.a.seq && s.seq <= l.b.seq).map(s => [s.lon, s.lat]);
+  }
+  function showPlan(i) {
+    const p = plans[i]; if (!p || !map.getSource('plan')) return;
+    const o = planFrom ? planFrom.pt : myPos, d = planTo.pt, L = p.legs;
+    const F = (geom, props) => ({ type: 'Feature', geometry: geom, properties: props });
+    const feats = [];
+    const a0 = L[0].a, bN = L[L.length - 1].b;
+    feats.push(F({ type: 'LineString', coordinates: [o, [a0.lon, a0.lat]] }, { kind: 'walk' }));
+    feats.push(F({ type: 'LineString', coordinates: [[bN.lon, bN.lat], d] }, { kind: 'walk' }));
+    L.forEach((l, k) => {
+      feats.push(F({ type: 'LineString', coordinates: segCoords(l) }, { kind: 'ride', col: routeColor(rdName(l.a)).c }));
+      if (k > 0) feats.push(F({ type: 'LineString', coordinates: [[L[k - 1].b.lon, L[k - 1].b.lat], [l.a.lon, l.a.lat]] }, { kind: 'walk' }));
+    });
+    const pt = (c, label, col) => feats.push(F({ type: 'Point', coordinates: c }, { kind: 'pt', label, col }));
+    pt(o, '起點', '#2d8cff');
+    pt([a0.lon, a0.lat], `上車：${a0.n}`, '#3ccf7a');
+    if (L.length > 1) {
+      if (p.tw > 30) pt([L[0].b.lon, L[0].b.lat], `下車：${L[0].b.n}`, '#ffb020');
+      pt([L[1].a.lon, L[1].a.lat], `換車：${L[1].a.n}`, '#ffb020');
+    }
+    pt([bN.lon, bN.lat], `下車：${bN.n}`, '#ff8a3d');
+    pt(d, planTo.name, '#ff4d6d');
+    map.getSource('plan').setData(fc(feats));
+    // 地圖上只留這幾條路線的車，看得到車子開過來
+    picked = [...new Set(L.map(l => rdName(l.a)))];
+    $('q').value = ''; setFilter(null, false);
+    const b = new maplibregl.LngLatBounds();
+    feats.forEach(f => (f.geometry.type === 'Point' ? [f.geometry.coordinates] : f.geometry.coordinates).forEach(c => b.extend(c)));
+    const left = window.innerWidth > 700 ? 360 : 30;
+    map.fitBounds(b, { padding: { top: 70, bottom: 60, left, right: 60 }, maxZoom: 16, duration: 900 });
+  }
+  function clearPlanMap() { if (map.getSource('plan')) map.getSource('plan').setData(fc([])); }
+
+  map.on('load', () => {
+    map.addSource('plan', { type: 'geojson', data: fc([]) });
+    map.addLayer({ id: 'plan-ride-casing', type: 'line', source: 'plan', filter: ['==', ['get', 'kind'], 'ride'],
+      layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 11 } });
+    map.addLayer({ id: 'plan-ride', type: 'line', source: 'plan', filter: ['==', ['get', 'kind'], 'ride'],
+      layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'col'], 'line-width': 6 } });
+    map.addLayer({ id: 'plan-walk', type: 'line', source: 'plan', filter: ['==', ['get', 'kind'], 'walk'],
+      layout: { 'line-cap': 'round' }, paint: { 'line-color': '#6b4f3a', 'line-width': 3.5, 'line-dasharray': [0.1, 2] } });
+    map.addLayer({ id: 'plan-pt', type: 'circle', source: 'plan', filter: ['==', ['get', 'kind'], 'pt'],
+      paint: { 'circle-radius': 9, 'circle-color': ['get', 'col'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 } });
+    map.addLayer({ id: 'plan-label', type: 'symbol', source: 'plan', filter: ['==', ['get', 'kind'], 'pt'],
+      layout: { 'text-field': ['get', 'label'], 'text-size': 13, 'text-offset': [0, -1.6], 'text-font': ['Noto Sans Regular'], 'text-allow-overlap': true },
+      paint: { 'text-color': '#4a3426', 'text-halo-color': '#fff', 'text-halo-width': 2.2 } });
+  });
+
+  // 起點選「在地圖上點」
+  function mapPickFrom(lngLat) {
+    planFrom = { name: '地圖上點的位置', pt: [lngLat.lng, lngLat.lat] };
+    $('pFromBox').style.display = 'none'; planPick = null; $('pList').innerHTML = '';
+    updateFromLabel();
+    if (planTo) runPlan();
+  }
+
+  // ---------- 塞車地圖（用公車 GPS：一區的公車都在慢慢爬＝那裡在塞） ----------
+  let jamOn = false, jamSpots = [];
+  try { jamOn = localStorage.getItem('tpbus3d_jam') === '1'; } catch (e) {}
+  // 每台車最近 5 分鐘走過的位置，算「平均時速」（停站一下不算塞，要一段時間都慢才算）
+  // 總站（每條路線的第一站、最後一站）附近 250 公尺內的車不算：在等發車，不是塞車
+  let termGrid = null;
+  function buildTerminals() {
+    if (termGrid || !byRD) return;
+    termGrid = new Set();
+    for (const arr of byRD.values()) {
+      for (const s of [arr[0], arr[arr.length - 1]]) if (s)
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++)
+          termGrid.add((Math.floor(s.lat / 0.0025) + dy) + ',' + (Math.floor(s.lon / 0.0025) + dx));
+    }
+  }
+  function nearTerminal(p) { return termGrid && termGrid.has(Math.floor(p[1] / 0.0025) + ',' + Math.floor(p[0] / 0.0025)); }
+  function busAvgKmh(s) {
+    const h = s.hist; if (!h || h.length < 3) return null;
+    const span = (h[h.length - 1][0] - h[0][0]) / 1000;
+    if (span < 75) return null;
+    // 用「頭尾直線距離」算，GPS 原地飄移不會被算成有在動
+    const d = distM([h[0][1], h[0][2]], [h[h.length - 1][1], h[h.length - 1][2]]);
+    if (span >= 180 && d < 40) return null;   // 幾乎沒動（多半在休息），不算
+    const v = d / span * 3.6;
+    return v < 1.2 ? null : v;
+  }
+  function jamWeight(v) { return v < 4 ? 1 : v < 8 ? 0.8 : v < 12 ? 0.45 : v < 18 ? 0.15 : 0.02; }
+  function updateJam() {
+    if (!map.getSource('jam')) return;
+    if (!jamOn) { map.getSource('jam').setData(fc([])); $('jamBox').innerHTML = ''; return; }
+    const feats = [], cells = new Map(); let valid = 0, slow = 0;
+    const now = performance.now();
+    buildTerminals();
+    for (const s of buses.values()) {
+      const v = busAvgKmh(s); if (v == null) continue;
+      if (nearTerminal(s.to)) continue;
+      valid++; if (v < 8) slow++;
+      const w = jamWeight(v), p = posOf(s, now);
+      feats.push({ type: 'Feature', geometry: { type: 'Point', coordinates: p }, properties: { w } });
+      if (w >= 0.45) {   // 熱點：約 800 公尺一格，看哪一格慢車最多
+        const k = Math.round(p[1] / 0.007) + ',' + Math.round(p[0] / 0.008);
+        const c = cells.get(k) || { n: 0, sw: 0, lon: 0, lat: 0 };
+        c.n++; c.sw += w; c.lon += p[0] * w; c.lat += p[1] * w; cells.set(k, c);
+      }
+    }
+    map.getSource('jam').setData(fc(feats));
+    jamSpots = [...cells.values()].filter(c => c.n >= 3).sort((a, b) => b.sw - a.sw).slice(0, 4)
+      .map(c => ({ pt: [c.lon / c.sw, c.lat / c.sw], n: c.n }));
+    jamSpots.forEach(sp => { sp.name = nearName(sp.pt); });
+    renderJam(valid, slow);
+  }
+  function nearName(pt) {
+    if (!STOPS) return '';
+    let best = null, bd = 1e9;
+    for (const s of STOPS) {
+      if (Math.abs(s.lat - pt[1]) > 0.006 || Math.abs(s.lon - pt[0]) > 0.006) continue;
+      const d = distM(pt, [s.lon, s.lat]); if (d < bd) { bd = d; best = s.n; }
+    }
+    return best || '';
+  }
+  function renderJam(valid, slow) {
+    const box = $('jamBox');
+    if (valid < 30) { box.innerHTML = '🚦 收集中，約 2 分鐘'; return; }
+    const pct = Math.round(slow / valid * 100);
+    const word = pct < 12 ? '<b style="color:#2f9e6a">順暢</b>' : pct < 22 ? '<b style="color:#c98a12">有點塞</b>' : '<b style="color:#d65a5a">很塞</b>';
+    let html = `🚦 ${word}<span class="ago">（${pct}% 公車龜速）</span>`;
+    if (jamSpots.length) html += '<br>' + jamSpots.slice(0, 3).map((s, i) =>
+      `<span class="jsp" data-i="${i}">${esc(s.name || '紅區 ' + (i + 1))}</span>`).join('、');
+    box.innerHTML = html;
+  }
+  $('jamBox').addEventListener('click', e => {
+    const c = e.target.closest('.jsp'); if (!c) return;
+    const s = jamSpots[+c.dataset.i]; if (s) map.flyTo({ center: s.pt, zoom: 15, duration: 900 });
+  });
+  function setJam(on) {
+    jamOn = on;
+    try { localStorage.setItem('tpbus3d_jam', on ? '1' : ''); } catch (e) {}
+    $('jamBtn').classList.toggle('on', on);
+    // 開塞車時：地圖蓋一層白、公車變淡，紅色熱區才明顯
+    if (map.getLayer('jam-veil')) map.setLayoutProperty('jam-veil', 'visibility', on ? 'visible' : 'none');
+    $('busCv').style.opacity = on ? '0.25' : '1';
+    if (on && !STOPS) ensureStops().then(updateJam).catch(() => {});   // 站名用來說「哪裡」塞
+    updateJam();
+  }
+  $('jamBtn').onclick = () => setJam(!jamOn);
+  map.on('load', () => {
+    map.addSource('jam', { type: 'geojson', data: fc([]) });
+    map.addSource('jam-veil', { type: 'geojson', data: fc([{ type: 'Feature', properties: {},
+      geometry: { type: 'Polygon', coordinates: [[[119, 21], [123, 21], [123, 26.5], [119, 26.5], [119, 21]]] } }]) });
+    map.addLayer({ id: 'jam-veil', type: 'fill', source: 'jam-veil', layout: { visibility: 'none' },
+      paint: { 'fill-color': '#fffdf8', 'fill-opacity': 0.72 } }, map.getLayer('bus-shadow') ? 'bus-shadow' : undefined);
+    map.addLayer({
+      id: 'jam-heat', type: 'heatmap', source: 'jam',
+      paint: {
+        'heatmap-weight': ['get', 'w'],
+        'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 10, 0.7, 15, 1.6],
+        'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 10, 14, 13, 28, 16, 60],
+        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'],
+          0, 'rgba(255,255,255,0)', 0.2, 'rgba(255,224,130,0.35)', 0.45, 'rgba(255,170,80,0.55)',
+          0.7, 'rgba(255,90,70,0.8)', 1, 'rgba(215,25,70,0.92)'],
+        'heatmap-opacity': 0.95
+      }
+    }, map.getLayer('bus-shadow') ? 'bus-shadow' : undefined);
+    setJam(jamOn);
+  });
+
+  // ---------- 早晚自動切換（照台北的太陽位置，黃昏、清晨慢慢變） ----------
+  // themeT：0＝白天，1＝夜晚，中間是黃昏／清晨的過渡
+  let themeT = 0, themeApplied = -1, previewHour = null;
+  // 太陽在台北的高度（度）。用的是世界標準時間換算，手機時區設在哪都一樣照台灣的天色
+  function sunAlt(date, lat, lon) {
+    const rad = Math.PI / 180, d = (date.getTime() - Date.UTC(2000, 0, 1, 12)) / 86400000;
+    const g = (357.529 + 0.98560028 * d) * rad, q = 280.459 + 0.98564736 * d;
+    const L = (q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * rad, e = (23.439 - 0.00000036 * d) * rad;
+    const RA = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L));
+    const GMST = ((18.697374558 + 24.06570982441908 * d) % 24 + 24) % 24, H = (GMST * 15 + lon) * rad - RA;
+    return Math.asin(Math.sin(lat * rad) * Math.sin(dec) + Math.cos(lat * rad) * Math.cos(dec) * Math.cos(H)) / rad;
+  }
+  function taipeiNow() {
+    if (previewHour == null) return new Date();
+    const n = new Date(), tw = new Date(n.getTime() + 8 * 3600000);   // 台灣今天的日期
+    return new Date(Date.UTC(tw.getUTCFullYear(), tw.getUTCMonth(), tw.getUTCDate()) + (previewHour - 8) * 3600000);
+  }
+  // 太陽高 6 度以上＝白天；-6 度以下＝夜晚；中間（大約日落前後 50 分鐘）慢慢變
+  function calcThemeT() {
+    const a = sunAlt(taipeiNow(), 25.05, 121.53);
+    return Math.max(0, Math.min(1, (6 - a) / 12));
+  }
+  const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  function mix0(a, b, t) { const A = hx(a), B = hx(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
+  // 黃昏／清晨時染一點晚霞的橘粉色，中間不會變成灰灰的
+  function mix(a, b, t) { return mix0(mix0(a, b, t), '#ff8f6b', 0.28 * Math.sin(Math.PI * t)); }
+  const BLD_DAY = ['#ffd6e0', '#ffe9b5', '#d6efff', '#e4dbff', '#d9f5d3'];
+  const BLD_NIGHT = ['#262e57', '#2f3766', '#3b3462', '#5a4868', '#2b3b6b'];
+  // 每一類圖層：[屬性, 白天, 夜晚]
+  function themeRules(ly) {
+    const id = ly.id;
+    if (/^(bus-|jam|plan)/.test(id)) return null;
+    if (ly.type === 'background') return [['background-color', '#fff4e2', '#0f1631']];
+    if (ly.type === 'fill') {
+      if (/water|ocean|lake|river/i.test(id)) return [['fill-color', '#8fd6ff', '#15305a']];
+      if (/park|grass|wood|forest|scrub|wetland|cemetery|pitch|garden|green|landcover/i.test(id)) return [['fill-color', '#c3eea6', '#173029']];
+      if (/building/i.test(id)) return [['fill-color', '#ffe0c7', '#232a4f']];
+      return [['fill-color', '#fdebd5', '#141b38']];
+    }
+    if (ly.type === 'line') {
+      if (/waterway|river|stream|canal/i.test(id)) return [['line-color', '#8fd6ff', '#1d3d6e']];
+      if (/casing/i.test(id)) return [['line-color', '#f2c9a6', '#0f1631']];
+      if (/motorway|trunk/i.test(id)) return [['line-color', '#ffc46b', '#ffb24d'], ['line-blur', 0, 1.2]];
+      if (/primary|secondary/i.test(id)) return [['line-color', '#ffe38f', '#d98d40'], ['line-blur', 0, 0.8]];
+      if (/road|street|minor|tertiary|service|highway|bridge|tunnel/i.test(id)) return [['line-color', '#ffffff', '#3a4472']];
+      if (/rail|transit/i.test(id)) return [['line-color', '#c9b8ff', '#7a68c8']];
+      return null;
+    }
+    if (ly.type === 'fill-extrusion') return [['bld'], ['fill-extrusion-opacity', 0.92, 0.95]];
+    if (ly.type === 'symbol') return [['text-color', '#6b4f3a', '#cdd6ff'], ['text-halo-color', '#ffffff', '#0f1631'], ['text-halo-width', 2, 1.6], ['icon-opacity', 1, 0.6]];
+    return null;
+  }
+  function applyTheme(t, force) {
+    if (!map.isStyleLoaded()) return;
+    if (!force && Math.abs(t - themeApplied) < 0.02) return;
+    themeApplied = t;
+    const lerp = (a, b) => typeof a === 'number' ? a + (b - a) * t : mix(a, b, t);
+    for (const ly of (map.getStyle().layers || [])) {
+      const rules = themeRules(ly); if (!rules) continue;
+      for (const r of rules) {
+        if (r[0] === 'bld') {
+          const m = ['match', ['%', ['floor', ['coalesce', ['get', 'render_height'], 10]], 5]];
+          for (let i = 0; i < 4; i++) m.push(i, mix(BLD_DAY[i], BLD_NIGHT[i], t));
+          m.push(mix(BLD_DAY[4], BLD_NIGHT[4], t));
+          setP(ly.id, 'fill-extrusion-color', m);
+        } else setP(ly.id, r[0], lerp(r[1], r[2]));
+      }
+    }
+    if (map.getLayer('jam-veil')) map.setPaintProperty('jam-veil', 'fill-color', mix('#fffdf8', '#0b1028', t));
+    try { map.setSky({ 'sky-color': mix('#bfe6ff', '#0b1230', t), 'horizon-color': mix('#fff4e2', '#2a2f63', t), 'fog-color': mix('#fff4e2', '#141a3a', t) }); } catch (e) {}
+    document.body.style.background = mix('#fff4e2', '#0f1631', t);
+  }
+  function updateTheme(force) { themeT = calcThemeT(); applyTheme(themeT, force); }
+  map.on('load', () => { updateTheme(true); setInterval(() => updateTheme(false), 60000); });
+
+  // 夜裡公車的光：車身下一圈光暈、車頭燈、拖一小段光軌
+  const glowSprites = new Map();
+  function glowSprite(col) {
+    let c = glowSprites.get(col); if (c) return c;
+    c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, col); gr.addColorStop(0.35, col.replace('hsl(', 'hsla(').replace(')', ',0.45)')); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64); glowSprites.set(col, c); return c;
+  }
+  const coneSprite = (() => {
+    const c = document.createElement('canvas'); c.width = 40; c.height = 64;
+    const g = c.getContext('2d'), gr = g.createLinearGradient(0, 64, 0, 0);
+    gr.addColorStop(0, 'rgba(255,244,190,0.95)'); gr.addColorStop(1, 'rgba(255,244,190,0)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(14, 64); g.lineTo(26, 64); g.lineTo(40, 0); g.lineTo(0, 0); g.closePath(); g.fill();
+    return c;
+  })();
+  function drawNightLights(list, now, sc, cosP, bear, k) {
+    const many = list.length > 1200, gs = (use3D ? 42 : 24) * sc;
+    bx.globalCompositeOperation = 'lighter';
+    bx.lineCap = 'round';
+    for (const it of list) {
+      const col = busColor(it.st).c;
+      if (!many) {   // 光軌：從上一次回報的位置拉到現在
+        const fp = map.project(it.st.from), dx = it.x - fp.x, dy = it.y - fp.y;
+        if (dx * dx + dy * dy < 160000) {
+          const gr = bx.createLinearGradient(fp.x, fp.y, it.x, it.y);
+          gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, col);
+          bx.globalAlpha = 0.5 * k; bx.strokeStyle = gr; bx.lineWidth = 3.2 * sc;
+          bx.beginPath(); bx.moveTo(fp.x, fp.y); bx.lineTo(it.x, it.y); bx.stroke();
+        }
+      }
+      bx.globalAlpha = 0.6 * k; bx.drawImage(glowSprite(col), it.x - gs, it.y - gs, gs * 2, gs * 2);
+      if (!many || it.pin || it.sel) {
+        bx.globalAlpha = 0.55 * k;
+        bx.save(); bx.translate(it.x, it.y); bx.scale(1, cosP * 0.85 + 0.15);
+        bx.rotate((azOf(it.st, now) - bear) * Math.PI / 180);
+        bx.drawImage(coneSprite, -gs * 0.55, -gs * 2.1, gs * 1.1, gs * 1.6);
+        bx.restore();
+      }
+    }
+    bx.globalAlpha = 1; bx.globalCompositeOperation = 'source-over';
+  }
+
+  // ---------- 下雨動畫 ----------
+  // 天氣：Open-Meteo（免金鑰），台北切 4×4 個點，各點現在的雨量（毫米/小時）
+  const WX_LATS = [24.98, 25.03, 25.08, 25.13], WX_LONS = [121.46, 121.51, 121.56, 121.61];
+  const RAIN_CODES = new Set([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99]);
+  let wx = [], wxAt = null, rainMode = 'auto';   // auto＝照實際天氣；demo＝試看下雨；off＝關
+  try { rainMode = localStorage.getItem('tpbus3d_rain') === 'off' ? 'off' : 'auto'; } catch (e) {}
+  let wxSrc = '';   // cwa＝氣象署雨量站實測；model＝預報估計
+  async function loadWeather() {
+    // 先用氣象署雨量站（實際量到的），抓不到才用預報估計
+    try {
+      const js = await (await fetch(API + '/rain', { cache: 'no-store' })).json();
+      if (js && js.ok && Array.isArray(js.stations) && js.stations.length >= 3) {
+        wx = js.stations.map(o => ({ lon: +o.lon, lat: +o.lat, mm: Math.max(0, +o.mm || 0), name: o.name }));
+        wxAt = new Date(); wxSrc = 'cwa'; rainGridAt = 0;
+        return;
+      }
+    } catch (e) {}
+    const lats = [], lons = [];
+    for (const la of WX_LATS) for (const lo of WX_LONS) { lats.push(la); lons.push(lo); }
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats.join(',')}&longitude=${lons.join(',')}` +
+        `&current=precipitation,weather_code&timezone=Asia%2FTaipei`;
+      const js = await (await fetch(url, { cache: 'no-store' })).json();
+      const arr = Array.isArray(js) ? js : [js];
+      wx = arr.map((o, i) => {
+        const c = o.current || {}; let mm = +c.precipitation || 0;
+        if (!mm && RAIN_CODES.has(+c.weather_code)) mm = 0.3;   // 有在下但量很小
+        return { lon: lons[i], lat: lats[i], mm };
+      });
+      wxAt = new Date(); wxSrc = 'model';
+    } catch (e) {}
+    rainGridAt = 0;
+  }
+  function rainAt(lon, lat) {   // 最近 4 個站加權平均（越近越算數）
+    if (rainMode === 'off' || !wx.length) return 0;
+    const near = [];
+    for (const p of wx) {
+      const d = distM([lon, lat], [p.lon, p.lat]);
+      if (d < 50) return p.mm;
+      near.push([d, p.mm]);
+    }
+    near.sort((a, b) => a[0] - b[0]);
+    let sw = 0, sv = 0;
+    for (const [d, mm] of near.slice(0, 4)) { const w = 1 / (d * d); sw += w; sv += w * mm; }
+    return sv / sw;
+  }
+  function rainWord(mm) { return mm < 0.1 ? '沒有下雨' : mm < 2 ? '小雨' : mm < 10 ? '中雨' : '大雨'; }
+  function wxLine() {
+    if (rainMode === 'off') return '';
+    if (!wxAt) return '<br>天氣讀取中…';
+    const c = map.getCenter(), mm = rainAt(c.lng, c.lat);
+    return mm < 0.1 ? '<br>☁️ 這一帶沒下雨' : `<br>🌧 這一帶<b>${rainWord(mm)}</b>（每小時 ${mm.toFixed(1)} 毫米）`;
+  }
+  function setRainMode(m) {
+    rainMode = m;
+    try { localStorage.setItem('tpbus3d_rain', rainMode); } catch (e) {}
+    const on = rainMode !== 'off';
+    $('wxBtn').classList.toggle('on', on);
+    rainGridAt = 0; updateStat();
+  }
+  $('wxBtn').onclick = () => setRainMode(rainMode === 'off' ? 'auto' : 'off');
+
+  // 畫面切成 8×6 格，每格算一次雨量，雨絲只會落在有雨的格子
+  const rc = $('rain'), rg = rc.getContext('2d');
+  const GX = 8, GY = 6;
+  let rainGrid = new Float32Array(GX * GY), rainGridAt = 0, rainAvg = 0;
+  const drops = [];
+  const DROP_MAX = isTouch ? 550 : 1200;
+  const splashes = [];
+  let flash = 0;
+  function sizeRain() { rc.width = innerWidth; rc.height = innerHeight; }
+  addEventListener('resize', sizeRain); sizeRain();
+  map.on('moveend', () => { rainGridAt = 0; });
+  function updateRainGrid() {
+    let sum = 0;
+    const c = map.getCenter(), cMM = rainAt(c.lng, c.lat);
+    for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) {
+      const x = (i + 0.5) / GX * rc.width, y = (j + 0.5) / GY * rc.height;
+      let mm = cMM;
+      try { const ll = map.unproject([x, y]); if (Math.abs(ll.lat) < 85) mm = rainAt(ll.lng, ll.lat); } catch (e) {}
+      if (j === 0 && map.getPitch() > 55) mm = Math.max(mm, cMM * 0.7);   // 天空那一塊跟著中間
+      const k = mm < 0.1 ? 0 : Math.min(1, 0.3 + mm / 6);
+      rainGrid[j * GX + i] = k; sum += k;
+    }
+    rainAvg = sum / (GX * GY);
+  }
+  function spawn(d) {
+    for (let tries = 0; tries < 4; tries++) {
+      const x = Math.random() * rc.width, y = Math.random() * rc.height;
+      const k = rainGrid[Math.min(GY - 1, (y / rc.height * GY) | 0) * GX + Math.min(GX - 1, (x / rc.width * GX) | 0)];
+      if (k > 0 && Math.random() < k) {
+        d.near = Math.random() < 0.35;                       // 近的雨絲粗又快，遠的細又慢 → 有深度
+        d.x = x; d.y = y - 60; d.len = (d.near ? 26 : 14) + Math.random() * 18 * (0.6 + k);
+        d.v = (d.near ? 26 : 16) + Math.random() * 10 + k * 10; d.life = 14 + Math.random() * 24;
+        return true;
+      }
+    }
+    d.life = 0; return false;
+  }
+  let lastRain = 0;
+  function rainLoop(ts) {
+    requestAnimationFrame(rainLoop);
+    if (ts - lastRain < 33) return;   // 每秒約 30 格
+    lastRain = ts;
+    if (ts - rainGridAt > 1500 || !rainGridAt) { rainGridAt = ts; updateRainGrid(); }
+    rg.clearRect(0, 0, rc.width, rc.height);
+    if (rainAvg <= 0) { drops.length = 0; splashes.length = 0; return; }
+    // 天色變暗（雨越大越暗）
+    rg.fillStyle = `rgba(22,32,50,${Math.min(0.42, 0.12 + rainAvg * 0.35)})`;
+    rg.fillRect(0, 0, rc.width, rc.height);
+    const want = Math.round(DROP_MAX * Math.min(1, rainAvg * 1.4));
+    while (drops.length < want) { const d = {}; spawn(d); drops.push(d); }
+    if (drops.length > want) drops.length = want;
+    const wind = 0.24;
+    rg.lineCap = 'round';
+    const far = new Path2D(), near = new Path2D();
+    for (const d of drops) {
+      if (d.life <= 0) {
+        if (d.near && splashes.length < 260 && d.x !== undefined) splashes.push({ x: d.x, y: d.y, r: 1, life: 10 });
+        spawn(d); continue;
+      }
+      d.x += d.v * wind; d.y += d.v; d.life--;
+      const P = d.near ? near : far;
+      P.moveTo(d.x, d.y); P.lineTo(d.x - d.len * wind, d.y - d.len);
+    }
+    rg.lineWidth = 1.3; rg.strokeStyle = 'rgba(210,225,250,0.55)'; rg.stroke(far);
+    rg.lineWidth = 2.4; rg.strokeStyle = 'rgba(235,243,255,0.85)'; rg.stroke(near);
+    // 地上濺起的水花
+    rg.lineWidth = 1.2; rg.strokeStyle = 'rgba(230,240,255,0.7)';
+    rg.beginPath();
+    for (let i = splashes.length - 1; i >= 0; i--) {
+      const q = splashes[i]; q.r += 1.3; q.life--;
+      if (q.life <= 0) { splashes.splice(i, 1); continue; }
+      rg.moveTo(q.x + q.r, q.y); rg.ellipse(q.x, q.y, q.r, q.r * 0.35, 0, 0, Math.PI * 2);
+    }
+    rg.stroke();
+    // 大雨偶爾打閃電
+    if (rainAvg > 0.6 && flash <= 0 && Math.random() < 0.004) flash = 8;
+    if (flash > 0) { rg.fillStyle = `rgba(255,255,255,${flash / 8 * 0.55})`; rg.fillRect(0, 0, rc.width, rc.height); flash--; }
+  }
+  setRainMode(rainMode);
+  loadWeather();
+  setInterval(loadWeather, 5 * 60000);
+  requestAnimationFrame(rainLoop);
+
+  // ---------- 模擬公車（還沒接上真資料時用） ----------
+  const SIM_ROUTES = ['307', '262', '12', '紅30', '藍1', '棕9', '綠1', '敦化幹線', '信義幹線', '民生幹線', '忠孝新幹線', '承德幹線'];
+  let sim = null;
+  function simStep() {
+    if (!sim) {
+      sim = [];
+      for (let i = 0; i < 350; i++) {
+        sim.push({
+          id: 'SIM-' + String(1000 + i), r: SIM_ROUTES[i % SIM_ROUTES.length],
+          lon: 121.47 + Math.random() * 0.13, lat: 25.00 + Math.random() * 0.10,
+          az: [0, 90, 180, 270][i % 4] + (Math.random() - .5) * 20, spd: 15 + Math.random() * 30, dir: i % 2
+        });
+      }
+    }
+    for (const b of sim) {
+      if (Math.random() < 0.08) b.az = (b.az + (Math.random() < .5 ? 90 : -90) + 360) % 360;
+      const m = b.spd / 3.6 * 3;
+      const r = b.az * Math.PI / 180;
+      b.lat += Math.cos(r) * m / 111320;
+      b.lon += Math.sin(r) * m / (111320 * Math.cos(b.lat * Math.PI / 180));
+      if (b.lon < 121.46 || b.lon > 121.61 || b.lat < 24.99 || b.lat > 25.11) b.az = (b.az + 180) % 360;
+    }
+    const t = new Date().toISOString();
+    return sim.map(b => ({ ...b, t }));
+  }
+})();
+</script>
+</body>
+</html>
