@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>台北公車 3D 追查 V11</title>
+<title>台北公車 3D 追查 V12</title>
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
@@ -94,7 +94,7 @@
 
 <div id="top" class="panel">
   <div class="hd">
-    <h1>🚌 台北公車 3D <span class="ver">V11</span></h1>
+    <h1>🚌 台北公車 3D <span class="ver">V12</span></h1>
     <button id="fold" class="ic" title="收合／展開">▾</button>
   </div>
   <div id="body">
@@ -116,7 +116,7 @@
     <button id="view" title="俯視／立體切換"><span>🧊</span>視角</button>
     <button id="wxBtn" title="開啟／關閉天氣狀況（下雨動畫）"><span>🌧</span>天氣：開</button>
   </div>
-  <div id="note">公車資料每 15 秒、天氣每 10 分鐘自動更新；如果「資料時間」看起來不對，請按「更新」。</div>
+  <div id="note">公車資料每 15 秒、天氣每 5 分鐘自動更新；如果「資料時間」看起來不對，請按「更新」。</div>
 </div>
 
 <div id="card" class="panel">
@@ -142,7 +142,7 @@
 
 <script>
 (() => {
-  const VERSION = 'V11';
+  const VERSION = 'V12';
   const DEFAULT_API = 'https://taipei-bus.h947h947.workers.dev';
   const LS_KEY = 'tpbus3d_api';
   let API = (localStorage.getItem(LS_KEY) || DEFAULT_API).replace(/\/+$/, '');
@@ -1033,7 +1033,17 @@
   const RAIN_CODES = new Set([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99]);
   let wx = [], wxAt = null, rainMode = 'auto';   // auto＝照實際天氣；demo＝試看下雨；off＝關
   try { rainMode = localStorage.getItem('tpbus3d_rain') === 'off' ? 'off' : 'auto'; } catch (e) {}
+  let wxSrc = '';   // cwa＝氣象署雨量站實測；model＝預報估計
   async function loadWeather() {
+    // 先用氣象署雨量站（實際量到的），抓不到才用預報估計
+    try {
+      const js = await (await fetch(API + '/rain', { cache: 'no-store' })).json();
+      if (js && js.ok && Array.isArray(js.stations) && js.stations.length >= 3) {
+        wx = js.stations.map(o => ({ lon: +o.lon, lat: +o.lat, mm: Math.max(0, +o.mm || 0), name: o.name }));
+        wxAt = new Date(); wxSrc = 'cwa'; rainGridAt = 0;
+        return;
+      }
+    } catch (e) {}
     const lats = [], lons = [];
     for (const la of WX_LATS) for (const lo of WX_LONS) { lats.push(la); lons.push(lo); }
     try {
@@ -1046,18 +1056,21 @@
         if (!mm && RAIN_CODES.has(+c.weather_code)) mm = 0.3;   // 有在下但量很小
         return { lon: lons[i], lat: lats[i], mm };
       });
-      wxAt = new Date();
+      wxAt = new Date(); wxSrc = 'model';
     } catch (e) {}
     rainGridAt = 0;
   }
-  function rainAt(lon, lat) {   // 附近幾個點加權平均
+  function rainAt(lon, lat) {   // 最近 4 個站加權平均（越近越算數）
     if (rainMode === 'off' || !wx.length) return 0;
-    let sw = 0, sv = 0;
+    const near = [];
     for (const p of wx) {
       const d = distM([lon, lat], [p.lon, p.lat]);
       if (d < 50) return p.mm;
-      const w = 1 / (d * d); sw += w; sv += w * p.mm;
+      near.push([d, p.mm]);
     }
+    near.sort((a, b) => a[0] - b[0]);
+    let sw = 0, sv = 0;
+    for (const [d, mm] of near.slice(0, 4)) { const w = 1 / (d * d); sw += w; sv += w * mm; }
     return sv / sw;
   }
   function rainWord(mm) { return mm < 0.1 ? '沒有下雨' : mm < 2 ? '小雨' : mm < 10 ? '中雨' : '大雨'; }
@@ -1069,7 +1082,8 @@
       const c = map.getCenter(), mm = rainAt(c.lng, c.lat);
       t += `畫面中間這一帶 <b>${rainWord(mm)}</b>${mm >= 0.1 ? `（每小時約 ${mm.toFixed(1)} 毫米）` : ''}`;
       const wet = wx.filter(p => p.mm >= 0.1).length;
-      if (wet && mm < 0.1) t += `，台北有 ${Math.round(wet / wx.length * 100)}% 的區域在下雨`;
+      if (wet && mm < 0.1) t += wxSrc === 'cwa' ? `，附近有 ${wet} 個雨量站在下雨` : `，台北有 ${Math.round(wet / wx.length * 100)}% 的區域在下雨`;
+      t += wxSrc === 'cwa' ? `<span style="color:var(--mut)">（氣象署 ${wx.length} 個雨量站實測）</span>` : '<span style="color:var(--mut)">（預報估計）</span>';
     }
     return t;
   }
@@ -1163,7 +1177,7 @@
   }
   setRainMode(rainMode);
   loadWeather();
-  setInterval(loadWeather, 10 * 60000);
+  setInterval(loadWeather, 5 * 60000);
   requestAnimationFrame(rainLoop);
 
   // ---------- 模擬公車（還沒接上真資料時用） ----------
