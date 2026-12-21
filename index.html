@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>台北公車 3D 追查 V25</title>
+<title>台北公車 3D 追查 V26</title>
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
@@ -159,7 +159,7 @@
 
 <div id="top" class="panel">
   <div class="hd">
-    <h1>🚌 台北公車 3D <span class="ver">V25</span></h1>
+    <h1>🚌 台北公車 3D <span class="ver">V26</span></h1>
     <button id="fold" class="ic" title="收合／展開">▾</button>
   </div>
   <div id="body">
@@ -227,7 +227,7 @@
 
 <script>
 (() => {
-  const VERSION = 'V25';
+  const VERSION = 'V26';
   const DEFAULT_API = 'https://taipei-bus.h947h947.workers.dev';
   const LS_KEY = 'tpbus3d_api';
   let API = (localStorage.getItem(LS_KEY) || DEFAULT_API).replace(/\/+$/, '');
@@ -493,7 +493,9 @@
     if (!terms.length || pinned.has(b.id)) return true;
     return hitTerm(b) >= 0;
   }
+  let planColors = false;   // 看「怎麼去」的路線時，車子顏色跟地圖上的路線線條一樣
   function busColor(st) {
+    if (planColors && terms.length && hitTerm(st) >= 0) return routeColor(routeName(st.r));
     if (terms.length) { const i = hitTerm(st); if (i >= 0) return termColor(i); }
     return routeColor(routeName(st.r));
   }
@@ -947,6 +949,7 @@
   }
   // 選定一條路線：加到上面的標籤，清空輸入框，可以直接打下一條
   function commit(name, fly = true) {
+    planColors = false;
     if (!picked.includes(name)) picked.push(name);
     $('q').value = '';
     setFilter(null, fly);
@@ -1032,7 +1035,7 @@
   }
   let qT;
   $('q').addEventListener('input', e => {
-    clearTimeout(qT);
+    clearTimeout(qT); planColors = false;
     qT = setTimeout(() => {
       setFilter(null, false);
       if (terms.length) fitMatched();   // 打完就自動移過去，不用再點
@@ -1359,6 +1362,7 @@
   }
 
   function renderPlans() {
+    const cnt = routeCounts();
     const fromName = planFrom ? planFrom.name : '你的位置';
     const rt = s => { const c = routeColor(rdName(s)).c; return `<span class="rt" style="--c:${c};color:${inkOn(c)}">${esc(rdName(s))}</span>`; };
     $('pRes').innerHTML = `<div class="hint">從 <b>${esc(fromName)}</b> 到 <b>${esc(planTo.name)}</b>（點一張看路線）</div>` +
@@ -1376,7 +1380,9 @@
             if (p.tw > 30) tl += step('walk', `🚶 走 ${fmtDist(p.tw)}・約 ${Math.max(1, Math.round(walkMin(p.tw)))} 分鐘<br><small>到「${esc(l.a.n)}」換車</small>`);
             else tl += step('walk', `🔁 同一站換車「${esc(l.a.n)}」`);
           }
-          tl += step('ride', `${k > 0 ? '換 ' : '坐 '}<b style="color:var(--c)">${esc(rdName(l.a))}</b> <small>${l.n} 站・${esc(rdEnds(l.a) || '方向照站牌')}</small>`, col);
+          const onRoad = cnt.get(rdName(l.a)) || 0;
+          tl += step('ride', `${k > 0 ? '換 ' : '坐 '}<b style="color:var(--c)">${esc(rdName(l.a))}</b> <small>${l.n} 站・${esc(rdEnds(l.a) || '方向照站牌')}</small>` +
+            `<br><small>${onRoad ? `🚌 路上有 ${onRoad} 台（地圖上同色的車）` : '⚠ 路上現在沒有這條的車（可能還沒發車或已收班）'}</small>`, col);
           tl += step('sd ' + (k === L.length - 1 ? 'off' : 'xfer'), `「<b>${esc(l.b.n)}</b>」下車`);
         });
         tl += step('sd end', `走 ${fmtDist(p.wd)} 到終點`);
@@ -1454,7 +1460,7 @@
     const myId = ++planDrawId;
     snapPlan(JSON.parse(JSON.stringify(feats)), myId);   // 先畫直線，抓到真實道路後換成沿路的線
     // 地圖上只留這幾條路線的車，看得到車子開過來
-    picked = [...new Set(L.map(l => rdName(l.a)))];
+    picked = [...new Set(L.map(l => rdName(l.a)))]; planColors = true;
     $('q').value = ''; setFilter(null, false);
     const b = new maplibregl.LngLatBounds();
     feats.forEach(f => (f.geometry.type === 'Point' ? [f.geometry.coordinates] : f.geometry.coordinates).forEach(c => b.extend(c)));
@@ -1468,7 +1474,7 @@
       '<span><span class="ld" style="background:#ffb020"></span>換車</span><span><span class="ld" style="background:#ff8a3d"></span>下車</span>' +
       '<span><span class="ld" style="background:#ff4d6d"></span>終點</span></div>' : LEGEND0;
   }
-  function clearPlanMap() { planLegend(false); planDrawId++; if (map.getSource('plan')) map.getSource('plan').setData(fc([])); }
+  function clearPlanMap() { planColors = false; planLegend(false); planDrawId++; if (map.getSource('plan')) map.getSource('plan').setData(fc([])); }
 
   // ---- 路線沿著馬路畫（不要直線亂切）：用 OpenStreetMap 的免費導航服務，把站和站之間接成真的路 ----
   // 坐車用「開車」路線、走路用「走路」路線；抓不到就退回直線，不影響使用
