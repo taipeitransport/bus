@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>台北公車 3D 追查 V22</title>
+<title>台北公車 3D 追查 V24</title>
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
@@ -85,6 +85,18 @@
   .ps{font-size:13px;color:#6b5444;margin-top:7px;line-height:1.65}
   .ps b{color:#4a3728}
   .pm{font-size:12px;color:var(--mut);margin-top:4px}
+  /* 色塊：一眼看出走路、等車、坐車各佔多久 */
+  .sb{display:flex;gap:3px;margin-top:8px;height:24px}
+  .sb span{display:flex;align-items:center;justify-content:center;gap:2px;border-radius:8px;font-size:11.5px;font-weight:700;min-width:30px;white-space:nowrap;overflow:hidden;padding:0 4px}
+  .sb .w{background:repeating-linear-gradient(135deg,#e6ecf4 0 6px,#d3dcea 6px 12px);color:#4f6380}
+  .sb .q{background:#fff3d6;color:#a2641a}
+  .sb .r{background:var(--c);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .sbk{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin-top:4px}
+  .sbk i{display:inline-block;width:14px;height:9px;border-radius:3px;margin-right:3px;vertical-align:-1px}
+  #legend .lg{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  #legend .lw{display:inline-block;width:26px;border-top:4px dotted #7d8ca3;vertical-align:middle;margin-right:4px}
+  #legend .lr{display:inline-block;width:26px;height:6px;border-radius:3px;background:linear-gradient(90deg,#ff8f6b,#4cc38a);vertical-align:middle;margin-right:4px}
+  #legend .ld{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #ddd;vertical-align:-1px;margin-right:3px}
   .lnk{cursor:pointer;text-decoration:underline;margin-left:6px;color:#e0694a}
   #pins{margin-top:10px;border-top:1.5px dashed var(--line);padding-top:8px}
   #pins:empty{display:none}
@@ -147,7 +159,7 @@
 
 <div id="top" class="panel">
   <div class="hd">
-    <h1>🚌 台北公車 3D <span class="ver">V22</span></h1>
+    <h1>🚌 台北公車 3D <span class="ver">V24</span></h1>
     <button id="fold" class="ic" title="收合／展開">▾</button>
   </div>
   <div id="body">
@@ -215,7 +227,7 @@
 
 <script>
 (() => {
-  const VERSION = 'V22';
+  const VERSION = 'V24';
   const DEFAULT_API = 'https://taipei-bus.h947h947.workers.dev';
   const LS_KEY = 'tpbus3d_api';
   let API = (localStorage.getItem(LS_KEY) || DEFAULT_API).replace(/\/+$/, '');
@@ -1359,10 +1371,22 @@
           tl += step('sd ' + (k === L.length - 1 ? 'off' : 'xfer'), `「<b>${esc(l.b.n)}</b>」下車`);
         });
         tl += step('sd end', `走 ${fmtDist(p.wd)} 到終點`);
+        // 色塊：走路（灰斜線）、等車（淡黃）、坐車（路線顏色），寬度照時間比例
+        const segs = [];
+        const wseg = m => segs.push({ cls: 'w', m, txt: `🚶${Math.max(1, Math.round(m))}` });
+        wseg(walkMin(p.wo));
+        if (p.eta.min != null && p.eta.min > 0) segs.push({ cls: 'q', m: p.eta.min, txt: `⏱${p.eta.min}` });
+        L.forEach((l, k) => {
+          if (k > 0) { if (p.tw > 30) wseg(walkMin(p.tw)); segs.push({ cls: 'q', m: 4, txt: '⏱' }); }
+          segs.push({ cls: 'r', m: l.n * 1.6, txt: `🚌${esc(rdName(l.a))}`, col: routeColor(rdName(l.a)).c });
+        });
+        wseg(walkMin(p.wd));
+        const bar = '<div class="sb">' + segs.map(g => `<span class="${g.cls}" style="flex:${Math.max(g.m, 2).toFixed(1)}${g.col ? ';--c:' + g.col : ''}" title="${g.cls === 'w' ? '走路' : g.cls === 'q' ? '等車' : '坐車'} 約 ${Math.max(1, Math.round(g.m))} 分鐘">${g.txt}</span>`).join('') + '</div>';
         const tag = L.length > 1 ? `轉一次車${p.tw > 30 ? `（中間走 ${Math.max(1, Math.round(walkMin(p.tw)))} 分鐘）` : ''}` : '直達';
         return `<div class="pl${i === 0 ? ' on' : ''}" data-i="${i}"><div class="pt">${i === 0 ? '<span class="best">最快</span>' : ''}${names}${etaTxt}</div>` +
-          `<div class="tl">${tl}</div><div class="pm">全程大約 ${p.total} 分鐘・${tag}</div></div>`;
-      }).join('') + '<div class="hint" style="margin-top:6px">時間是粗估（每站約 1.6 分鐘＋走路），實際看路況。<span class="lnk" id="pClear">清除路線</span></div>';
+          `${bar}<div class="tl">${tl}</div><div class="pm">全程大約 ${p.total} 分鐘・${tag}</div></div>`;
+      }).join('') + '<div class="sbk"><span><i style="background:repeating-linear-gradient(135deg,#e6ecf4 0 3px,#d3dcea 3px 6px)"></i>走路</span><span><i style="background:#fff3d6;box-shadow:0 0 0 1px #f0d9a8"></i>等車</span><span><i style="background:#ff8f6b"></i>坐車（路線顏色）</span><span>數字＝分鐘</span></div>' +
+        '<div class="hint" style="margin-top:6px">時間是粗估（每站約 1.6 分鐘＋走路），實際看路況。<span class="lnk" id="pClear">清除路線</span></div>';
   }
   $('pRes').addEventListener('click', e => {
     if (e.target.id === 'pClear') { clearPlanMap(); $('pRes').innerHTML = ''; planTo = null; $('pToQ').value = ''; picked = []; setFilter(null, false); return; }
@@ -1384,7 +1408,9 @@
     feats.push(F({ type: 'LineString', coordinates: [o, [a0.lon, a0.lat]] }, { kind: 'walk' }));
     feats.push(F({ type: 'LineString', coordinates: [[bN.lon, bN.lat], d] }, { kind: 'walk' }));
     L.forEach((l, k) => {
-      feats.push(F({ type: 'LineString', coordinates: segCoords(l) }, { kind: 'ride', col: routeColor(rdName(l.a)).c }));
+      const seg = segCoords(l), col = routeColor(rdName(l.a)).c;
+      feats.push(F({ type: 'LineString', coordinates: seg }, { kind: 'ride', col }));
+      seg.slice(1, -1).forEach(c => feats.push(F({ type: 'Point', coordinates: c }, { kind: 'stop', col })));   // 中間經過的站
       if (k > 0) feats.push(F({ type: 'LineString', coordinates: [[L[k - 1].b.lon, L[k - 1].b.lat], [l.a.lon, l.a.lat]] }, { kind: 'walk' }));
     });
     const pt = (c, label, col) => feats.push(F({ type: 'Point', coordinates: c }, { kind: 'pt', label, col }));
@@ -1397,6 +1423,9 @@
     pt([bN.lon, bN.lat], `下車：${bN.n}`, '#ff8a3d');
     pt(d, planTo.name, '#ff4d6d');
     map.getSource('plan').setData(fc(feats));
+    planLegend(true);
+    const myId = ++planDrawId;
+    snapPlan(JSON.parse(JSON.stringify(feats)), myId);   // 先畫直線，抓到真實道路後換成沿路的線
     // 地圖上只留這幾條路線的車，看得到車子開過來
     picked = [...new Set(L.map(l => rdName(l.a)))];
     $('q').value = ''; setFilter(null, false);
@@ -1405,7 +1434,49 @@
     const left = window.innerWidth > 700 ? 360 : 30;
     map.fitBounds(b, { padding: { top: 70, bottom: 60, left, right: 60 }, maxZoom: 16, duration: 900 });
   }
-  function clearPlanMap() { if (map.getSource('plan')) map.getSource('plan').setData(fc([])); }
+  const LEGEND0 = '顏色＝路線・拉近看立體公車・點車子看詳細・右鍵拖曳可轉角度';
+  function planLegend(on) {
+    $('legend').innerHTML = on ? '<div class="lg"><span><span class="lw"></span>走路</span><span><span class="lr"></span>坐公車</span>' +
+      '<span><span class="ld" style="background:#2d8cff"></span>起點</span><span><span class="ld" style="background:#3ccf7a"></span>上車</span>' +
+      '<span><span class="ld" style="background:#ffb020"></span>換車</span><span><span class="ld" style="background:#ff8a3d"></span>下車</span>' +
+      '<span><span class="ld" style="background:#ff4d6d"></span>終點</span></div>' : LEGEND0;
+  }
+  function clearPlanMap() { planLegend(false); planDrawId++; if (map.getSource('plan')) map.getSource('plan').setData(fc([])); }
+
+  // ---- 路線沿著馬路畫（不要直線亂切）：用 OpenStreetMap 的免費導航服務，把站和站之間接成真的路 ----
+  // 坐車用「開車」路線、走路用「走路」路線；抓不到就退回直線，不影響使用
+  let planDrawId = 0;
+  const roadCache = new Map();
+  async function roadLine(coords, prof) {
+    if (!coords || coords.length < 2) return coords;
+    let pts = coords;
+    if (pts.length > 80) { const step = (pts.length - 1) / 79; pts = Array.from({ length: 80 }, (_, i) => coords[Math.round(i * step)]); }
+    const q = pts.map(c => c[0].toFixed(6) + ',' + c[1].toFixed(6)).join(';');
+    const key = prof + '|' + q;
+    if (roadCache.has(key)) return roadCache.get(key);
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 7000);
+    try {
+      const url = `https://routing.openstreetmap.de/routed-${prof}/route/v1/driving/${q}?overview=full&geometries=geojson`;
+      const js = await (await fetch(url, { signal: ctl.signal })).json();
+      const r = js && js.routes && js.routes[0];
+      if (!r || !r.geometry || r.geometry.coordinates.length < 2) return coords;
+      // 防呆：繞路繞太誇張（比站和站直線加總長 3 倍以上）就不用
+      let straight = 0; for (let i = 1; i < pts.length; i++) straight += distM(pts[i - 1], pts[i]);
+      if (straight > 50 && r.distance > straight * 3 + 400) return coords;
+      roadCache.set(key, r.geometry.coordinates);
+      return r.geometry.coordinates;
+    } catch (e) { return coords; }
+    finally { clearTimeout(t); }
+  }
+  async function snapPlan(feats, id) {
+    const jobs = feats.map(async f => {
+      if (f.properties.kind === 'ride') f.geometry.coordinates = await roadLine(f.geometry.coordinates, 'car');
+      else if (f.properties.kind === 'walk' && distM(f.geometry.coordinates[0], f.geometry.coordinates[f.geometry.coordinates.length - 1]) > 60)
+        f.geometry.coordinates = await roadLine(f.geometry.coordinates, 'foot');
+    });
+    await Promise.all(jobs);
+    if (id === planDrawId && map.getSource('plan')) map.getSource('plan').setData(fc(feats));
+  }
 
   map.on('load', () => {
     map.addSource('plan', { type: 'geojson', data: fc([]) });
@@ -1413,8 +1484,12 @@
       layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 11 } });
     map.addLayer({ id: 'plan-ride', type: 'line', source: 'plan', filter: ['==', ['get', 'kind'], 'ride'],
       layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'col'], 'line-width': 6 } });
+    map.addLayer({ id: 'plan-walk-casing', type: 'line', source: 'plan', filter: ['==', ['get', 'kind'], 'walk'],
+      layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 9, 'line-opacity': 0.85 } });
     map.addLayer({ id: 'plan-walk', type: 'line', source: 'plan', filter: ['==', ['get', 'kind'], 'walk'],
-      layout: { 'line-cap': 'round' }, paint: { 'line-color': '#6b4f3a', 'line-width': 3.5, 'line-dasharray': [0.1, 2] } });
+      layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#7d8ca3', 'line-width': 5, 'line-dasharray': [0.2, 1.6] } });
+    map.addLayer({ id: 'plan-stop', type: 'circle', source: 'plan', filter: ['==', ['get', 'kind'], 'stop'],
+      paint: { 'circle-radius': 4, 'circle-color': '#ffffff', 'circle-stroke-color': ['get', 'col'], 'circle-stroke-width': 2.5 } });
     map.addLayer({ id: 'plan-pt', type: 'circle', source: 'plan', filter: ['==', ['get', 'kind'], 'pt'],
       paint: { 'circle-radius': 9, 'circle-color': ['get', 'col'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 } });
     map.addLayer({ id: 'plan-label', type: 'symbol', source: 'plan', filter: ['==', ['get', 'kind'], 'pt'],
