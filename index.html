@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>台北公車 3D 追查 V32</title>
+<title>台北公車 3D 追查 V33</title>
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
@@ -17,7 +17,7 @@
   #busCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
   .rbtn{cursor:pointer;text-decoration:underline;color:#4a9ad8}
   .panel{position:absolute;background:var(--bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:22px;box-shadow:0 10px 30px rgba(140,90,50,.18);border:1.5px solid #fff;z-index:5}
-  #top{top:10px;left:10px;padding:12px 14px;width:min(330px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto}
+  #top{top:10px;left:10px;padding:12px 14px;width:min(360px,calc(100vw - 20px));max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);overflow:auto;overscroll-behavior:contain}
   .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
   .hd h1{margin:0;font-size:16px;display:flex;align-items:center;gap:7px;color:#5a3d28}
   .ver{font-size:10.5px;background:var(--soft2);color:#c0704f;padding:2px 8px;border-radius:99px;font-weight:600}
@@ -124,15 +124,20 @@
   #jamBox:empty{display:none}
   .jsp{color:#e0694a;text-decoration:underline;cursor:pointer}
   #banner{display:none;margin-top:6px;font-size:12px;background:#fff1d6;color:#a2641a;border-radius:12px;padding:7px 10px;line-height:1.5}
-  #bar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
-  #bar button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;font-size:10.5px;background:#fff;box-shadow:var(--sh);border-radius:12px;min-width:0}
-  #bar button.on{background:#fff1ea;box-shadow:0 0 0 2px #ffc9a8;color:#c0563a;font-weight:700}
+  /* 功能按鈕：放在面板外面，自己一排（電腦在面板右邊，手機在左下角） */
+  #bar{position:absolute;left:380px;top:10px;z-index:4;display:grid;grid-template-columns:48px;gap:6px}
+  #bar button,#me{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:48px;height:48px;padding:0;font-size:11px;line-height:1.2;background:#fff;color:var(--fg);box-shadow:0 3px 10px rgba(140,90,50,.22);border-radius:14px}
+  #bar button.on{background:#fff1ea;box-shadow:0 0 0 2px #ffb48a,0 3px 10px rgba(140,90,50,.22);color:#c0563a;font-weight:700}
   .sep{color:#d8c6b6}.ago{color:#bba696;font-size:11.5px}
   #bar button.acc{background:linear-gradient(135deg,#ffa27f,#ff7f8a);color:#fff}
-  #bar button span{font-size:16px;line-height:1.15}
+  #bar button span,#me span{font-size:18px;line-height:1.15}
+  /* 右側：定位＋放大縮小，同一排、同樣寬 */
+  .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group{border-radius:14px;overflow:hidden;box-shadow:0 3px 10px rgba(140,90,50,.22)}
+  .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group button{width:48px;height:42px}
+  .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group button#me{height:48px}
   #note{margin-top:6px;font-size:10.5px;color:#c4b2a3;text-align:center}
-  #top.fold #body,#top.fold #bar,#top.fold #note{display:none}
-  #card{display:none;right:12px;bottom:28px;width:min(290px,calc(100vw - 24px));padding:14px 16px}
+  #top.fold #body,#top.fold #note{display:none}
+  #card{display:none;right:70px;bottom:28px;width:min(290px,calc(100vw - 24px));padding:14px 16px}
   #card .rt{font-size:24px;font-weight:800;color:#e0694a;line-height:1.1;background:none;box-shadow:none;padding:0}
   #card .sub{color:var(--mut);font-size:12.5px;margin:3px 0 9px}
   #card table{width:100%;font-size:13.5px;border-collapse:collapse}
@@ -142,7 +147,14 @@
   #card .btns button{padding:7px 10px;font-size:13px}
   #legend{left:12px;bottom:28px;padding:8px 12px;font-size:12px;color:var(--mut);border-radius:16px}
   @media (max-width:700px){#legend{display:none}#card{right:10px;left:10px;width:auto;bottom:16px}
-    #top{top:8px;left:8px;width:calc(100vw - 16px);padding:10px 11px;border-radius:20px;max-height:calc(100vh - 16px)}
+    #top{top:8px;left:8px;width:calc(100vw - 16px);padding:10px 11px;border-radius:20px;max-height:calc(100vh - 226px);max-height:calc(100dvh - 226px)}
+    /* 手機：按鈕在左下角；面板打開時排兩排，收合時排一直排；有車輛資訊卡時往上讓開 */
+    #bar{left:10px;top:auto;bottom:calc(14px + var(--cardH,0px))}
+    #top:not(.fold) ~ #bar{grid-template-columns:48px 48px}
+    .maplibregl-ctrl-bottom-right{bottom:var(--cardH,0px)}
+    /* 資訊卡打開時空間小：左邊排矮一點，右邊只留定位（放大縮小用兩指） */
+    body.cardOn #top ~ #bar{grid-template-columns:repeat(3,48px)}
+    body.cardOn .maplibregl-ctrl-group:has(.maplibregl-ctrl-zoom-in){display:none}
     .hd{margin-bottom:6px}#tabs{margin-bottom:8px}.tab{padding:6px 0}
     input[type=text]{padding:7px 11px}.pl{padding:9px 10px}}
   #toast{position:absolute;left:50%;bottom:90px;transform:translate(-50%,20px);background:rgba(74,55,40,.9);color:#fff;font-size:13.5px;padding:8px 16px;border-radius:99px;z-index:9;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap}
@@ -161,7 +173,7 @@
 
 <div id="top" class="panel">
   <div class="hd">
-    <h1>🚌 台北公車 3D <span class="ver">V32</span></h1>
+    <h1>🚌 台北公車 3D <span class="ver">V33</span></h1>
     <button id="fold" class="ic" title="收合／展開">▾</button>
   </div>
   <div id="body">
@@ -192,17 +204,18 @@
   <div id="stat">讀取中…</div>
   <div id="jamBox"></div>
   <div id="banner"></div>
-  <div id="bar">
-    <button id="home" title="回到看整個台北"><span>🏠</span>主頁</button>
-    <button id="refresh" class="acc" title="立即抓最新資料"><span>⟳</span>更新</button>
-    <button id="me" title="定位我的位置"><span>📍</span>定位</button>
-    <button id="view" title="俯視／立體切換"><span>🧊</span>視角</button>
-    <button id="north" title="地圖轉回正北"><span>🧭</span>回正</button>
-    <button id="jamBtn" title="看哪裡在塞車（開／關）"><span>🚦</span>塞車</button>
-    <button id="wxBtn" title="天氣下雨動畫（開／關）"><span>🌧</span>天氣</button>
-  </div>
   <div id="note">資料會自動更新；時間不對請按「更新」</div>
 </div>
+
+<div id="bar">
+  <button id="home" title="回到看整個台北"><span>🏠</span>主頁</button>
+  <button id="refresh" class="acc" title="立即抓最新資料"><span>⟳</span>更新</button>
+  <button id="view" title="俯視／立體切換"><span>🧊</span>視角</button>
+  <button id="north" title="地圖轉回正北"><span>🧭</span>回正</button>
+  <button id="jamBtn" title="看哪裡在塞車（開／關）"><span>🚦</span>塞車</button>
+  <button id="wxBtn" title="天氣下雨動畫（開／關）"><span>🌧</span>天氣</button>
+</div>
+<button id="me" title="定位我的位置"><span>📍</span>定位</button>
 
 <div id="toast"></div>
 
@@ -229,7 +242,7 @@
 
 <script>
 (() => {
-  const VERSION = 'V32';
+  const VERSION = 'V33';
   const DEFAULT_API = 'https://taipei-bus.h947h947.workers.dev';
   const LS_KEY = 'tpbus3d_api';
   let API = (localStorage.getItem(LS_KEY) || DEFAULT_API).replace(/\/+$/, '');
@@ -323,6 +336,13 @@
     attributionControl: { compact: true }
   });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
+  // 定位按鈕跟 ＋－ 放同一側（疊在上面）
+  map.addControl({
+    onAdd() { const d = document.createElement('div'); d.className = 'maplibregl-ctrl maplibregl-ctrl-group'; d.appendChild($('me')); return (this.d = d); },
+    onRemove() { this.d.remove(); }
+  }, 'bottom-right');
+  // 車輛資訊卡打開時，手機兩側的按鈕往上讓開
+  new ResizeObserver(() => { const h = $('card').offsetHeight; document.body.style.setProperty('--cardH', h ? (h + 12) + 'px' : '0px'); document.body.classList.toggle('cardOn', h > 0); }).observe($('card'));
 
   map.on('load', () => {
     if (!map.getLayer('building-3d')) {
@@ -1004,8 +1024,8 @@
     const b = new maplibregl.LngLatBounds();
     hit.forEach(s => b.extend(s.cur || s.to));
     if (myPos && distM(myPos, hit[0].cur || hit[0].to) < 20000) b.extend(myPos);
-    const left = window.innerWidth > 700 ? 350 : 40;
-    map.fitBounds(b, { padding: { top: 80, bottom: 60, left, right: 60 }, maxZoom: 16.5, duration: 1000 });
+    const left = window.innerWidth > 700 ? 450 : 70;
+    map.fitBounds(b, { padding: { top: 80, bottom: 60, left, right: 70 }, maxZoom: 16.5, duration: 1000 });
   }
 
   // 搜尋的號碼如果有好幾條不同路線，在標籤下面列出（起點>終點）各幾台
@@ -1631,8 +1651,8 @@
     $('q').value = ''; setFilter(null, false);
     const b = new maplibregl.LngLatBounds();
     feats.forEach(f => (f.geometry.type === 'Point' ? [f.geometry.coordinates] : f.geometry.coordinates).forEach(c => b.extend(c)));
-    const left = window.innerWidth > 700 ? 360 : 30;
-    map.fitBounds(b, { padding: { top: 70, bottom: 60, left, right: 60 }, maxZoom: 16, duration: 900 });
+    const left = window.innerWidth > 700 ? 450 : 70;
+    map.fitBounds(b, { padding: { top: 70, bottom: 60, left, right: 70 }, maxZoom: 16, duration: 900 });
   }
   const LEGEND0 = '顏色＝路線・拉近看立體公車・點車子看詳細・右鍵拖曳可轉角度';
   function planLegend(on) {
