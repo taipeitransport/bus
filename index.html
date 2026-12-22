@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>台北公車 3D 追查 V33</title>
+<title>台北公車 3D 追查 V35</title>
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
@@ -128,6 +128,11 @@
   #bar{position:absolute;left:380px;top:10px;z-index:4;display:grid;grid-template-columns:48px;gap:6px}
   #bar button,#me{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:48px;height:48px;padding:0;font-size:11px;line-height:1.2;background:#fff;color:var(--fg);box-shadow:0 3px 10px rgba(140,90,50,.22);border-radius:14px}
   #bar button.on{background:#fff1ea;box-shadow:0 0 0 2px #ffb48a,0 3px 10px rgba(140,90,50,.22);color:#c0563a;font-weight:700}
+  /* 只有電腦：按鈕後面墊一塊底色，不會跟地圖上的公車混在一起（手機不套用） */
+  @media (min-width:701px){
+    #bar{padding:8px;background:#fff3e8;border:1.5px solid #fff;border-radius:22px;box-shadow:0 10px 30px rgba(140,90,50,.25)}
+    #bar button:not(.acc):not(.on){box-shadow:0 1px 4px rgba(140,90,50,.14)}
+  }
   .sep{color:#d8c6b6}.ago{color:#bba696;font-size:11.5px}
   #bar button.acc{background:linear-gradient(135deg,#ffa27f,#ff7f8a);color:#fff}
   #bar button span,#me span{font-size:18px;line-height:1.15}
@@ -139,17 +144,32 @@
   #top.fold #body,#top.fold #note{display:none}
   #card{display:none;right:70px;bottom:28px;width:min(290px,calc(100vw - 24px));padding:14px 16px}
   #card .rt{font-size:24px;font-weight:800;color:#e0694a;line-height:1.1;background:none;box-shadow:none;padding:0}
-  #card .sub{color:var(--mut);font-size:12.5px;margin:3px 0 9px}
+  .chd{display:flex;align-items:flex-start;gap:6px}
+  .chd .rt{flex:1;min-width:0}
+  .chd button{width:36px;height:36px;padding:0;flex:none;border-radius:50%;font-size:14px}
+  #cMore{margin-top:4px}
+  #card.mini #cMore{display:none}
+  .cid{font-size:13.5px}.cid span{color:var(--mut);margin-right:14px}
+  /* 只看這條：去程、返程色塊 */
+  #onlyBox{margin-top:6px;font-size:12.5px;line-height:1.5;background:#fff;border-radius:12px;padding:7px 10px;box-shadow:var(--sh)}
+  #onlyBox:empty{display:none}
+  #onlyBox .oh{display:flex;justify-content:space-between;color:var(--mut);margin-bottom:3px}
+  #onlyBox .oh b{color:var(--fg)}
+  #onlyBox .od{display:flex;align-items:center;gap:7px;margin-top:3px}
+  #onlyBox .od i{flex:none;background:var(--c);color:#fff;font-style:normal;font-weight:700;border-radius:8px;padding:2px 9px}
+  #onlyBox .od small{margin-left:auto;color:var(--mut);white-space:nowrap}
+  #card .sub{color:var(--mut);font-size:12.5px;margin:3px 0 5px}
   #card table{width:100%;font-size:13.5px;border-collapse:collapse}
   #card td{padding:3px 0}
   #card td:first-child{color:var(--mut);width:68px}
   #card .btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
   #card .btns button{padding:7px 10px;font-size:13px}
-  #legend{left:12px;bottom:28px;padding:8px 12px;font-size:12px;color:var(--mut);border-radius:16px}
+  #legend{left:380px;bottom:28px;padding:8px 12px;font-size:12px;color:var(--mut);border-radius:16px}
   @media (max-width:700px){#legend{display:none}#card{right:10px;left:10px;width:auto;bottom:16px}
     #top{top:8px;left:8px;width:calc(100vw - 16px);padding:10px 11px;border-radius:20px;max-height:calc(100vh - 226px);max-height:calc(100dvh - 226px)}
     /* 手機：按鈕在左下角；面板打開時排兩排，收合時排一直排；有車輛資訊卡時往上讓開 */
     #bar{left:10px;top:auto;bottom:calc(14px + var(--cardH,0px))}
+    #top:has(.oh) ~ #bar,
     #top:not(.fold) ~ #bar{grid-template-columns:48px 48px}
     .maplibregl-ctrl-bottom-right{bottom:var(--cardH,0px)}
     /* 資訊卡打開時空間小：左邊排矮一點，右邊只留定位（放大縮小用兩指） */
@@ -173,7 +193,7 @@
 
 <div id="top" class="panel">
   <div class="hd">
-    <h1>🚌 台北公車 3D <span class="ver">V33</span></h1>
+    <h1>🚌 台北公車 3D <span class="ver">V35</span></h1>
     <button id="fold" class="ic" title="收合／展開">▾</button>
   </div>
   <div id="body">
@@ -202,6 +222,7 @@
     </div>
   </div>
   <div id="stat">讀取中…</div>
+  <div id="onlyBox"></div>
   <div id="jamBox"></div>
   <div id="banner"></div>
   <div id="note">資料會自動更新；時間不對請按「更新」</div>
@@ -219,11 +240,13 @@
 
 <div id="toast"></div>
 
-<div id="card" class="panel">
-  <div class="rt" id="cRt">—</div>
+<div id="card" class="panel mini">
+  <div class="chd"><div class="rt" id="cRt">—</div>
+    <button id="cTog" title="打開／收起詳細">▾</button><button id="cClose" title="關閉">✕</button></div>
   <div class="sub" id="cSub">—</div>
+  <div class="cid"><span>車牌</span><b id="cId">—</b></div>
+  <div id="cMore">
   <table>
-    <tr><td>車牌</td><td id="cId">—</td></tr>
     <tr><td>時速</td><td id="cSpd">—</td></tr>
     <tr><td>方向</td><td id="cDir">—</td></tr>
     <tr id="cMeRow" style="display:none"><td>離我</td><td id="cMe">—</td></tr>
@@ -234,7 +257,7 @@
     <button id="cOnly">只看這條</button>
     <button id="cAdd">＋加入搜尋</button>
     <button id="cUnpin">移出清單</button>
-    <button id="cClose">關閉</button>
+  </div>
   </div>
 </div>
 
@@ -242,7 +265,7 @@
 
 <script>
 (() => {
-  const VERSION = 'V33';
+  const VERSION = 'V35';
   const DEFAULT_API = 'https://taipei-bus.h947h947.workers.dev';
   const LS_KEY = 'tpbus3d_api';
   let API = (localStorage.getItem(LS_KEY) || DEFAULT_API).replace(/\/+$/, '');
@@ -342,7 +365,7 @@
     onRemove() { this.d.remove(); }
   }, 'bottom-right');
   // 車輛資訊卡打開時，手機兩側的按鈕往上讓開
-  new ResizeObserver(() => { const h = $('card').offsetHeight; document.body.style.setProperty('--cardH', h ? (h + 12) + 'px' : '0px'); document.body.classList.toggle('cardOn', h > 0); }).observe($('card'));
+  new ResizeObserver(() => { const h = $('card').offsetHeight; document.body.style.setProperty('--cardH', h ? (h + 12) + 'px' : '0px'); document.body.classList.toggle('cardOn', h > 0 && !$('card').classList.contains('mini')); }).observe($('card'));
 
   map.on('load', () => {
     if (!map.getLayer('building-3d')) {
@@ -386,7 +409,7 @@
       if (performance.now() - hovT < 80) return; hovT = performance.now();
       map.getCanvas().style.cursor = hitBus(e.point.x, e.point.y) ? 'pointer' : '';
     });
-    map.on('dragstart', () => { if (follow) { follow = false; $('cFollow').textContent = '跟著這台車'; } });
+    map.on('dragstart', e => { const t = e.originalEvent && e.originalEvent.touches; if (!t || t.length < 2) stopFollow(); });   // 兩指縮放不算，照樣跟車
     map.on('moveend', () => { dirty = true; });
     map.on('zoom', () => { if (use3D) dirty = true; });
 
@@ -512,11 +535,13 @@
     return -1;
   }
   function matches(b) {
+    if (only) return routeName(b.r) === only.name && (ridOf(b) === only.rid || b.id === selected);   // 同號碼的別條路線不混進來
     if (!terms.length || pinned.has(b.id)) return true;
     return hitTerm(b) >= 0;
   }
   let planColors = false;   // 看「怎麼去」的路線時，車子顏色跟地圖上的路線線條一樣
   function busColor(st) {
+    if (only && only.dirs.length && DIRC[String(st.dir)] && routeName(st.r) === only.name) return DIRC[String(st.dir)];   // 車子跟線同色
     if (planColors && terms.length && hitTerm(st) >= 0) { const pc = planCol.get(routeName(st.r)); return pc ? { c: pc, c2: pc } : routeColor(routeName(st.r)); }
     if (terms.length) { const i = hitTerm(st); if (i >= 0) return termColor(i); }
     return routeColor(routeName(st.r));
@@ -549,7 +574,7 @@
         // 公車回報的是「子路線代碼」pathAttributeId（例如 33 是 118210），所以兩種代碼都要對照
         for (const k of [id, o.pathAttributeId != null ? String(o.pathAttributeId) : null]) {
           if (!k) continue;
-          if (!m2[k] || k !== id) { m2[k] = nm; info[k] = { dep, dest, sub }; }
+          if (!m2[k] || k !== id) { m2[k] = nm; info[k] = { dep, dest, sub, main: id }; }
         }
         if (!byName.has(nm)) byName.set(nm, new Set());
         byName.get(nm).add(id);
@@ -695,8 +720,11 @@
     if (isTouch && ts - lastBF < 30) return;
     lastBF = ts;
     const now = performance.now();
-    if (follow && selected && buses.get(selected)) {
-      const st = buses.get(selected), p = posOf(st, now);
+    // 手指按著、滾輪縮放、或地圖正在飛的時候先不要拉，等它停了再繼續跟
+    if (follow && selected && buses.get(selected) && !fingers.size && now > wheelHold && !map.isMoving()) {
+      const st = buses.get(selected), q = posOf(st, now), c = map.getCenter();
+      const far = distM([c.lng, c.lat], q) > 1500, f = far ? 1 : 0.15;
+      const p = [c.lng + (q[0] - c.lng) * f, c.lat + (q[1] - c.lat) * f];
       map.jumpTo({ center: p, bearing: map.getBearing() + (((azOf(st, now) - map.getBearing() + 540) % 360) - 180) * 0.03 });
     }
     const Wv = innerWidth, Hv = innerHeight;
@@ -834,7 +862,7 @@
 
   }
 
-  function tick1s() { updateStat(); if (selected) fillCard(); renderNear(); renderPins(); updateCorridor(); }
+  function tick1s() { updateStat(); if (selected) fillCard(); renderNear(); renderPins(); updateCorridor(); if (only) renderOnly(); }
 
   // ---- 「怎麼去」：這段路上正在跑的車（同路線、同方向，在上車站之前或你要坐的這段上） ----
   let planBus = new Map();   // 車號 → 地圖上要顯示的小字
@@ -949,23 +977,35 @@
     const r = e.target.closest('.pr'); if (!r) return;
     const st = buses.get(r.dataset.id); if (!st) return;
     select(st.id);
-    map.easeTo({ center: st.cur || st.to, zoom: Math.max(map.getZoom(), 15.5), duration: 800 });
   });
   $('near').addEventListener('click', e => {
     const r = e.target.closest('.nr'); if (!r) return;
     const st = buses.get(r.dataset.id); if (!st) return;
     select(st.id);
-    map.easeTo({ center: st.cur || st.to, zoom: Math.max(map.getZoom(), 15.5), duration: 800 });
   });
 
   // ---------- 單車資訊卡 ----------
-  function select(id) {
-    selected = id; follow = false; dirty = true;
-    addPin(id);
-    $('cFollow').textContent = '跟著這台車';
-    $('card').style.display = 'block';
-    fillCard(); renderPins();
+  const fingers = new Set(); let wheelHold = 0;
+  map.getCanvasContainer().addEventListener('pointerdown', e => fingers.add(e.pointerId));
+  ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, e => fingers.delete(e.pointerId), true));
+  map.getCanvasContainer().addEventListener('wheel', () => { wheelHold = performance.now() + 350; }, { passive: true, capture: true });
+  function stopFollow() { follow = false; $('cFollow').textContent = '跟著這台車'; }
+  function startFollow() {
+    const s = buses.get(selected); if (!s) return;
+    follow = true; $('cFollow').textContent = '停止跟車';
+    map.easeTo({ center: posOf(s, performance.now() + 800), zoom: Math.max(map.getZoom(), 17), pitch: 60, duration: 800 });
   }
+  function cardMini(on) { $('card').classList.toggle('mini', on); $('cTog').textContent = on ? '▾' : '▴'; }
+  $('cTog').onclick = () => cardMini(!$('card').classList.contains('mini'));
+  // 選一台車：視角直接跟著它；手機順便把上面的面板收起來，才看得到車
+  function select(id) {
+    selected = id; dirty = true;
+    addPin(id);
+    $('card').style.display = 'block';
+    if (innerWidth <= 700) foldTop(true);
+    fillCard(); renderPins(); startFollow();
+  }
+  function foldTop(f) { $('top').classList.toggle('fold', f); $('fold').textContent = f ? '▸' : '▾'; }
   function fillCard() {
     const s = buses.get(selected); if (!s) return;
     $('cRt').textContent = routeName(s.r);
@@ -982,16 +1022,110 @@
   function closeCard() { selected = null; follow = false; dirty = true; $('card').style.display = 'none'; renderPins(); }
   $('cClose').onclick = closeCard;
   $('cUnpin').onclick = () => { const id = selected; closeCard(); if (id) removePin(id); };
-  $('cFollow').onclick = () => {
-    follow = !follow;
-    $('cFollow').textContent = follow ? '停止跟車' : '跟著這台車';
-    const s = buses.get(selected);
-    if (follow && s) map.easeTo({ center: s.cur, zoom: Math.max(map.getZoom(), 17), pitch: 65, duration: 800 });
-  };
-  $('cOnly').onclick = () => {
-    const s = buses.get(selected); if (!s) return;
-    picked = [routeName(s.r)]; $('q').value = ''; setFilter(null, true);
-  };
+  $('cFollow').onclick = () => { if (follow) stopFollow(); else startFollow(); };
+  $('cOnly').onclick = () => { const s = buses.get(selected); if (s) showOnly(s); };
+
+  // ---------- 只看這條：畫出整條路線，去程、返程各一個顏色 ----------
+  const DIRC = { '0': { c: 'hsl(212,90%,52%)', c2: 'hsl(212,90%,74%)' }, '1': { c: 'hsl(18,95%,54%)', c2: 'hsl(18,95%,76%)' } };
+  let only = null, onlyId = 0;      // only：{ name, rid, dirs:[{g, stops}], msg }
+  // 公車回報的是「子路線代碼」，站牌用的是「主路線代碼」，要換算
+  function ridOf(st) { const i = routeInfo[String(st.r)]; return (i && i.main) || String(st.r); }
+  function onlyStops(rid, g) {
+    const out = [];
+    for (const s of byRD.get(rid + '|' + g) || []) {
+      const p = out[out.length - 1];
+      if (p && (p.seq === s.seq || p.n === s.n)) continue;
+      out.push(s);
+    }
+    const P = s => [s.lon, s.lat];   // 突然衝很遠又折回來的，多半是資料錯的站
+    for (let i = 1; i < out.length - 1; i++) {
+      const d = distM(P(out[i - 1]), P(out[i])) + distM(P(out[i]), P(out[i + 1]));
+      if (d > distM(P(out[i - 1]), P(out[i + 1])) * 3 + 2000) out.splice(i--, 1);
+    }
+    return out;
+  }
+  async function showOnly(st) {
+    const id = ++onlyId, name = routeName(st.r), rid = ridOf(st);
+    clearPlanMap(); stopFollow(); cardMini(true);
+    if (innerWidth <= 700) foldTop(true);
+    only = { name, rid, dirs: [], msg: '路線讀取中…' };
+    ['only', 'only-txt'].forEach(k => map.getSource(k) && map.getSource(k).setData(fc([])));
+    picked = [name]; $('q').value = ''; setFilter(null, false); renderOnly();
+    try { await ensureStops(t => { if (id === onlyId && only) { only.msg = t; renderOnly(); } }); }
+    catch (e) { if (id === onlyId && only) { only.msg = '站牌資料讀不到，只能顯示車子的位置'; renderOnly(); fitMatched(); } return; }
+    if (id !== onlyId || !only) return;
+    let use = rid;
+    if (!byRD.has(use + '|0') && !byRD.has(use + '|1'))   // 代碼對不到，改用路線名稱找
+      for (const k of byRD.keys()) { const r = k.split('|')[0]; if (routeNames[r] === name) { use = r; break; } }
+    only.dirs = ['0', '1'].map(g => ({ g, stops: onlyStops(use, g) })).filter(d => d.stops.length > 1);
+    if (!only.dirs.length) { only.msg = '找不到這條路線的站牌資料，只能顯示車子的位置'; renderOnly(); fitMatched(); return; }
+    only.msg = ''; renderOnly(); dirty = true;
+    const lines = only.dirs.map(d => d.stops.map(s => [s.lon, s.lat]));
+    drawOnly(lines); fitOnly(lines);
+    // 先畫直線，再換成沿著馬路的線
+    await ensureTraces(only.dirs.map(d => name + '|' + d.g));
+    const dirs = only ? only.dirs : [];
+    await Promise.all(dirs.map(async (d, i) => {
+      const g = await roadLine(lines[i], 'car', name + '|' + d.g);
+      if (id !== onlyId || !only) return;
+      lines[i] = g; drawOnly(lines);
+    }));
+  }
+  function drawOnly(lines) {
+    if (!only || !map.getSource('only')) return;
+    const feats = [], F = (type, coordinates, properties) => feats.push({ type: 'Feature', geometry: { type, coordinates }, properties });
+    only.dirs.forEach((d, i) => {
+      const col = DIRC[d.g].c, last = d.stops.length - 1;
+      F('LineString', lines[i], { kind: 'line', col });
+      d.stops.forEach((s, k) => F('Point', [s.lon, s.lat], { kind: k === 0 || k === last ? 'end' : 'stop', col, n: k === 0 ? `${dirText(d.g)}起點 ${s.n}` : s.n }));
+    });
+    map.getSource('only').setData(fc(feats));
+    map.getSource('only-txt').setData(fc(feats.filter(f => f.properties.kind !== 'line')));
+  }
+  function fitOnly(lines) {
+    const b = new maplibregl.LngLatBounds(); lines.forEach(l => l.forEach(c => b.extend(c)));
+    const wide = innerWidth > 700, H = innerHeight;
+    let top = wide ? 60 : $('top').getBoundingClientRect().bottom + 25;
+    let bottom = wide ? 60 : $('card').offsetHeight + 35;
+    if (top + bottom > H - 150) { top = 60; bottom = 60; }
+    map.fitBounds(b, { padding: { top, bottom, left: wide ? 470 : 125, right: 70 }, bearing: 0, pitch: 0, duration: 1000 });
+  }
+  function renderOnly() {
+    const box = $('onlyBox');
+    if (!only) { box.innerHTML = ''; box.dataset.h = ''; return; }
+    const cnt = { '0': 0, '1': 0 };
+    for (const st of buses.values()) if (matches(st) && routeName(st.r) === only.name && cnt[String(st.dir)] != null) cnt[String(st.dir)]++;
+    const html = `<div class="oh"><span>只看 <b>${esc(only.name)}</b></span><span class="lnk" id="onlyX">看全部</span></div>` +
+      (only.msg ? `<div class="hint">${esc(only.msg)}</div>` : '') +
+      only.dirs.map(d => `<div class="od" style="--c:${DIRC[d.g].c}"><i>${dirText(d.g)}</i><span>往 ${esc(d.stops[d.stops.length - 1].n)}</span><small>${d.stops.length} 站・${cnt[d.g]} 台</small></div>`).join('');
+    if (box.dataset.h !== html) { box.innerHTML = html; box.dataset.h = html; }   // 有變才重畫，按鈕才不會按不到
+  }
+  function clearOnly() {
+    if (!only) return;
+    only = null; onlyId++; dirty = true;
+    ['only', 'only-txt'].forEach(k => map.getSource(k) && map.getSource(k).setData(fc([])));
+    renderOnly();
+  }
+  $('onlyBox').addEventListener('click', e => { if (e.target.id === 'onlyX') { picked = []; $('q').value = ''; setFilter(null, false); } });
+  map.on('load', () => {
+    map.addSource('only', { type: 'geojson', data: fc([]) });
+    map.addSource('only-txt', { type: 'geojson', data: fc([]) });   // 站名分開放，字型沒載到時路線照樣畫得出來
+    const before = map.getLayer('bus-shadow') ? 'bus-shadow' : undefined, kind = k => ['==', ['get', 'kind'], k];
+    const round = { 'line-cap': 'round', 'line-join': 'round' };
+    // 往右邊偏一點：去回走同一條路時，兩個顏色會並排，不會蓋住
+    map.addLayer({ id: 'plan-only-casing', type: 'line', source: 'only', filter: kind('line'), layout: round,
+      paint: { 'line-color': '#ffffff', 'line-width': 9, 'line-offset': 3.5 } }, before);
+    map.addLayer({ id: 'plan-only-line', type: 'line', source: 'only', filter: kind('line'), layout: round,
+      paint: { 'line-color': ['get', 'col'], 'line-width': 5.5, 'line-offset': 3.5 } }, before);
+    map.addLayer({ id: 'plan-only-stop', type: 'circle', source: 'only', filter: kind('stop'), minzoom: 13,
+      paint: { 'circle-radius': 4, 'circle-color': '#ffffff', 'circle-stroke-color': ['get', 'col'], 'circle-stroke-width': 2.5 } }, before);
+    map.addLayer({ id: 'plan-only-end', type: 'circle', source: 'only', filter: kind('end'),
+      paint: { 'circle-radius': 8, 'circle-color': ['get', 'col'], 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 3 } }, before);
+    const text = { 'text-field': ['get', 'n'], 'text-size': 12.5, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-font': ['Noto Sans Regular'] };
+    const tp = { 'text-color': '#4a3426', 'text-halo-color': '#ffffff', 'text-halo-width': 2 };
+    map.addLayer({ id: 'plan-only-name', type: 'symbol', source: 'only-txt', filter: kind('stop'), minzoom: 14.5, layout: text, paint: tp }, before);
+    map.addLayer({ id: 'plan-only-endname', type: 'symbol', source: 'only-txt', filter: kind('end'), layout: text, paint: tp }, before);
+  });
   $('cAdd').onclick = () => { const s = buses.get(selected); if (s) commit(routeName(s.r), false); };
 
   // ---------- 搜尋 ----------
@@ -999,6 +1133,7 @@
   let picked = [];
   function setFilter(_, fly) {
     const typing = parseTerms($('q').value).filter(t => !picked.includes(t));
+    if (only && (typing.length || picked.length !== 1 || picked[0] !== only.name)) clearOnly();   // 改看別的，就把路線收掉
     terms = picked.map(t => ({ t, exact: true, pick: true })).concat(typing.map(t => ({ t, exact: false })));
     $('q').placeholder = picked.length ? '再加一條路線…' : '打路線號碼，例如 307、紅30';
     const counts = routeCounts();
@@ -1021,10 +1156,11 @@
   function fitMatched(pred) {
     const hit = [...buses.values()].filter(pred || (st => hitTerm(st) >= 0));
     if (!hit.length) return;
+    stopFollow();
     const b = new maplibregl.LngLatBounds();
     hit.forEach(s => b.extend(s.cur || s.to));
     if (myPos && distM(myPos, hit[0].cur || hit[0].to) < 20000) b.extend(myPos);
-    const left = window.innerWidth > 700 ? 450 : 70;
+    const left = window.innerWidth > 700 ? 470 : 70;
     map.fitBounds(b, { padding: { top: 80, bottom: 60, left, right: 70 }, maxZoom: 16.5, duration: 1000 });
   }
 
@@ -1129,7 +1265,7 @@
   $('home').onclick = () => { picked = []; $('q').value = ''; setFilter(null, true); };
   $('refresh').onclick = () => { mode = 'live'; poll(true); };
   $('north').onclick = () => {
-    if (follow) { follow = false; $('cFollow').textContent = '跟著這台車'; }   // 跟車時會一直轉，先停掉
+    stopFollow();   // 跟車時會一直轉，先停掉
     map.easeTo({ bearing: 0, pitch: 0, duration: 600 });
   };
   $('view').onclick = () => map.easeTo({ pitch: map.getPitch() > 20 ? 0 : 60, duration: 700 });
@@ -1142,6 +1278,7 @@
 
   $('me').onclick = () => {
     if (!navigator.geolocation) return alert('這個瀏覽器不支援定位');
+    stopFollow();
     if (myPos) { map.flyTo({ center: myPos, zoom: 15.5 }); return; }
     const setMe = (p, fly) => {
       myPos = [p.coords.longitude, p.coords.latitude];
@@ -1621,6 +1758,7 @@
   function showPlan(i) {
     const p = plans[i]; if (!p || !map.getSource('plan')) return;
     const o = planFrom ? planFrom.pt : myPos, d = planTo.pt, L = p.legs, LCs = legCols(p);
+    stopFollow(); clearOnly();
     planCol = new Map(L.map((l, k) => [rdName(l.a), LCs[k]]));
     const F = (geom, props) => ({ type: 'Feature', geometry: geom, properties: props });
     const feats = [];
@@ -1651,7 +1789,7 @@
     $('q').value = ''; setFilter(null, false);
     const b = new maplibregl.LngLatBounds();
     feats.forEach(f => (f.geometry.type === 'Point' ? [f.geometry.coordinates] : f.geometry.coordinates).forEach(c => b.extend(c)));
-    const left = window.innerWidth > 700 ? 450 : 70;
+    const left = window.innerWidth > 700 ? 470 : 70;
     map.fitBounds(b, { padding: { top: 70, bottom: 60, left, right: 70 }, maxZoom: 16, duration: 900 });
   }
   const LEGEND0 = '顏色＝路線・拉近看立體公車・點車子看詳細・右鍵拖曳可轉角度';
@@ -1662,7 +1800,7 @@
       '<span><span class="ld" style="background:#ff4d6d"></span>終點</span></div>' : LEGEND0;
   }
   let flashMk = null;
-  function flashPoint(pt) {   // 跳過去的地方閃一下，知道是哪裡
+  function flashPoint(pt) { stopFollow();   // 跳過去的地方閃一下，知道是哪裡
     if (flashMk) flashMk.remove();
     const el = document.createElement('div');
     el.style.cssText = 'width:26px;height:26px;border-radius:50%;border:4px solid #ff8f6b;box-shadow:0 0 0 6px rgba(255,143,107,.35);animation:fp 1s ease-out 3';
@@ -1844,7 +1982,7 @@
   }
   $('jamBox').addEventListener('click', e => {
     const c = e.target.closest('.jsp'); if (!c) return;
-    const s = jamSpots[+c.dataset.i]; if (s) map.flyTo({ center: s.pt, zoom: 15, duration: 900 });
+    const s = jamSpots[+c.dataset.i]; if (s) stopFollow(); if (s) map.flyTo({ center: s.pt, zoom: 15, duration: 900 });
   });
   function setJam(on) {
     jamOn = on;
@@ -2068,7 +2206,7 @@
   let flash = 0;
   function sizeRain() { rc.width = innerWidth; rc.height = innerHeight; }
   addEventListener('resize', sizeRain); sizeRain();
-  map.on('moveend', () => { rainGridAt = 0; });
+  map.on('moveend', () => { if (!follow) rainGridAt = 0; });   // 跟車時每格都在動，雨量照 1.5 秒算一次就好
   function updateRainGrid() {
     let sum = 0;
     const c = map.getCenter(), cMM = rainAt(c.lng, c.lat);
