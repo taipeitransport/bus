@@ -231,8 +231,8 @@ select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-
 #appA #mode{background:var(--soft)}
 #appA #mode button{min-height:38px}
 #appA #flt{padding:0 20px 6px;gap:10px}
-#appA #rgs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:0!important;border-bottom:2px solid var(--line)}
-#appA #rgs button{background:none;border-radius:0;padding:0 4px;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-2px}
+#appA #rgs{display:flex!important;flex-wrap:nowrap;gap:0!important;border-bottom:2px solid var(--line)}
+#appA #rgs button{flex:1 1 auto;white-space:nowrap;background:none;border-radius:0;padding:0 4px;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-2px}
 #appA #rgs button[aria-pressed=true]{color:var(--go);border-color:var(--go)}
 #appA #sel{display:flex;gap:8px}
 #appA #sel select{flex:1;font-weight:700}
@@ -256,7 +256,9 @@ select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-
 #appA #list i.d3{background:#c9251b}
 #appA #src{padding:4px 20px 20px;font-size:13px}
 #appA #how{padding:22px}
-@media(min-width:641px){#appA #tube{display:none}
+@media(min-width:641px){#appA header{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(0,230px) minmax(0,1fr);align-items:center}
+#appA #pick{margin:0;width:100%;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#appA #tube{display:none}
 #appA #word{font-size:17px;margin-bottom:6px}
 }
 @media(max-width:640px){#appA header{flex-wrap:wrap;padding:8px 12px;gap:8px}
@@ -273,13 +275,13 @@ select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-
 #appA #howb,#appA #demo{min-height:38px;padding:0 12px}
 #appA #snd{min-height:38px;padding:0 10px}
 #appA #list{grid-template-columns:minmax(0,1fr)}
-#appA #rgs button{font-size:15px}
+#appA #rgs button{flex:1 1 auto;white-space:nowrap;font-size:15px}
 }
 #appA h1 small{display:inline}
 </style>
 <div id="appA" class="app">
 <header>
- <h1>主菜模擬器 <small>V10</small></h1>
+ <h1>主菜模擬器 <small>V11</small></h1>
  <div class="mach" role="group" aria-label="選鍋具"><button data-m="-1">鐵鍋</button><button data-m="0">烤箱</button><button data-m="1">微波爐</button><button data-m="2">電鍋</button></div>
  <button id="pick">換菜</button>
 </header>
@@ -510,8 +512,8 @@ select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-
 #appB #omode{background:var(--soft)}
 #appB #omode button{min-height:38px}
 #appB #oflt{padding:0 20px 6px;gap:10px}
-#appB #orgs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:0!important;border-bottom:2px solid var(--line)}
-#appB #orgs button{background:none;border-radius:0;padding:0 4px;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-2px}
+#appB #orgs{display:flex!important;flex-wrap:nowrap;gap:0!important;border-bottom:2px solid var(--line)}
+#appB #orgs button{flex:1 1 auto;white-space:nowrap;background:none;border-radius:0;padding:0 4px;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-2px}
 #appB #orgs button[aria-pressed=true]{color:var(--go);border-color:var(--go)}
 #appB #osel{display:flex;gap:8px}
 #appB #osel select{flex:1;font-weight:700}
@@ -535,7 +537,9 @@ select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-
 #appB #olist i.d3{background:#c9251b}
 #appB #osrc{padding:4px 20px 20px;font-size:13px}
 #appB #ohow{padding:22px}
-@media(min-width:641px){#appB #otube{display:none}
+@media(min-width:641px){#appB header{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(0,230px) minmax(0,1fr);align-items:center}
+#appB #opick{margin:0;width:100%;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#appB #otube{display:none}
 #appB #oword{font-size:17px;margin-bottom:6px}
 }
 @media(max-width:640px){#appB header{flex-wrap:wrap;padding:8px 12px;gap:8px}
@@ -552,13 +556,13 @@ select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-
 #appB #ohowb,#appB #odemo{min-height:38px;padding:0 12px}
 #appB #osnd{min-height:38px;padding:0 10px}
 #appB #olist{grid-template-columns:minmax(0,1fr)}
-#appB #orgs button{font-size:15px}
+#appB #orgs button{flex:1 1 auto;white-space:nowrap;font-size:15px}
 }
 #appB h1 small{display:inline}
 </style>
 <div id="appB" class="app" hidden>
 <header>
- <h1>主菜模擬器 <small>V10</small></h1>
+ <h1>主菜模擬器 <small>V11</small></h1>
  <div id="omach" class="mach" role="group" aria-label="選鍋具"><button data-m="-1">鐵鍋</button><button data-m="0">烤箱</button><button data-m="1">微波爐</button><button data-m="2">電鍋</button></div>
  <button id="opick">換菜</button>
 </header>
@@ -1146,7 +1150,7 @@ function build(){
  // 磁磚牆
  const ctex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t};
  const tile=ctex(128,128,(x)=>{x.fillStyle='#e9f4f1';x.fillRect(0,0,128,128);x.fillStyle='#93c9c2';x.fillRect(3,3,122,122);x.fillStyle='rgba(255,255,255,.16)';x.fillRect(8,8,112,30)});tile.wrapS=tile.wrapT=T.RepeatWrapping;tile.repeat.set(26,13);tile.anisotropy=4;
- const wall=add(new T.PlaneGeometry(32,16),APPS.kit(T,rd).tile,0,4,-6.8);wall.castShadow=false;
+ const wall=add(new T.PlaneGeometry(32,16),APPS.kit(T,rd).tile,0,4,-6.8);wall.castShadow=false;for(const q of[-1,1]){const w=add(new T.PlaneGeometry(32,16),APPS.kit(T,rd).tile,q*15.9,4,9.2);w.rotation.y=-q*Math.PI/2;w.castShadow=false}
  const brush=ctex(512,512,(x)=>{x.fillStyle='#d9dcdd';x.fillRect(0,0,512,512);for(let i=0;i<2600;i++){x.fillStyle=`rgba(${Math.random()<.5?'255,255,255':'70,80,85'},${Math.random()*.13})`;x.fillRect(Math.random()*512-60,Math.random()*512,60+Math.random()*320,1)}});brush.wrapS=brush.wrapT=T.RepeatWrapping;brush.repeat.set(5,3);brush.anisotropy=8;const steel=std('#d2d6d8',.38,.8,{map:brush}),steel2=std('#9ca3a6',.42,.85);
  add(new T.BoxGeometry(32,.4,14),APPS.kit(T,rd).wood,0,-1.32,0);add(new T.BoxGeometry(32,1.7,2.7),std('#d8d3c8',.35),0,-.35,-5.3);add(new T.BoxGeometry(6.2,.07,5.4),std('#101112',.12,.3),0,-1.1,0);APPS.decor(T,add,std,S,[[-6.6,.5,-5.2],[6.5,.5,-5.2]]);APPS.win(T,rd,add,std,S,0,1.05,-6.78,10.4,4.9);const wp=APPS.pour(T,add,std,S,'#bfe3ee'),lp=APPS.pour(T,add,std,S,'#e8a51c');lp.cup.visible=false;let wq=0;
  // 菜名紅紙
@@ -1235,7 +1239,7 @@ function build(){
  return V}
 
 // ───────── 選菜 ─────────
-const RGS=['全部','亞洲食物','歐洲食物','北美洲食物'];let fr='全部';const LV=['零失敗','簡單','中階','高級'];let fc='全部',fl=-1,md=0,hv=new Set();const IST='伊斯坦堡食材',cats=['全部',IST,...new Set(REC.map(r=>r.cat).filter(c=>c!=IST&&c!='零失敗'&&!/洲食物/.test(c)))];
+const RGS=['全部','亞洲食物','歐洲食物','北美洲食物','伊斯坦堡料理'];let fr='全部';const LV=['零失敗','簡單','中階','高級'];let fc='全部',fl=-1,md=0,hv=new Set();const IST='伊斯坦堡食材',cats=['全部',...new Set(REC.map(r=>r.cat).filter(c=>c!=IST&&c!='零失敗'&&!/洲食物/.test(c)))];
 const TR=Object.fromEntries('雞肉 tavuk,雞翅 tavuk kanat,牛肉 dana eti,牛腩牛腱 dana kuşbaşı,羊肉 kuzu eti,羊絞肉 kuzu kıyma,牛絞肉 dana kıyma,綠花椰 brokoli,菠菜 ıspanak,火雞肉 hindi eti,牛肉辣腸 sucuk,蝦 karides,中卷花枝 kalamar,淡菜 midye,鯷魚 hamsi,魚 balık,雞蛋 yumurta,哈羅米起司 hellim,白飯 pirinç,布格麥 bulgur,櫛瓜 kabak,韭蔥 pırasa,尖椒 sivri biber,彩椒 kapya biber,洋菇 mantar,甜菜葉 pazı,黑甘藍 karalahana,抱子甘藍 brüksel lahanası,芹菜根 kereviz,鷹嘴豆 nohut,杏桃乾 kuru kayısı,洋蔥 soğan,番茄 domates,馬鈴薯 patates,紅蘿蔔 havuç,茄子 patlıcan,高麗菜 lahana,白花椰 karnabahar,栗子 kestane,小黃瓜 salatalık,四季豆 taze fasulye,南瓜 balkabağı,杏鮑菇 istiridye mantarı,芹菜 kereviz sapı,蘆筍 kuşkonmaz,鱸魚片 levrek,鯛魚片 çipura,鰹魚塊 palamut,榛果 fındık,核桃 ceviz,石榴籽 nar'.split(',').map(x=>{const i=x.indexOf(' ');return[x.slice(0,i),x.slice(i+1)]}));delete TR['杏鮑菇'];Object.assign(TR,{義大利麵:'spagetti',通心粉:'makarna',牛培根:'dana bacon',漢堡排:'dana kıyma',牛肉丸:'dana kıyma',牛排:'dana antrikot',腰豆:'Meksika fasulyesi',巴西里:'maydanoz',玉米粒:'mısır'});
 try{hv=new Set(JSON.parse(localStorage.getItem(KEY+'.have'))||[])}catch(e){}
 const HG=[['肉類','雞肉=雞腿塊,雞丁,雞片,雞絞肉/雞翅=雞翅/豬肉=豬肉片,豬肉絲,松阪豬,里肌肉塊/五花肉=五花肉片,五花肉塊,熟五花肉片/排骨=排骨/豬絞肉=豬絞肉/牛絞肉=牛絞肉,漢堡排,牛肉丸/牛排=牛排/牛培根=牛培根/牛肉=牛肉片,牛柳/牛腩牛腱=牛腩,牛腱/羊肉=羊肉片,羊肉塊/羊絞肉=羊絞肉/火雞肉=火雞肉片/牛肉辣腸=牛肉辣腸/豬肝=豬肝/大腸=熟大腸/鴨血=鴨血/臘肉=臘肉/叉燒=叉燒'],['海鮮','蝦=蝦仁,帶殼蝦/中卷花枝=中卷,花枝/乾魷魚=泡發魷魚/蛤蜊=蛤蜊/鮮蚵=鮮蚵/螃蟹=螃蟹塊/淡菜=淡菜/鯷魚=鯷魚/魚=鱸魚片,鯛魚片,鰹魚塊,魚片,鮭魚排,鱈魚排,虱目魚肚,吳郭魚排'],['蛋、豆腐','雞蛋=蛋液,荷包蛋/豆腐=板豆腐,嫩豆腐,雞蛋豆腐/豆干=豆干/百頁豆腐=百頁豆腐/鹹蛋=鹹蛋黃/哈羅米起司=哈羅米起司'],['飯麵','白飯=白飯/油麵=油麵/義大利麵=義大利麵/通心粉=通心粉/米粉=米粉/粄條=粄條/冬粉=冬粉/布格麥=布格麥'],['隱藏','彩椒=彩椒,紅甜椒']].map(([a,b])=>[a,b.split('/').map(x=>x.split('=')[0]),b]);
@@ -1264,7 +1268,7 @@ function list(){{$('nos').textContent='';no.forEach((k,i)=>{const b=document.cre
  APPS.flt($,list,{rgs:RGS,rg:fr,lvs:['所有難度',...LV],lv:fl+1,cats:cats.map(c=>c=='全部'?'所有食材':c),cat:Math.max(0,cats.indexOf(fc)),no,set(k,v){if(k=='rg')fr=v;if(k=='lv')fl=v-1;if(k=='cat')fc=cats[v]}});$('cats').hidden=!!md;$('q').hidden=!!md;
  $('goto').hidden=!md;$('goto').textContent='先點選食材';$('have').hidden=!md;if(md){$('have').innerHTML=HG.map(g=>`<h3>${g[0]}</h3><div>${g[1].filter(x=>REC.some(r=>r.main.includes(x)&&!banned(r))).map(x=>`<button type="button" class="${hv.has(x)?'on':''}" aria-pressed="${hv.has(x)}" data-x="${x}">${x}${TR[x]?`<small lang="tr">${TR[x]}</small>`:''}</button>`).join('')}</div>`).join('')+'<p>點選你現在有的，下面的小字是土耳其文，買菜時可以對照。蔥薑蒜、香料和調味料當作家裡都有。</p>'+(hv.size?'<div style="margin-top:8px"><button type="button" data-clr>全部清除</button></div>':'')}
  const card=(r,i,x)=>APPS.card(r.n,LV[r.lv],r.lv,i,x||`${r.st.length+1} 步`,best[r.n]);
- let L=REC.map((r,i)=>[r,i]).filter(([r])=>(fr=='全部'||r.rg==fr)&&(fl<0||r.lv==fl)&&!banned(r));
+ let L=REC.map((r,i)=>[r,i]).filter(([r])=>(fr=='全部'||(fr=='伊斯坦堡料理'?r.cs.has(IST):r.rg==fr))&&(fl<0||r.lv==fl)&&!banned(r));
  if(!md){L=L.filter(([r])=>(fc=='全部'||r.cs.has(fc))&&(!q||(r.n+r.food).includes(q)));$('list').innerHTML=L.map(([r,i])=>card(r,i)).join('')||`<p>${q?'找不到，換個字試試':'這個組合沒有菜，換一個條件試試'}</p>`;return}
  if(!hv.size){$('list').innerHTML='<p>先在上面點幾樣食材，這裡就會推薦能做的菜。</p>';return}
  const M=L.map(([r,i])=>[r,i,r.main.filter(x=>!hv.has(x)),r.main.filter(x=>hv.has(x)).length]).filter(x=>x[3]&&x[2].length<=2).sort((a,b)=>a[2].length-b[2].length||b[3]-a[3]||a[0].lv-b[0].lv);
@@ -1589,7 +1593,7 @@ function build(){
 
  const ctex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t};
  const brush=ctex(512,512,(x)=>{x.fillStyle='#d9dcdd';x.fillRect(0,0,512,512);for(let i=0;i<2600;i++){x.fillStyle=`rgba(${Math.random()<.5?'255,255,255':'70,80,85'},${Math.random()*.13})`;x.fillRect(Math.random()*512-60,Math.random()*512,60+Math.random()*320,1)}});brush.wrapS=brush.wrapT=T.RepeatWrapping;brush.repeat.set(5,3);brush.anisotropy=8;const steel=std('#d2d6d8',.38,.8,{map:brush}),steel2=std('#9ca3a6',.42,.85);
- add(new T.PlaneGeometry(32,16),APPS.kit(T,rd).tile,0,4,-4.2).castShadow=false;add(new T.BoxGeometry(32,.4,14),APPS.kit(T,rd).wood,0,-1.32,1.5);APPS.decor(T,add,std,S,[[-5.6,-1.12,-2.6],[5.7,-1.12,-2.6]]);APPS.win(T,rd,add,std,S,0,.35,-4.18,10.4,4.9);
+ add(new T.PlaneGeometry(32,16),APPS.kit(T,rd).tile,0,4,-4.2).castShadow=false;for(const q of[-1,1]){const w=add(new T.PlaneGeometry(32,16),APPS.kit(T,rd).tile,q*15.9,4,11.8);w.rotation.y=-q*Math.PI/2;w.castShadow=false}add(new T.BoxGeometry(32,.4,14),APPS.kit(T,rd).wood,0,-1.32,1.5);APPS.decor(T,add,std,S,[[-5.6,-1.12,-2.6],[5.7,-1.12,-2.6]]);APPS.win(T,rd,add,std,S,0,.35,-4.18,10.4,4.9);
  const bend=(geo,f)=>{const p=geo.attributes.position;for(let i=0;i<p.count;i++){const v=f(p.getX(i),p.getY(i),p.getZ(i));p.setXYZ(i,v[0],v[1],v[2])}geo.computeVertexNormals();return geo};
  const lump=(geo,k,q=0)=>bend(geo,(x,y,z)=>{const n=1+k*(Math.sin(x*11+y*7+q*2)+Math.cos(z*10-y*8+q*3)+.5*Math.sin(x*23-z*19+q));return[x*n*(1+.12*Math.sin(q*4)),y*n,z*n]});
  const cap=(r,l,s=10)=>{const p=[];for(let i=0;i<=6;i++){const a=i/6*1.571;p.push(new T.Vector2(Math.sin(a)*r+1e-4,-l/2-Math.cos(a)*r))}for(let i=0;i<=6;i++){const a=i/6*1.571;p.push(new T.Vector2(Math.cos(a)*r+1e-4,l/2+Math.sin(a)*r))}return new T.LatheGeometry(p,s).rotateZ(1.571)};
@@ -1687,7 +1691,7 @@ function build(){
 // ───────── 選菜 ─────────
 const PORK='豬,五花肉,排骨,松阪,梅花肉,里肌,大腸,臘肉,叉燒',SHELL='蛤蜊,淡菜,鮮蚵,海瓜子',FISH='魚片,魚排,魚肚,魚塊,鯷魚,魚露,鮭魚,鱈魚,鱸魚,鯛魚,鰹魚',SQ='中卷,花枝,魷魚,透抽';
 const SAME={豬:PORK,豬肉:PORK,牛肉:'牛肉,牛柳,牛腩,牛腱,牛絞肉',羊肉:'羊肉,羊絞肉',雞肉:'雞腿,雞丁,雞片,雞翅,雞絞肉',雞:'雞腿,雞丁,雞片,雞翅,雞絞肉',魚:FISH,魚肉:FISH,蝦子:'蝦',貝類:SHELL,海鮮:[FISH,SHELL,SQ,'蝦,螃蟹'].join(),花枝:SQ,魷魚:SQ,章魚:SQ,烏賊:SQ,中卷:SQ,透抽:SQ,蟹:'螃蟹',牡蠣:'鮮蚵,蠔油',蚵仔:'鮮蚵',內臟:'豬肝,大腸,鴨血',辣:'辣椒,豆瓣,麻辣,花椒,辣醬,辣腸',辣的:'辣椒,豆瓣,麻辣,花椒,辣醬,辣腸',蛋:'蛋液,荷包蛋,鹹蛋,皮蛋,雞蛋,美乃滋',雞蛋:'蛋液,荷包蛋,鹹蛋,雞蛋,美乃滋',菇:'菇',菇類:'菇,木耳',香菇:'香菇',起司:'起司',乳酪:'起司',奶:'奶油,椰奶,煉乳,起司',乳製品:'奶油,煉乳,起司',酒:'酒',堅果:'花生,腰果,榛果,核桃,松子',蔥:'蔥段,蔥花,蔥白',青蔥:'蔥段,蔥花,蔥白',蒜:'蒜末,蒜片,蒜頭',大蒜:'蒜末,蒜片,蒜頭',薑:'薑片,薑絲,薑汁',老薑:'薑片,薑絲,薑汁',胡蘿蔔:'紅蘿蔔',西紅柿:'番茄',蕃茄:'番茄',包心菜:'高麗菜',土豆:'馬鈴薯',甜椒:'彩椒,紅甜椒',四川花椒:'花椒',羅勒:'九層塔',芫荽:'香菜',豆類:'四季豆,毛豆,鷹嘴豆,荷蘭豆',苦的:'苦瓜',酸的:'醋,檸檬,酸菜,泡菜,石榴糖蜜',內脏:'豬肝,大腸,鴨血',羊:'羊肉,羊絞肉',牛:'牛肉,牛柳,牛腩,牛腱,牛絞肉'};
-const LV=['零失敗','簡單','中階','高級'],cats=['全部','雞肉','牛羊','海鮮','蔬菜','蛋和起司','飯麵'];const RGS=['全部','亞洲食物','歐洲食物','北美洲食物'];let fr='全部',fl=-1,fc='全部',md=0,no=get(NOK,[]),hv=new Set(get(KEY+'.have',[]));
+const LV=['零失敗','簡單','中階','高級'],cats=['全部','雞肉','牛羊','海鮮','蔬菜','蛋和起司','飯麵'];const RGS=['全部','亞洲食物','歐洲食物','北美洲食物','伊斯坦堡料理'];let fr='全部',fl=-1,fc='全部',md=0,no=get(NOK,[]),hv=new Set(get(KEY+'.have',[]));
 const BN=n=>/馬鈴薯/.test(n)?'馬鈴薯':/漢堡排/.test(n)?'牛絞肉':n=='帶殼蛋'?'雞蛋':/鱈魚/.test(n)?'魚':/牛腩|牛腱/.test(n)?'牛腩牛腱':n=='紅甜椒'?'彩椒':/^雞(腿|丁|片)/.test(n)?'雞肉':/羊/.test(n)?'羊肉':/牛肉丸|牛絞肉/.test(n)?'牛絞肉':/蝦/.test(n)?'蝦':/鱸魚|鯛魚|鮭魚|鯖魚/.test(n)?'魚':n=='蛋液'?'雞蛋':n;
 const BT={雞肉:'tavuk',羊肉:'kuzu eti',牛絞肉:'dana kıyma',蝦:'karides',魚:'balık',雞蛋:'yumurta',馬鈴薯:'patates',牛腩牛腱:'dana kuşbaşı',彩椒:'kapya biber'};
 for(const r of REC){r.main=[...new Set(r.ing.filter(i=>!['aro','herb','nut'].includes(i.ty)&&i.n!='蔥段').map(i=>BN(i.n)))];r.parts=[...r.ing.flatMap(i=>[i.n,TR[i.n]]),...r.sauce.map(a=>a[0]),...(r.ing.some(i=>/牛肉丸|漢堡排/.test(i.n))?['牛絞肉']:[])].filter(Boolean).map(x=>x.toLowerCase())}
@@ -1696,7 +1700,7 @@ function list(){const m=REC[cur].m,P=REC.map((r,i)=>[r,i]).filter(([r])=>r.m==m)
  [...$('mode').children].forEach((b,i)=>{b.className=i==md?'on':'';b.onclick=()=>{md=i;list()}});APPS.flt($,list,{rgs:RGS,rg:fr,lvs:['所有難度',...LV],lv:fl+1,cats:cats.map(c=>c=='全部'?'所有食材':c),cat:cats.indexOf(fc),no,set(k,v){if(k=='rg')fr=v;if(k=='lv')fl=v-1;if(k=='cat')fc=cats[v]}});$('cats').hidden=$('q').hidden=!!md;$('goto').hidden=!md;
  $('nos').textContent='';no.forEach((k,i)=>{const b=document.createElement('button');b.textContent=k+'　✕';b.setAttribute('aria-label','取消不吃 '+k);b.onclick=()=>{no.splice(i,1);put(NOK,no);list()};$('nos').append(b)});
  const n=P.filter(([r])=>ban(r)).length,z=no.filter(k=>!REC.some(r=>hit(r,k)));$('nomsg').textContent=no.length?`已藏起 ${n} 道，剩 ${P.length-n} 道。點 ✕ 可以取消。`+(z.length?`「${z.join('、')}」沒有菜用到。`:''):'';
- let A=P.filter(([r])=>!ban(r)&&(fr=='全部'||r.rg==fr)&&(fl<0||r.lv==fl));const card=([r,i],x)=>APPS.card(r.n,LV[r.lv],r.lv,i,x||(r.m==2?`約 ${r.min} 分鐘`:`${r.heat}${r.m?'W':'°C'}・${r.min} 分鐘`),best[bk(r)]);
+ let A=P.filter(([r])=>!ban(r)&&(fr=='全部'||(fr=='伊斯坦堡料理'?!/咖哩塊|蝦米|楓糖/.test(r.parts.join()):r.rg==fr))&&(fl<0||r.lv==fl));const card=([r,i],x)=>APPS.card(r.n,LV[r.lv],r.lv,i,x||(r.m==2?`約 ${r.min} 分鐘`:`${r.heat}${r.m?'W':'°C'}・${r.min} 分鐘`),best[bk(r)]);
  $('have').hidden=!md;if(!md){A=A.filter(([r])=>(fc=='全部'||r.cat==fc)&&(!q||(r.n+r.parts.join()).includes(q.toLowerCase())));$('list').innerHTML=A.map(x=>card(x)).join('')||`<p>${q?'找不到，換個字試試':'這個組合沒有菜，換一個條件試試'}</p>`;return}
  const all=[...new Set(P.filter(([r])=>!ban(r)).flatMap(([r])=>r.main))];$('have').innerHTML=all.map(x=>`<button class="${hv.has(x)?'on':''}" aria-pressed="${hv.has(x)}" data-x="${x}">${x}${BT[x]||TR[x]?`<small lang="tr">${BT[x]||TR[x]}</small>`:''}</button>`).join('');
  const M=A.map(x=>[x,x[0].main.filter(y=>!hv.has(y)),x[0].main.filter(y=>hv.has(y)).length]).filter(x=>x[2]&&x[1].length<3).sort((a,b)=>a[1].length-b[1].length||b[2]-a[2]||a[0][0].lv-b[0][0].lv),F=M.filter(x=>!x[1].length),B=M.filter(x=>x[1].length);
