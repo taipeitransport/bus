@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>桃園機場飛機追蹤 V13</title>
+<title>桃園機場飛機追蹤 V14</title>
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
@@ -74,8 +74,8 @@
   #vw{display:flex;gap:6px;margin-top:9px}#vw button{flex:1;font-weight:700;padding:9px 0}#vw .hot{background:#4a3728;color:#fff}
   /* 機長視角 */
   #cp{display:none;position:absolute;inset:0;z-index:6;pointer-events:none;color:#eaf4ff}
-  #cp svg{flex:1;min-height:0;width:100%;margin-bottom:-1px}
-  #dash{background:#1c2636;padding:6px 16px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:10px 22px;flex-wrap:wrap;pointer-events:auto}
+  #dW{display:none}
+  #dash{background:#1b1f24;border-top:1px solid #39424c;padding:6px 16px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:10px 22px;flex-wrap:wrap;pointer-events:auto}
   #dash .n{font-size:17px;font-weight:800}#dash .n small{display:block;font-size:12.5px;font-weight:500;color:#b9c8dc;margin-top:1px}
   #dash .v{text-align:center;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;min-width:70px;line-height:1.2}
   #dash .v small{display:block;font-size:11.5px;font-weight:500;color:#b9c8dc}
@@ -98,7 +98,7 @@
 <body>
 <div id="map"></div><canvas id="rn"></canvas><canvas id="ov"></canvas><div class="rwy" id="rw0"></div><div class="rwy" id="rw1"></div>
 <div id="top" class="panel">
-  <div class="hd"><h1>✈️ 桃園機場飛機追蹤 <span class="ver">V13</span></h1><button id="fold" class="ic" title="收合／展開">▾</button></div>
+  <div class="hd"><h1>✈️ 桃園機場飛機追蹤 <span class="ver">V14</span></h1><button id="fold" class="ic" title="收合／展開">▾</button></div>
   <div id="stat">讀取中…</div><div id="banner"></div>
   <div id="wx"></div>
   <div id="dir"><button data-d="a" class="on">🛬 降落 <b></b></button><button data-d="d">🛫 起飛 <b></b></button></div>
@@ -119,7 +119,7 @@
   <div id="vw"><button id="vC">第一人稱</button><button id="vB">跟在後面</button><button id="vH">看高度</button></div>
 </div>
 <div id="cp">
-  <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="#1c2636" fill-rule="evenodd" d="M0 0H100V100H0ZM4 5Q3 5 2.6 8L1.2 92Q1.2 96 4 96.4Q50 100 96 96.4Q98.8 96 98.8 92L97.4 8Q97 5 96 5Q50 1.5 4 5Z"/></svg>
+  <div style="flex:1"></div>
   <div id="dash"><div class="n" id="dN"></div><div class="v"><span id="dA"></span><small>高度（公尺）</small></div><div class="v"><span id="dS"></span><small>時速（公里）</small></div><div class="v"><span id="dT"></span><small id="dTl">還有幾分</small></div><button id="dB">到外面看</button><button id="dX">離開</button><div class="cr" id="dW"></div><div class="cr">拖曳畫面可以左右看・衛星圖 © Esri, Maxar, Earthstar Geographics</div></div>
 </div>
 <script>
@@ -173,7 +173,12 @@
   let terr = false, realOff = false, bldId = '', bldOn = null, apOn = null, slow = 0;
   function setTerr(on) { if (on === terr || !map.getLayer('sat')) return; terr = on; map.setTerrain(on ? { source: 'dem', exaggeration: 1 } : null); }
   function setBld(on) { on = on && !!bldId && slow < 1; if (on === bldOn || !bldId) return; bldOn = on; map.setLayoutProperty(bldId, 'visibility', on ? 'visible' : 'none'); }
-  function bldPaint() { if (bldId) map.setPaintProperty(bldId, 'fill-extrusion-color', ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 8], ...(real ? [0, '#cfc8bd', 40, '#d8d5cf', 150, '#b9c6d2'] : [0, '#f6dfca', 30, '#f3d2c0', 90, '#d9cfe8', 200, '#bfd3ee'])]); }
+  function bldPaint() { if (!bldId) return; const h = ['coalesce', ['get', 'render_height'], 8], n = ['%', ['round', ['*', h, 7]], 7], pick = (...c) => ['match', n, ...c.flatMap((x, i) => i < c.length - 1 ? [i, x] : [x])];
+    map.setPaintProperty(bldId, 'fill-extrusion-color', real ? ['step', h, pick('#b7b1a6', '#c8c1b4', '#a8a298', '#b59a8a', '#9fae9f', '#bfb39f', '#cfc9be'), 18, pick('#c4bcae', '#b3a99b', '#cdc6ba', '#bba592', '#a9acab', '#d2ccc1', '#b8b3aa'), 60, pick('#a9b4be', '#c3c6c8', '#94a3b0', '#b9b3a9', '#ced2d5', '#9eabb3', '#b4bcc2')] : ['interpolate', ['linear'], h, 0, '#f6dfca', 30, '#f3d2c0', 90, '#d9cfe8', 200, '#bfd3ee']); }
+  let farOn = false; function farBld(on) {   // 第一人稱：8 公里內抓最細、15 公里內抓次細的房子
+    if (on === farOn || !bldId) return; const src = map.getSource(map.getLayer(bldId).source); if (!src) return; farOn = on;
+    src.calculateTileZoom = on ? (z, a, b) => { const d = Math.hypot(a, b) * 36.3e6; return d < 8000 ? 14.2 : d < 15000 ? 13.2 : 8; } : undefined;
+  }
   function setAp(on) { if (on === apOn || !map.getLayer('ap')) return; apOn = on; map.setLayoutProperty('ap', 'visibility', on ? 'visible' : 'none'); }
   function setReal(on) {
     if (on === real || !map.getLayer('sat')) return; real = on;
@@ -183,7 +188,7 @@
   // 快落地時把地形關掉（貼近地面看地形網格會破圖），改看平的衛星圖，跑道另外畫清楚
   function lowMode(p, s) {
     if (!real) return; const agl = s.z; setTerr(terr ? agl > 260 : agl > 420);
-    const near = dist(s.p, AP.TPE.slice(1)) < 9000; setAp(near && agl < 420); setBld(agl < 2600);
+    const near = dist(s.p, AP.TPE.slice(1)) < 9000; setAp(near && agl < 420); setBld(agl < (coarse || !cock ? 2600 : 5000)); farBld(!coarse && cock);
   }
   const gE = p => { if (!terr) return 0; const e = map.queryTerrainElevation({ lng: p[0], lat: p[1] }); return e > 0 ? e : 0; };
   // ---------- 天氣 ----------
@@ -228,9 +233,10 @@
     if (rainK < .02) { if (drops.length) { drops.length = 0; rg.clearRect(0, 0, rn.width, rn.height); } return; }
     const W = rn.width, H = rn.height, cx = W / 2, cy = H * .4, N = Math.round((W < 700 ? 160 : 380) * rainK), v = inC ? Math.min(1, ((p.now.v ?? p.gs) || 0) / 80) : 0; rg.clearRect(0, 0, W, H);
     while (drops.length < N) drops.push({ x: Math.random() * W, y: Math.random() * H, s: .6 + Math.random() * .8 }); drops.length = N;
+    rg.save(); if (inC && holes) { rg.scale(W / innerWidth, H / innerHeight); rg.clip(holes); rg.setTransform(1, 0, 0, 1, 0, 0); }
     rg.lineCap = 'round'; rg.strokeStyle = w && !w.day ? 'rgba(190,205,235,.42)' : real ? 'rgba(232,241,252,.6)' : 'rgba(86,128,176,.55)'; rg.lineWidth = 1.5; rg.beginPath();
     for (const d of drops) { let dx = 60, dy = 620; if (v) { dx = dx * (1 - v) + (d.x - cx) * 3.2 * v; dy = dy * (1 - v) + ((d.y - cy) * 3.2 + 60) * v; } dx *= d.s; dy *= d.s; d.x += dx * dt; d.y += dy * dt; if (d.x < -20 || d.x > W + 20 || d.y > H + 20 || d.y < -20) { if (v > .3) { const a = Math.random() * 6.28, q = 30 + Math.random() * W * .35; d.x = cx + Math.cos(a) * q; d.y = cy + Math.sin(a) * q; } else { d.x = Math.random() * W; d.y = -10; } } rg.moveTo(d.x, d.y); rg.lineTo(d.x - dx * .035, d.y - dy * .035); }
-    rg.stroke();
+    rg.stroke(); rg.restore();
   }
   function theme() {
     const set = (id, p, v) => { try { map.setPaintProperty(id, p, v); } catch (e) {} };
@@ -264,7 +270,7 @@
     map.addLayer({ id: 'sat', type: 'raster', source: 'sat', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0 } });
     map.addSource('ap', { type: 'geojson', data: fc(flat) });
     map.addLayer({ id: 'ap', type: 'fill', source: 'ap', minzoom: 11, paint: { 'fill-color': ['get', 'c'] } });
-    if (bldId) { const f0 = map.getFilter(bldId), away = ['>', ['distance', { type: 'Point', coordinates: [121.2335, 25.0785] }], 2300]; try { map.setFilter(bldId, f0 ? ['all', f0, away] : away); } catch (e) {} map.moveLayer(bldId); map.setLayerZoomRange(bldId, 11, 24); map.setPaintProperty(bldId, 'fill-extrusion-opacity', 1); bldPaint(); }
+    if (bldId) { const f0 = map.getFilter(bldId), away = ['>', ['distance', { type: 'Point', coordinates: [121.2335, 25.0785] }], 2300]; try { map.setFilter(bldId, f0 ? ['all', f0, away] : away); } catch (e) {} map.moveLayer(bldId); map.setLayerZoomRange(bldId, 9, 24); map.setPaintProperty(bldId, 'fill-extrusion-opacity', 1); bldPaint(); }
     map.addSource('path', { type: 'geojson', data: fc([]) });
     map.addLayer({ id: 'path0', type: 'line', source: 'path', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': 7, 'line-opacity': .85 } });
     map.addLayer({ id: 'path1', type: 'line', source: 'path', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'c'], 'line-width': 4, 'line-dasharray': [.2, 1.8] } });
@@ -339,6 +345,93 @@
     add(m.body, skin); const u = g.userData; u.hG = m.hG; u.gear = add(m.gear, skin); u.disc = m.disc ? m.props.map(q => { const d = add(m.disc, skin); d.position.set(...q); return d; }) : []; u.li = hi ? m.li.map(q => { const x = add(glowG, glow(q[3])); x.position.set(q[0], q[1], q[2]); x.userData.k = q[4]; return x; }) : [];
     return g;
   }
+  const coarse = matchMedia('(pointer:coarse)').matches; let lookP = 0;
+  // ---------- 立體駕駛艙：眼睛在原點，往前是 -z，機身中線在 x = .5 ----------
+  let ck = null, ckOn = false, ckAt = 0, ckAt2 = 0, vsS = 0, lastZ = null, lastT = 0, holes = null;
+  const V3 = (x, y, z) => new T.Vector3(x, y, z), SILL = [[-1.05, -.2, .16], [-.99, -.22, -.4], [-.52, -.25, -.87], [.5, -.3, -1.07], [1.52, -.25, -.87], [1.99, -.22, -.4], [2.05, -.2, .16]], TOPS = [[-.86, .3, .16], [-.8, .32, -.3], [-.36, .34, -.62], [.5, .35, -.76], [1.36, .34, -.62], [1.8, .32, -.3], [1.86, .3, .16]];
+  function screenTex(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new T.CanvasTexture(c); t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = 4; return { g: c.getContext('2d'), t, m: new T.MeshBasicMaterial({ map: t }) }; }
+  function buildCk(boeing) {
+    const s = new T.Scene(), cam = new T.PerspectiveCamera(56, 1, .03, 30), L = c => new T.MeshLambertMaterial({ color: c, side: T.DoubleSide }), wall = L(boeing ? '#8b7d68' : '#6f8191'), trim = L(boeing ? '#5f5546' : '#47545f'), dark = L('#262b31'), board = L(boeing ? '#6b6152' : '#4e5c69'), black = L('#111418'), metal = L('#b9bec4'), knob = L('#d8d4c8');
+    const add = (geo, m, x, y, z, rx = 0, ry = 0, to = s) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, 0); to.add(o); return o; }, bx = (w, h, d) => new T.BoxGeometry(w, h, d);
+    const beam = (a, b, t, m) => { const A = V3(...a), B = V3(...b), o = new T.Mesh(bx(t, t, A.distanceTo(B) + t * .6), m); o.position.copy(A).add(B).multiplyScalar(.5); o.lookAt(B); s.add(o); };
+    const quads = (list, m) => { const v = []; for (const [a, b, c, d] of list) v.push(...a, ...b, ...c, ...a, ...c, ...d); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); const o = new T.Mesh(g, m); o.frustumCulled = false; s.add(o); };
+    // 牆、天花板、後艙壁：窗戶是留空的
+    const w = [], dn = p => [p[0] + (p[0] < .5 ? -.04 : .04), -1.1, p[2]], up = p => [.5 + (p[0] - .5) * .55, .56, p[2] * .5 + .02], bk = (p, z) => [p[0], p[1], z];
+    for (let i = 0; i < 6; i++) { w.push([SILL[i], SILL[i + 1], dn(SILL[i + 1]), dn(SILL[i])], [TOPS[i], TOPS[i + 1], up(TOPS[i + 1]), up(TOPS[i])]); }
+    for (const i of [0, 6]) { w.push([dn(SILL[i]), up(TOPS[i]), bk(up(TOPS[i]), 1.5), bk(dn(SILL[i]), 1.5)], [dn(SILL[i]), SILL[i], TOPS[i], up(TOPS[i])]); }
+    w.push([up(TOPS[0]), up(TOPS[6]), bk(up(TOPS[6]), 1.5), bk(up(TOPS[0]), 1.5)], [up(TOPS[2]), up(TOPS[4]), up(TOPS[6]), up(TOPS[0])], [[-1.2, -1.1, 1.5], [2.2, -1.1, 1.5], [2.2, .6, 1.5], [-1.2, .6, 1.5]]); quads(w, wall); quads([[[-1.2, -1.1, -1.2], [2.2, -1.1, -1.2], [2.2, -1.1, 1.5], [-1.2, -1.1, 1.5]]], dark);
+    SILL.forEach((a, i) => { beam(a, TOPS[i], i === 3 ? .05 : .065, trim); if (i < 6) { beam(a, SILL[i + 1], .045, trim); beam(TOPS[i], TOPS[i + 1], .05, trim); } });
+    add(bx(.62, 1.55, .03), trim, .5, -.32, 1.48); add(bx(.05, .05, .05), metal, .72, -.35, 1.45);
+    // 機頭：從儀表板上緣看出去一點點
+    const nose = add(new T.SphereGeometry(1, 28, 16), L('#e9edf1'), .5, -1.53, -2.55); nose.scale.set(1.4, .93, 1.4);
+    // 遮光罩與自動駕駛面板
+    add(bx(2.12, .02, .44), dark, .5, -.229, -.81, -.27); add(new T.CylinderGeometry(.012, .012, 2.12, 10).rotateZ(Math.PI / 2), black, .5, -.172, -.6);
+    add(bx(.5, .062, .1), board, .5, -.182, -.6); const fcu = screenTex(512, 64); add(new T.PlaneGeometry(.4, .026), fcu.m, .5, -.172, -.549); for (let i = 0; i < 6; i++) add(new T.CylinderGeometry(.008, .008, .014, 12).rotateX(Math.PI / 2), knob, .33 + i * .068, -.2, -.545);
+    // 儀表板：正前方兩個、中間上下兩個、副駕駛兩個
+    const P = new T.Group(); P.position.set(0, -.309, -.685); P.rotation.x = -.41; s.add(P); add(bx(2.1, .24, .02), board, .5, -.04, -.013, 0, 0, P);
+    const pfd = screenTex(512, 512), nd = screenTex(512, 512), inf = screenTex(512, 512), sq = new T.PlaneGeometry(.138, .138);
+    for (const [x, m, dy = 0] of [[-.077, pfd.m], [.077, nd.m], [.5, inf.m, -.022], [.923, nd.m], [1.077, pfd.m]]) { add(bx(.15, .15, .008), black, x, dy, -.001, 0, 0, P); add(sq, m, x, dy, .0036, 0, 0, P); }
+    for (const x of [.24, .31, .69, .76]) for (let j = 0; j < 3; j++) add(new T.CylinderGeometry(.011, .012, .012, 14).rotateX(Math.PI / 2), j ? knob : black, x, .045 - j * .045, .004, 0, 0, P);
+    add(bx(2.1, .7, .02), board, .5, -.76, -.62, -.1);
+    // 中央台與油門
+    add(bx(.36, .7, .8), board, .5, -.8, -.18); add(bx(.32, .012, .76), dark, .5, -.445, -.18); for (const x of [.455, .545]) { add(bx(.014, .14, .03), metal, x, -.39, -.32, -.35); add(bx(.06, .03, .035), knob, x, -.322, -.345); }
+    for (let i = 0; i < 24; i++) add(bx(.022, .008, .022), i % 5 ? knob : metal, .39 + (i % 6) * .044, -.436, -.14 + Math.floor(i / 6) * .06);
+    // 操縱桿：波音是方向盤，空中巴士是側桿
+    for (const o of [0, 1]) if (boeing) { add(new T.CylinderGeometry(.02, .025, .5, 10), black, o, -.75, -.4, .15); add(bx(.2, .03, .035), black, o, -.5, -.38); for (const q of [-1, 1]) add(bx(.03, .13, .035), black, o + q * .11, -.455, -.375, 0, 0).rotation.z = -q * .22; }
+    else { const x = o ? 1.72 : -.72; add(bx(.18, .1, .4), board, x, -.6, -.25); add(new T.CylinderGeometry(.018, .024, .14, 10), black, x, -.49, -.3, -.2); }
+    for (const x of [1, 0]) { add(bx(.46, .12, .46), dark, x, -.78, .3); add(bx(.44, .7, .1), dark, x, -.4, .62, .12); if (x) add(bx(.24, .18, .08), dark, x, .02, .67); }
+    for (let i = 0; i < 40; i++) add(bx(.024, .01, .018), i % 7 ? knob : metal, .3 + (i % 8) * .057, .52, .02 + Math.floor(i / 8) * .05);
+    const hemi = new T.HemisphereLight('#f2f7ff', '#8f8a82', .8), sun = new T.DirectionalLight('#fff2d8', .5); sun.position.set(-.6, 1, -.9); s.add(hemi, sun);
+    return { s, cam, pfd, nd, inf, fcu, hemi, sun, boeing };
+  }
+  const cT = (g, t, x, y, z, c = '#fff', a = 'center') => { g.font = `700 ${z}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`; g.textAlign = a; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(t, x, y); };
+  function drawPfd(p, s) {   // 左邊的儀表：天地線、時速、高度、機頭方向
+    const g = ck.pfd.g, v = (s.v ?? p.gs ?? 0) * 3.6, vm = Math.max(30, v / 3.6), pt = Math.max(-15, Math.min(18, Math.atan2(vsS, vm) / D2R + (s.z > 5 ? 2.5 : 0))), px = 8;
+    g.fillStyle = '#07090c'; g.fillRect(0, 0, 512, 512); g.save(); g.beginPath(); g.roundRect(122, 40, 256, 380, 26); g.clip(); g.translate(250, 230); g.rotate(-bank * D2R); g.translate(0, pt * px);
+    g.fillStyle = '#2f8fe6'; g.fillRect(-500, -700, 1000, 700); g.fillStyle = '#8b5a2c'; g.fillRect(-500, 0, 1000, 700); g.fillStyle = '#fff'; g.fillRect(-500, -2, 1000, 4);
+    for (let i = -20; i <= 20; i += 5) if (i) { const l = i % 10 ? 26 : 52; g.fillRect(-l, -i * px - 1.5, l * 2, 3); if (!(i % 10)) cT(g, Math.abs(i), l + 22, -i * px, 20); } g.restore();
+    g.fillStyle = '#0b0d10'; g.strokeStyle = '#ffd83a'; g.lineWidth = 4; for (const q of [[150, 223, 66, 14], [284, 223, 66, 14], [243, 223, 14, 14]]) { g.fillRect(...q); g.strokeRect(...q); }
+    const tape = (x, w, val, step, k, left) => { g.save(); g.beginPath(); g.rect(x, 40, w, 380); g.clip(); g.fillStyle = '#3a424c'; g.fillRect(x, 40, w, 380); const n0 = Math.floor(val / step) - 5; for (let i = n0; i < n0 + 12; i++) { if (i < 0) continue; const y = 230 - (i * step - val) * k; g.fillStyle = '#fff'; g.fillRect(left ? x + w - 12 : x, y - 1.5, 12, 3); cT(g, i * step, left ? x + w - 18 : x + 18, y, 23, '#dfe7ef', left ? 'right' : 'left'); } g.restore(); };
+    tape(8, 104, v, 20, 2.3, true); tape(390, 114, s.z, 50, .95, false);
+    for (const [x, w, t] of [[4, 110, Math.round(v)], [386, 122, num(s.z)]]) { g.fillStyle = '#000'; g.fillRect(x, 204, w, 52); g.strokeStyle = '#fff'; g.lineWidth = 3; g.strokeRect(x, 204, w, 52); cT(g, t, x + w / 2, 231, 36, '#59f27c'); }
+    cT(g, '時速 公里', 60, 20, 21, '#8fd0ff'); cT(g, '高度 公尺', 447, 20, 21, '#8fd0ff'); cT(g, vsS > 1.5 ? '▲ 爬升中' : vsS < -1.5 ? '▼ 下降中' : '', 250, 20, 22, vsS > 0 ? '#59f27c' : '#ffd83a');
+    g.fillStyle = '#3a424c'; g.fillRect(122, 440, 256, 60); g.save(); g.beginPath(); g.rect(122, 440, 256, 60); g.clip(); const h = (s.h + 360) % 360; for (let i = Math.floor(h / 10) - 3; i < h / 10 + 4; i++) { const x = 250 + (i * 10 - h) * 5; g.fillStyle = '#fff'; g.fillRect(x - 1.5, 440, 3, 10); const d = (i * 10 + 720) % 360; cT(g, d % 90 ? d : ['北', '東', '南', '西'][d / 90], x, 476, 22, d % 90 ? '#dfe7ef' : '#ffd83a'); } g.restore(); g.fillStyle = '#ffd83a'; g.beginPath(); g.moveTo(250, 446); g.lineTo(240, 430); g.lineTo(260, 430); g.fill();
+    ck.pfd.t.needsUpdate = true;
+  }
+  function drawNd(p, s) {   // 右邊的儀表：雷達圖，機場跑道、附近飛機都是真的位置
+    const g = ck.nd.g, A = AP[p.inb ? p.dest : p.dep], far = A ? dist(s.p, A.slice(1)) : 0, R = [5, 10, 20, 40, 80, 160, 320, 640].find(r => r * 1000 * .92 > far) || 640, cx = 256, cy = 330, k = 250 / (R * 1000);
+    const at = q => { const d = dist(s.p, q) * k, a = (brg(s.p, q) - s.h) * D2R; return [cx + Math.sin(a) * d, cy - Math.cos(a) * d]; };
+    g.fillStyle = '#07090c'; g.fillRect(0, 0, 512, 512); g.strokeStyle = '#8b97a5'; g.lineWidth = 2.5; g.beginPath(); g.arc(cx, cy, 250, 0, 7); g.stroke(); g.setLineDash([8, 8]); g.beginPath(); g.arc(cx, cy, 125, 0, 7); g.stroke(); g.setLineDash([]);
+    for (let d = 0; d < 360; d += 30) { const a = (d - s.h) * D2R, c = [Math.sin(a), -Math.cos(a)]; g.beginPath(); g.moveTo(cx + c[0] * 250, cy + c[1] * 250); g.lineTo(cx + c[0] * 238, cy + c[1] * 238); g.stroke(); cT(g, d % 90 ? d / 10 : ['北', '東', '南', '西'][d / 90], cx + c[0] * 218, cy + c[1] * 218, 22, d % 90 ? '#c4ced9' : '#ffd83a'); }
+    if (A) { const q = at(A.slice(1)); g.strokeStyle = '#e65be0'; g.lineWidth = 4; g.setLineDash([12, 9]); g.beginPath(); g.moveTo(cx, cy); g.lineTo(...q); g.stroke(); g.setLineDash([]); }
+    g.strokeStyle = '#fff'; g.lineWidth = Math.max(4, 60 * k); for (const r of RW) if (r.k % 2 === 0) { const a = at(r.a), b = at(r.b); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); }
+    if (A) { const q = at(A.slice(1)); cT(g, A[0], q[0], q[1] - 22, 25, '#6fe0ff'); }
+    for (const o of planes.values()) { if (o.id === p.id || !o.now || o.ground) continue; const q = at(o.now.p); if (Math.hypot(q[0] - cx, q[1] - cy) > 245) continue; const dz = o.now.z - s.z; g.fillStyle = '#7fd4ff'; g.beginPath(); g.moveTo(q[0], q[1] - 9); g.lineTo(q[0] + 8, q[1]); g.lineTo(q[0], q[1] + 9); g.lineTo(q[0] - 8, q[1]); g.fill(); cT(g, o.short, q[0], q[1] + 20, 17, '#7fd4ff'); }
+    g.strokeStyle = '#ffd83a'; g.lineWidth = 6; g.lineCap = 'round'; for (const l of [[0, -20, 0, 24], [-20, 2, 20, 2], [-9, 20, 9, 20]]) { g.beginPath(); g.moveTo(cx + l[0], cy + l[1]); g.lineTo(cx + l[2], cy + l[3]); g.stroke(); } g.lineCap = 'butt';
+    g.fillStyle = '#07090c'; g.fillRect(0, 0, 512, 44); cT(g, A ? `${A[0]} ${far < 9950 ? (far / 1000).toFixed(1) : Math.round(far / 1000)} 公里` : '附近的飛機', 12, 24, 27, '#6fe0ff', 'left'); cT(g, `外圈 ${R} 公里`, 500, 24, 21, '#9fb0c0', 'right'); ck.nd.t.needsUpdate = true;
+  }
+  function drawInf(p, s) {
+    const g = ck.inf.g, tr = trip(p); g.fillStyle = '#07090c'; g.fillRect(0, 0, 512, 512); cT(g, p.name || p.short, 256, 56, 42); cT(g, tr ? tr.t : '', 256, 116, 38, '#6fe0ff'); cT(g, (p.type || '') + (p.reg ? '　' + p.reg : ''), 256, 172, 28, '#c4ced9'); g.fillStyle = '#3a424c'; g.fillRect(30, 208, 452, 3);
+    const t = p.inb && s.z > 3 && !p.script ? (p.eta < 1.5 ? '快到了' : `還有 ${Math.round(p.eta)} 分鐘`) : p.dep && s.z > 3 ? '起飛爬升' : '在地面'; cT(g, t, 256, 262, 44, '#59f27c'); if (p.rw) cT(g, '跑道 ' + p.rw.n, 256, 318, 32, '#ffd83a');
+    const w = wxOn ? wxAt(s.p) : null, a = ($('dW').textContent || '').split('・'); if (w) a.slice(0, 3).forEach((x, i) => cT(g, x.trim(), 256, 372 + i * 44, 28, '#e4ebf2')); ck.inf.t.needsUpdate = true;
+    const f = ck.fcu.g; f.fillStyle = '#0a0705'; f.fillRect(0, 0, 512, 64); cT(f, `${Math.round((s.v ?? p.gs ?? 0) * 3.6)}　　${String(Math.round((s.h + 360) % 360)).padStart(3, '0')}°　　${num(s.z)}`, 256, 34, 42, '#ffb347'); ck.fcu.t.needsUpdate = true;
+  }
+  function ckHoles(c) {   // 窗戶在畫面上的範圍，雨和飛機名字只畫在窗外
+    const W = innerWidth, H = innerHeight, path = new Path2D(), v = V3(0, 0, 0), g = q => [q[0], Math.max(q[1], Math.abs(q[2]) > .5 && q[1] < 0 ? -.268 * Math.hypot(q[2], 0) : q[1]), q[2]];
+    for (let i = 0; i < 6; i++) { const q = [g(SILL[i]), g(SILL[i + 1]), TOPS[i + 1], TOPS[i]].map(a => v.set(...a).applyMatrix4(c.matrixWorldInverse).clone()), o = [];
+      q.forEach((a, j) => { const b = q[(j + 1) % 4], A = a.z < -.05, B = b.z < -.05; if (A) o.push(a); if (A !== B) o.push(a.clone().lerp(b, (-.05 - a.z) / (b.z - a.z))); }); if (o.length < 3) continue;
+      o.forEach((a, j) => { a.applyMatrix4(c.projectionMatrix); const x = (a.x + 1) / 2 * W, y = (1 - a.y) / 2 * H; j ? path.lineTo(x, y) : path.moveTo(x, y); }); path.closePath(); }
+    return path;
+  }
+  function drawCk() {
+    const p = cock && follow && planes.get(sel), s = p && p.now; if (!s) { holes = null; return; }
+    const boe = /^(B7|B3)/.test(p.type || ''); if (!ck || ck.boeing !== boe) { if (ck) ck.s.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); ck = buildCk(boe); ckAt = ckAt2 = 0; }
+    const n = performance.now(), dt = (n - lastT) / 1000; if (lastZ != null && dt > .02 && dt < 1) vsS += ((p.script || p.rate == null ? (s.z - lastZ) / dt : p.rate) - vsS) * Math.min(1, dt * 1.5); else if (dt >= 1) vsS = 0; if (dt > .02) { lastZ = s.z; lastT = n; }
+    if (n - ckAt > (coarse ? 160 : 90)) { ckAt = n; drawPfd(p, s); } if (n - ckAt2 > 600) { ckAt2 = n; drawNd(p, s); drawInf(p, s); const w = wxAt(s.p), hr = (new Date().getUTCHours() + 8) % 24, day = w ? w.day : hr >= 6 && hr < 18; ck.hemi.intensity = day ? .8 : .2; ck.sun.intensity = day ? .5 : .04; }
+    const c = ck.cam, H = innerHeight, cd = H / 2 / Math.tan(map.getVerticalFieldOfView() * D2R / 2), tilt = 30.4 - Math.atan((H / 2 - $('dash').offsetHeight - 6) / cd) / D2R;
+    c.fov = map.getVerticalFieldOfView(); c.aspect = innerWidth / H; c.updateProjectionMatrix(); c.rotation.set((-tilt + lookP) * D2R, -look.y * D2R, 0, 'YXZ'); c.updateMatrixWorld(); holes = ckHoles(c);
+    renderer.state.buffers.depth.setMask(true); renderer.clearDepth(); renderer.render(ck.s, c);
+  }
   let renderer, scene, cam, cur = null;   // cur：這一格的投影，標籤和點擊都用它
   const stemMat = new T.LineBasicMaterial({ color: '#7d6b8c', transparent: true, opacity: .55 }), stemGeo = new T.BufferGeometry().setFromPoints([new T.Vector3(0, 0, 0), new T.Vector3(0, 0, 1)]);
   const shGeo = new T.CircleGeometry(.2, 20), shMat = new T.MeshBasicMaterial({ color: '#3a2a50', transparent: true, opacity: .2, depthWrite: false, side: T.DoubleSide });
@@ -352,7 +445,7 @@
     render(gl, a) {
       const M = Array.from(a.defaultProjectionData ? a.defaultProjectionData.mainMatrix : a);
       setProj(M); place();
-      renderer.resetState(); renderer.render(scene, cam); renderer.resetState();
+      renderer.resetState(); renderer.render(scene, cam); drawCk(); renderer.resetState();
     } };
   function setProj(M) {
     const c = map.getCenter(), o = maplibregl.MercatorCoordinate.fromLngLat(c, 0), s = o.meterInMercatorCoordinateUnits();
@@ -663,9 +756,9 @@
     if (!cur) return; x2.setTransform(DPR, 0, 0, DPR, 0, 0); x2.clearRect(0, 0, innerWidth, innerHeight);
     x2.textAlign = 'center'; x2.textBaseline = 'middle'; x2.lineJoin = 'round';
     for (const d of dots) { x2.beginPath(); x2.arc(d.x, d.y, d.id === sel ? 6 : d.ground ? 2.5 : 3.6, 0, 7); x2.fillStyle = d.id === sel ? '#ff5d7a' : '#77708c'; x2.fill(); x2.lineWidth = 1.5; x2.strokeStyle = '#fff'; x2.stroke(); if (d.id === sel) txt(d.n, d.x, d.y - 16, 13, '#4a3728'); }
-    const z = map.getZoom(), box = [], gs = new Set(), me = cock && follow && planes.get(sel);
+    const z = map.getZoom(), box = [], gs = new Set(), me = cock && follow && planes.get(sel); if (me && holes) { x2.save(); x2.clip(holes); }
     if (me && me.inb && me.now) { const a = AP[me.dest], q = screen(toLocal(a.slice(1), 60)), d = dist(me.now.p, a.slice(1)); if (q && d > 6000) pill(`${a[0]}機場 ${Math.round(d / 1000)} 公里`, q.x, q.y - 16, COL[me.term], 13, box); }
-    if (me) { for (const s of shown) if (!s.still && s.r > 6) { txt(s.a, s.x, s.y - s.r * .3 - 14, 12, '#4a3728'); } return; }
+    if (me) { for (const s of shown) if (!s.still && s.r > 6) { txt(s.a, s.x, s.y - s.r * .3 - 14, 12, '#4a3728'); } if (holes) x2.restore(); return; }
     if (z > 12.6) for (const [t, p, h, c] of [['一航', [121.2375, 25.0813], 34, COL[1]], ['二航', [121.2325, 25.0773], 36, COL[2]], ['D11–D18 北廊廳', [121.2255, 25.0745], 24, COL[2]], ['三航（興建中）', [121.2265, 25.0727], 20, '#8a7f76']]) {
       const q = screen(toLocal(p, h)); if (q) pill(t, q.x, q.y - 14, c, t.length < 3 ? 15 : 12, box); }
     if (foot && foot.h > 90 && planes.get(sel)) { const p = planes.get(sel); pill(`高度 ${num(p.now.z)} 公尺`, foot.mx, foot.my, '#d9820a', 14, box); }
@@ -740,6 +833,7 @@ const hd = T.filter(r => r.k % 2 === flow).map(r => [r, dist(r.a, at)]).sort((a,
     const dh = lastH == null ? 0 : adiff(s.h, lastH); lastH = s.h; bank += ((s.z > 30 ? Math.max(-18, Math.min(18, dh * 60)) : 0) - bank) * .03;
     if (!dn && performance.now() - look.t > 2500) { look.y *= .93; look.p *= .93; }
     const down = 5 + Math.min(9, s.z / 700);   // 飛得越高，視線稍微往下，才看得到地面
+    lookP = Math.max(3, Math.min(87, 90 - down + look.p)) - (90 - down);
     camTo(eye, alt, s.h + look.y, 90 - down + look.p, bank);
   }
   function setView(v) {
@@ -748,10 +842,10 @@ const hd = T.filter(r => r.k % 2 === flow).map(r => [r, dist(r.a, at)]).sort((a,
   }
   function applyView() {
     const p = planes.get(sel), on = cock && follow && !!p; document.body.classList.toggle('cock', on); look.y = look.p = 0; lastH = null; bank = 0; camS = null; zoomK = .72;
-    map.setCenterClampedToGround(!follow); map.setMaxPitch(follow ? 88 : 80); map.setVerticalFieldOfView(on ? (innerWidth < innerHeight ? 62 : 48) : 36.87);
+    map.setCenterClampedToGround(!follow); map.setMaxPitch(follow ? 88 : 80); map.setVerticalFieldOfView(on ? (innerWidth < innerHeight ? 66 : 56) : 36.87);
     for (const h of [map.dragPan, map.dragRotate, map.touchZoomRotate]) follow ? h.disable() : h.enable();
     if (follow) { map.setPadding({ left: 0, top: 0, right: 0, bottom: 0 }); setReal(on || !realOff); if (p) lowMode(p, p.now || pos(p, Date.now())); }
-    else { pad(); setReal(realPick); if (real) { setTerr(true); setAp(false); setBld(true); } }
+    else { farBld(false); pad(); setReal(realPick); if (real) { setTerr(true); setAp(false); setBld(true); } }
     if (map.getLayer('path0')) { map.setPaintProperty('path0', 'line-width', follow ? 4 : 7); map.setPaintProperty('path1', 'line-width', follow ? 2.4 : 4); }
     document.body.style.background = follow ? '#7d9a86' : '';
     fill(); drawPath();
@@ -775,7 +869,7 @@ const hd = T.filter(r => r.k % 2 === flow).map(r => [r, dist(r.a, at)]).sort((a,
   function live() { const p = planes.get(sel); if (!p || !p.now) return; const a = num(p.now.z), v = spd(p); $('dA').textContent = $('hA').textContent = a; $('dS').textContent = $('hS').textContent = v; }
   const box = map.getCanvasContainer(); let dn = null, pinch = 0;
   box.addEventListener('pointerdown', e => { dn = [e.clientX, e.clientY]; });
-  box.addEventListener('pointermove', e => { if (dn && follow && cock) { look.y -= (e.clientX - dn[0]) * .16; look.y = Math.max(-150, Math.min(150, look.y)); look.p = Math.max(-45, Math.min(12, look.p + (e.clientY - dn[1]) * .12)); look.t = performance.now(); dn = [e.clientX, e.clientY]; return; }
+  box.addEventListener('pointermove', e => { if (dn && follow && cock) { look.y -= (e.clientX - dn[0]) * .16; look.y = Math.max(-125, Math.min(125, look.y)); look.p = Math.max(-45, Math.min(12, look.p + (e.clientY - dn[1]) * .12)); look.t = performance.now(); dn = [e.clientX, e.clientY]; return; }
     if (dn && follow && !pinch && camS) { camS.uy = (camS.uy ?? camS.yaw) - (e.clientX - dn[0]) * .35; camS.up = Math.max(5, Math.min(87, (camS.up ?? camS.pit) - (e.clientY - dn[1]) * .25)); dn = [e.clientX, e.clientY]; } });
   ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, () => { dn = null; }));
   box.addEventListener('wheel', e => { if (follow) { zoomK = Math.min(12, Math.max(.4, zoomK * Math.exp(e.deltaY * .0015))); e.stopPropagation(); e.preventDefault(); } }, { capture: true, passive: false });
