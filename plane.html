@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>台灣飛機 3D V5</title>
+<title>台灣飛機 3D V6</title>
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
@@ -82,7 +82,7 @@
 <body>
 <div id="map"></div><canvas id="rn"></canvas><canvas id="ov"></canvas>
 <div id="top" class="panel">
-  <div class="hd"><h1>✈️ 台灣飛機 3D <span class="ver">V5</span></h1><button id="fold" class="ic" title="收合／展開">▾</button></div>
+  <div class="hd"><h1>✈️ 台灣飛機 3D <span class="ver">V6</span></h1><button id="fold" class="ic" title="收合／展開">▾</button></div>
   <div id="stat">讀取中…</div><div id="banner"></div>
   <div id="wx"></div>
   <div id="seg"><button data-k="" class="on">全部</button><button data-k="1">一航</button><button data-k="2">二航</button><button data-k="x">其他</button><button data-k="d">起飛</button></div>
@@ -359,7 +359,7 @@
   }
   const HOME = ['CI', 'BR', 'JX', 'IT', 'AE', 'B7'];
   const same = x => [x.gate, x.eta, x.from || x.to].join();   // 同登機門、同時間、同地點就是同一架（共掛班號）
-  const uniq = l => { const m = new Map(); for (const x of l) { const k = x.gate ? same(x) : x.al + x.no, o = m.get(k), n = v => HOME.indexOf(v.al) >= 0 ? 0 : IATA[v.al] ? 1 : 2; if (!o || n(x) < n(o) || (n(x) === n(o) && x.no < o.no)) m.set(k, x); } return [...m.values()]; };
+  const uniq = l => { const m = new Map(); for (const x of l) { const k = x.gate ? same(x) : x.al + x.no, o = m.get(k), n = v => v.op ? -1 : HOME.indexOf(v.al) >= 0 ? 0 : IATA[v.al] ? 1 : 2; if (!o || n(x) < n(o) || (n(x) === n(o) && x.no < o.no)) m.set(k, x); } return [...m.values()]; };
   const waiting = () => { const now = Date.now(); const gone = new Set([...planes.values()].filter(p => p.out).map(p => same(p.out))); return uniq(outs.filter(o => !o.done && !o.act && o.eta - now < HOUR * 60000 && o.eta - now > -25 * 60000 && !gone.has(same(o)))); };
   function demoSched() { const now = Date.now(); return DEMO_S.split('|').map(l => { const [al, no, term, gate, m, from] = l.split(' '); return { al, no: +no, term, gate, eta: now - m * 60000, from, type: '', done: +m > 0, cancel: false }; }); }
 
@@ -375,12 +375,23 @@
     const time = (d, h) => { const m = /(\d{4})\D?(\d{1,2})\D?(\d{1,2})/.exec(d || ''), n = /(\d{1,2}):(\d{2})/.exec(h || ''); return m && n ? Date.UTC(+m[1], m[2] - 1, +m[3], n[1] - 8, +n[2]) : NaN; };
     return rows.map(r => {
       const st = r[ix.st] || '', eta = time(r[ix.d1], r[ix.t1]) || time(r[ix.d0], r[ix.t0]);
-      return { out: !/^A|入境|抵達|到/.test(r[ix.kind] || ''), al: (r[ix.al] || '').toUpperCase(), no: parseInt(r[ix.no], 10), term: (/\d/.exec(r[ix.term]) || [''])[0], gate: (r[ix.gate] || '').toUpperCase().replace(/\s/g, ''), eta, from: r[ix.from] || '', type: r[ix.type] || '', done: /已到|ARRIVED|出發|已飛|DEPARTED/i.test(st), cancel: /取消|CANCEL/i.test(st) };
+      return { out: !/^A|入境|抵達|到/.test(r[ix.kind] || ''), al: (r[ix.al] || '').toUpperCase(), no: parseInt(r[ix.no], 10), term: (/\d/.exec(r[ix.term]) || [''])[0], gate: (r[ix.gate] || '').toUpperCase().replace(/\s/g, ''), eta, from: r[ix.from] || '', type: r[ix.type] || '', op: !!(r[ix.type] || '').trim(), done: /已到|ARRIVED|出發|已飛|DEPARTED/i.test(st), cancel: /取消|CANCEL/i.test(st) };
     }).filter(x => x.al && x.no && x.eta);
   }
   const TY = { 321: 'A321', '32Q': 'A21N', '32N': 'A20N', 320: 'A320', 333: 'A333', 339: 'A339', 332: 'A332', 359: 'A359', 351: 'A35K', 738: 'B738', '7M8': 'B38M', '77W': 'B77W', 788: 'B788', 789: 'B789', '78X': 'B78X', '78J': 'B78X', '74Y': 'B748', AT7: 'AT76', AT6: 'AT76' };
+  // 桃機寫的是全名（B787-10、A321-271），換成飛機模型用的代號
+  function acType(t) {
+    if (TY[t]) return TY[t]; if (LEN[t]) return t;
+    const m = /^([AB])(\d{3})-?(\d*)(M?)/.exec(String(t || '').toUpperCase()); if (!m) return /AT[RP]?|ATR/i.test(t) ? 'AT76' : 'A21N';
+    const [, k, n, v, M] = m, d = v[0] || '';
+    if (n === '737') return M ? (d === '9' ? 'B39M' : 'B38M') : d === '9' ? 'B739' : 'B738';
+    if (n === '777') return d === '3' ? 'B77W' : 'B772'; if (n === '787') return d === '8' ? 'B788' : d === '9' ? 'B789' : 'B78X'; if (n === '747') return d === '8' ? 'B748' : 'B744';
+    if (n === '350') return d === '1' ? 'A35K' : 'A359'; if (n === '330') return 'A33' + (/[2389]/.test(d) ? d : '3'); if (n === '380') return 'A388';
+    if (n === '321' && /^2[5-9]/.test(v)) return 'A21N'; if (n === '320' && /^2[5-9]/.test(v)) return 'A20N';
+    return LEN[k + n] ? k + n : 'A21N';
+  }
   function useSched(l) {
-    if (mode === 'live') outs = l.filter(x => x.out && !x.cancel && Math.abs(x.eta - Date.now()) < 5 * 3600000).map(x => ({ ...x, to: x.from, type: TY[x.type] || 'A21N' }));
+    if (mode === 'live') outs = l.filter(x => x.out && !x.cancel && Math.abs(x.eta - Date.now()) < 5 * 3600000).map(x => ({ ...x, to: x.from, type: acType(x.type) }));
     l = l.filter(x => !x.out);
     sched = l.filter(x => Math.abs(x.eta - Date.now()) < 5 * 3600000 && !x.cancel); schedMap = new Map();
     for (const x of sched) { const k = x.al + x.no, o = schedMap.get(k); if (!o || Math.abs(x.eta - Date.now()) < Math.abs(o.eta - Date.now())) schedMap.set(k, x); }
@@ -475,10 +486,10 @@
     let dest = null, eta = 0;
     if (S && S.eta - now < HOUR * 60000 && S.eta - now > -40 * 60000 && !(p.rate > 4 && dT < 80000)) { dest = 'TPE'; eta = dT < 150000 ? mins(p, dT) : Math.max(1, (S.eta - now) / 60000); p.sch = S; }
     else if (p.rate < -1.2 || (p.alt < 3300 && p.rate < 1.5)) {
-      const local = a && /^(B7|AE)$/.test(a[0]), prop = PROP.test(p.type); let best = null;
+      const local = a && /^(B7|AE)$/.test(a[0]), prop = PROP.test(p.type), final = p.alt < 2500 && RW.some(r => r.ap === 'TPE' && Math.abs(adiff(p.trk, r.h)) < 15 && Math.abs(cross(r, at)) < 1500 && ahead(r, at) < 500 && ahead(r, at) > -45000); let best = null;   // 已經對準桃機跑道
       for (const k in AP) {
         if (/KNH|LZN|MFK/.test(k) && !local) continue;
-        if (k === 'TPE' && (prop || local || (schedOK && mode === 'live' && a && !S && dist(at, AP.TSA.slice(1)) < 90000))) continue;
+        if (k === 'TPE' && (prop || local || (schedOK && mode === 'live' && a && !S && !final && !(+m[2] >= 5000) && dist(at, AP.TSA.slice(1)) < 90000))) continue;
         const q = AP[k].slice(1), d = dist(at, q), ang = Math.abs(adiff(brg(at, q), p.trk));
         if (d > 420000 || (d > 55000 && ang > 45) || p.alt * 17 > d * 1.5 + 45000 || (p.alt < 500 && ang > 75 && d > 9000)) continue;
         const s = d * (1 + ang / 45) * (k === 'TPE' ? .8 : k === 'TNN' || k === 'MZG' && !local ? 1.6 : 1) * (was && p.dest === k ? .25 : 1); if (!best || s < best.s) best = { k, d, s };
