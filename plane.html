@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>台灣飛機 3D V8</title>
+<title>台灣飛機 3D V10</title>
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
@@ -58,6 +58,7 @@
   #card{display:none;right:66px;bottom:44px;width:min(310px,calc(100vw - 20px));padding:12px 16px}
   .chd{display:flex;gap:6px;align-items:flex-start}.chd>div{flex:1}
   #cN{font-size:21px;font-weight:800;line-height:1.2}
+  #cR{font-size:16px;font-weight:700;color:#2f6fb5;margin-top:3px}#cR:empty{display:none}#cR i{font-style:normal;color:var(--mut);font-weight:400}#dN .rt{font-size:14px;color:#ffe9a8}
   #cS{font-size:13px;color:var(--mut);margin-top:2px}
   #cG{margin-top:8px;font-size:15px;display:flex;align-items:center;gap:8px}
   #cM{margin-top:7px;font-size:13px;line-height:1.7}
@@ -93,7 +94,7 @@
 <body>
 <div id="map"></div><canvas id="rn"></canvas><canvas id="ov"></canvas><div class="rwy" id="rw0"></div><div class="rwy" id="rw1"></div>
 <div id="top" class="panel">
-  <div class="hd"><h1>✈️ 台灣飛機 3D <span class="ver">V8</span></h1><button id="fold" class="ic" title="收合／展開">▾</button></div>
+  <div class="hd"><h1>✈️ 台灣飛機 3D <span class="ver">V10</span></h1><button id="fold" class="ic" title="收合／展開">▾</button></div>
   <div id="stat">讀取中…</div><div id="banner"></div>
   <div id="wx"></div>
   <div id="dir"><button data-d="a" class="on">🛬 降落 <b></b></button><button data-d="d">🛫 起飛 <b></b></button></div>
@@ -106,7 +107,7 @@
   <button id="bUp"><span>⟳</span>更新</button><button id="bReal"><span>🛰️</span>實景</button><button id="bWx"><span>🌦️</span>天氣</button><button id="bView"><span>🧊</span>視角</button>
 </div>
 <div id="card" class="panel mini">
-  <div class="chd"><div><div id="cN"></div><div id="cS"></div></div><button id="cT" class="ic" title="打開／收起詳細">▾</button><button id="cX" class="ic" title="關閉">✕</button></div>
+  <div class="chd"><div><div id="cN"></div><div id="cR"></div><div id="cS"></div></div><button id="cT" class="ic" title="打開／收起詳細">▾</button><button id="cX" class="ic" title="關閉">✕</button></div>
   <div id="cG"></div>
   <div id="cH"><div><b id="hA"></b> 公尺高</div><div>時速 <b id="hS"></b> 公里</div></div>
   <div id="cM"></div>
@@ -265,44 +266,72 @@
     map.addLayer({ id: 'bld', type: 'fill-extrusion', source: 'bld', minzoom: 11, paint: { 'fill-extrusion-color': ['get', 'c'], 'fill-extrusion-base': ['get', 'b'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': 1 } });
   }
 
-  // ---------- 3D 飛機模型（長度 1，機頭朝 +Y，上面是 +Z） ----------
-  const T = THREE, matC = {}, mat = c => matC[c] || (matC[c] = new T.MeshLambertMaterial({ color: c, side: T.DoubleSide }));
-  const geoC = {};
-  function wing(pts, th) { const s = new T.Shape(); pts.forEach((p, i) => i ? s.lineTo(...p) : s.moveTo(...p)); const g = new T.ExtrudeGeometry(s, { depth: th, bevelEnabled: false }); g.translate(0, 0, -th / 2); return g; }
-  function parts(kind) {
-    if (geoC[kind]) return geoC[kind];
-    const R = kind === 'prop' ? .052 : .056, o = [], add = (g, c) => o.push([g, c]);
-    const prof = [[0, -.5], [.012, -.49], [.026, -.42], [.045, -.32], [R, -.2], [R, .36], [R * .93, .42], [R * .74, .463], [R * .42, .49], [0, .5]].map(p => new T.Vector2(p[0], p[1]));
-    add(new T.LatheGeometry(prof, 20), 'body');
-    const belt = new T.CylinderGeometry(R * 1.012, R * 1.012, .55, 20, 1, true, Math.PI * .5 - .16, .32); belt.translate(0, .07, 0);   // 窗戶帶
-    const b2 = belt.clone(); b2.rotateY(Math.PI); const up = R * .15; belt.translate(0, 0, up); b2.translate(0, 0, up); add(belt, 'win'); add(b2, 'win');
-    const ck = new T.SphereGeometry(R * .8, 12, 8, 0, Math.PI, 0, Math.PI); ck.scale(.92, .55, .5); ck.translate(0, .432, R * .36); add(ck, 'win');
-    const hz = kind === 'prop' ? R * .95 : -R * .45;
-    for (const s of [1, -1]) {
-      if (kind === 'prop') {
-        const w = wing([[0, .08], [s * .5, .05], [s * .5, .005], [0, -.03]], .012); w.translate(0, 0, hz); add(w, 'wing');
-        const e = new T.CapsuleGeometry(.022, .12, 4, 10); e.translate(s * .155, .07, hz - .01); add(e, 'tail');
-        const p = new T.CylinderGeometry(.075, .075, .004, 20); p.translate(s * .155, .155, hz - .01); add(p, 'disc');
-      } else {
-        const w = wing([[0, .13], [s * .17, .025], [s * .47, -.16], [s * .47, -.2], [s * .17, -.075], [0, -.085]], .011); w.rotateY(-s * .09); w.translate(0, 0, hz); add(w, 'wing');
-        const wl = wing([[0, -.16], [.055, -.2], [.055, -.225], [0, -.2]], .006); wl.rotateY(-Math.PI / 2 + s * .25); wl.translate(s * .468, 0, hz + .043); add(wl, 'tail');
-        for (const [ex, ey] of kind === 'quad' ? [[.155, .06], [.29, -.03]] : [[.155, .06]]) {
-          const e = new T.CylinderGeometry(.027, .021, .1, 14); e.translate(s * ex, ey, hz - .022); add(e, 'tail');
-          const f = new T.CylinderGeometry(.021, .021, .002, 14); f.translate(s * ex, ey + .051, hz - .022); add(f, 'win');
-        }
-      }
-      const zt = kind === 'prop' ? .175 : .02, st = wing([[0, -.37], [s * .17, -.45], [s * .17, -.485], [0, -.465]], .008); st.translate(0, 0, zt); add(st, 'wing');
+  // ---------- 3D 飛機模型（照機型的真實尺寸做，單位公尺，最後縮成長度 1；機頭朝 +Y，上面是 +Z） ----------
+  const T = THREE, geoC = {};
+  // 直徑、翼展、引擎直徑、起落架高、後掠角、翼尖（s 上翹、r 後掠尖、n 平）
+  const SPEC = { A32: [3.95, 35.8, 2.4, 2.1, 27, 's'], B73: [3.9, 35.8, 2.1, 1.9, 27, 's'], A33: [5.64, 62, 3.1, 2.9, 32, 's'], A35: [6, 64.8, 3.6, 3, 34, 's'], B77: [6.2, 64.8, 3.9, 3.1, 33, 'r'], B78: [5.9, 60.1, 3.4, 2.9, 34, 'r'], B76: [5, 47.6, 2.7, 2.7, 33, 'n'], B75: [3.9, 38, 2.6, 2.9, 27, 'n'], B74: [6.5, 66, 2.9, 3.1, 39, 's'], A38: [7.6, 79.8, 3.3, 3.6, 35, 'n'], AT7: [2.87, 27, .95, 1, 3, 'n'], DH8: [2.7, 28.4, 1, 1.2, 3, 'n'], E19: [3.1, 28.7, 1.7, 1.7, 26, 's'], GLF: [2.6, 29, 1.4, 1.2, 33, 's'] };
+  const specOf = t => SPEC[/^A(31|32|2|19)/.test(t) || /^A2\dN/.test(t) ? 'A32' : /^B(73|3)/.test(t) ? 'B73' : /^GL|^CL|^C\d|^F\d/.test(t) ? 'GLF' : (t || '').slice(0, 3)] || SPEC[(LEN[t] || 45) > 50 ? 'A33' : 'A32'];
+  // 各家航空的代表色：b 機身、t 尾翼、l 機腹、e 引擎（只用顏色，不放標誌）
+  const LIV = {}; `CI,,8f79b8,cfc3e2,|BR,,0b6b43,0b6b43,0b6b43|JX,f1ece2,4a3f38,b79b6c,b79b6c|IT,,f0a31c,f0a31c,|B7,,0d7a4c,,|AE,,c23a5e,,|CX,,0c6562,9aa8a8,|HX,,c4162c,c4162c,|UO,,6d2f91,,6d2f91|HB,,3d6fb0,,|SQ,,10295a,d9a441,|TR,,f7d417,f7d417,f7d417|TG,,4d2379,d79bc0,|VN,1d6f86,155a6e,155a6e,155a6e|VJ,,dd2a1f,dd2a1f,dd2a1f|VZ,,dd2a1f,,dd2a1f|SL,,d3242b,,|FD,,dd2a1f,dd2a1f,|AK,,dd2a1f,dd2a1f,|D7,,dd2a1f,dd2a1f,|Z2,,dd2a1f,dd2a1f,|PR,,163a80,,|5J,,f6c915,f6c915,|OD,,b3202c,,|MH,,16316e,,|BI,,e5b813,,|GA,,1c6d86,,|JL,,b9141f,,|NH,,164a92,164a92,|MM,,b3247f,b3247f,|GK,d9dbdd,ee6b23,,|IJ,,0c8a4b,,|ZG,,69707a,,|KE,8fbfda,8fbfda,c9ced3,|OZ,,8b7a6d,c6b9a8,|LJ,,45a93a,,|7C,,ef7124,,|TW,,cf2a30,,|ZE,,cf1a2b,,|BX,,1398b5,,|RS,,5e5f63,,|RF,,3a3a3a,,|CA,,c01c2c,1b4a93,|MU,,17386f,c01c2c,|CZ,,1579bd,1579bd,|ZH,,c01c2c,d9a441,|MF,,1560a8,9cc7e6,|HU,,c3202e,d9a441,|FM,,c01c2c,,|HO,,7b2442,,|9C,,128243,128243,|NX,,128068,,|NU,,c01c2c,,|EK,,bf2030,,|TK,,c4151c,,|KL,3aa7dc,ffffff,,|UA,,14326f,9aa5b5,|DL,,8a1c3c,1b2f5a,|AA,c9ced6,25569b,,|QF,,d0181f,,|NZ,,1b1b1b,,|LH,,12235c,,|EY,,b89a63,,|QR,d9d6d2,64193f,,`.split('|').forEach(l => { const [k, b, t, w, e] = l.split(','); LIV[k] = { b: '#' + (b || 'f6f7f9'), t: '#' + t, l: '#' + (w || 'c9ced6'), e: '#' + (e || 'e3e6eb') }; });
+  const livOf = k => LIV[k] || { b: '#f6f7f9', t: '#6f86a8', l: '#c9ced6', e: '#e3e6eb' };
+  const regAl = r => /^B-18/.test(r) ? 'CI' : /^B-16[67]|^B-16[23]|^B-17[78]/.test(r) ? 'BR' : /^B-5[58]/.test(r) ? 'JX' : /^B-50/.test(r) ? 'IT' : /^B-168/.test(r) ? 'AE' : /^B-170/.test(r) ? 'B7' : '';
+  function build(type, al, hi) {
+    const L = LEN[type] || 45, [D, W, E, G, sw, tip] = specOf(type), R = D / 2, prop = PROP.test(type), quad = QUAD.test(type), dbl = /^A38/.test(type), c = livOf(al), P = [], N = [], C = [], col = new T.Color();
+    const push = (g, color) => { g = g.index ? g.toNonIndexed() : g; const p = g.attributes.position.array, n = g.attributes.normal.array, f = typeof color === 'function' ? color : null; if (!f) col.set(color); for (let i = 0; i < p.length; i += 9) { if (f) col.set(f((p[i] + p[i + 3] + p[i + 6]) / 3, (p[i + 1] + p[i + 4] + p[i + 7]) / 3, (p[i + 2] + p[i + 5] + p[i + 8]) / 3)); for (let j = 0; j < 9; j += 3) { P.push(p[i + j], p[i + j + 1], p[i + j + 2]); N.push(n[i + j], n[i + j + 1], n[i + j + 2]); C.push(col.r, col.g, col.b); } } };
+    const grid = (rows, color, close) => { const w = rows[0].length, v = rows.flat(2), ix = []; for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < w - (close ? 0 : 1); j++) { const a = i * w + j, b = i * w + (j + 1) % w; ix.push(a, b, a + w, b, b + w, a + w); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setIndex(ix); g.computeVertexNormals(); push(g, color); };
+    // 機身：機頭圓弧、機尾往上收
+    const nose = D * (prop ? 1.7 : 1.45), tail = D * (prop ? 3 : 3.3), vz = dbl ? 1.12 : 1.03;
+    const sec = d => { let r = R, z = 0; if (d < nose) { const u = 1 - d / nose; r = R * Math.pow(Math.max(0, 1 - Math.pow(u, 2.1)), .62); z = -R * .3 * Math.pow(u, 1.8); } const q = d - (L - tail); if (q > 0) { const u = Math.min(1, q / tail); r = R * (1 - .9 * Math.pow(u, 1.55)); z = (R - r) * .72; } if (/^B74/.test(type) && d > nose * .35 && d < L * .36) z += R * .0; return [r, z]; };
+    const surf = (d, a, o = 0) => { const [r, z] = sec(d), hump = /^B74/.test(type) ? Math.max(0, Math.sin(a)) * R * .5 * Math.max(0, Math.min(1, (d - 2) / 5)) * Math.max(0, Math.min(1, (L * .4 - d) / 9)) : 0; return [Math.cos(a) * (r + o), L / 2 - d, z + Math.sin(a) * (r * vz + o) + hump]; };
+    const seg = hi ? 28 : 12, ds = [0, .02, .06, .14, .26, .42, .6, .8, 1].map(u => u * nose), nm = hi ? 10 : 2; for (let i = 1; i <= nm; i++) ds.push(nose + (L - tail - nose) * i / nm); for (const u of hi ? [.1, .2, .32, .45, .58, .7, .82, .92, 1] : [.3, .6, 1]) ds.push(L - tail + tail * u);
+    grid(ds.map(d => Array.from({ length: seg }, (_, i) => surf(d, i / seg * 2 * Math.PI))), (x, y, z) => { const d = L / 2 - y, [, zc] = sec(d); return z - zc < -R * .52 ? c.l : d > L - tail * .42 && c.t !== '#ffffff' && !hi ? c.t : c.b; }, true);
+    const patch = (d0, d1, a0, a1, color, o = .03, n = 2, m = 2) => { for (const s of [0, 1]) grid(Array.from({ length: n }, (_, i) => Array.from({ length: m }, (_, j) => { const a = a0 + (a1 - a0) * j / (m - 1); return surf(d0 + (d1 - d0) * i / (n - 1), s ? Math.PI - a : a, o); })), color); };
+    const wz = prop ? .3 : .2;
+    if (hi) {
+      for (const row of dbl ? [.05, .62] : /^B74/.test(type) ? [.12] : [wz]) for (let d = nose * 1.35; d < L - tail * .72; d += D > 5 ? .62 : .56) patch(d, d + .27, row, row + .42 / R, '#2a3546');
+      if (/^B74/.test(type)) for (let d = 8; d < L * .3; d += .62) patch(d, d + .27, .78, .92, '#2a3546');
+      for (const d of [nose * 1.12, L * .36, L * .62, L - tail * .8]) { patch(d, d + .9, wz - .52 / R, wz + 1.2 / R, '#b4bbc6', .02); patch(d + .07, d + .83, wz - .45 / R, wz + 1.13 / R, c.b, .035); }
+      patch(nose * .3, nose * .56, .62, 1.02, '#1b2430', .03, 4, 4); patch(nose * .27, nose * .46, 1.06, 1.5, '#1b2430', .03, 4, 4); patch(nose * .47, nose * .7, .5, .82, '#1b2430', .03, 3, 3);   // 駕駛艙窗
+    } else { patch(nose * 1.3, L - tail * .72, wz, wz + .5 / R, '#3a475b', .05); patch(nose * .28, nose * .62, .6, 1.5, '#1b2430', .05, 2, 3); }
+    if (c.l !== '#c9ced6' && hi) patch(nose * .9, L - tail * .5, -.34, -.27, c.t, .025, 8);   // 腰線
+    // 翼剖面放樣
+    const foil = hi ? [[0, 0], [.03, .35], [.12, .72], [.3, 1], [.55, .82], [.8, .4], [1, .03], [.8, -.12], [.5, -.4], [.25, -.55], [.08, -.42], [.02, -.2]] : [[0, 0], [.3, 1], [1, 0], [.3, -.6]];
+    const lift = (S, color, m = [1, -1], up) => { for (const s of m) grid(S.map(q => foil.map(([u, t]) => up ? [q.x + t * q.t, q.y - u * q.c, q.z] : [s * (q.x - (q.k || 0) * t * q.t), q.y - u * q.c, q.z + t * q.t * (1 - (q.k || 0) * .75)])), color, true); };
+    const H = W / 2, tn = Math.tan(sw * D2R), y0 = prop ? L * .06 : L / 2 - L * (quad ? .3 : .335), z0 = prop ? R * 1.02 : -R * .5, dih = prop ? .02 : .1, cr = prop ? W * .1 : W * (quad ? .23 : .19), ck = prop ? W * .1 : W * .118, ct = prop ? W * .058 : W * .036, kx = H * (prop ? .4 : .36), WC = '#bcc4cf';
+    const wy = x => y0 - Math.max(0, x - R * .5) * tn, wh = x => z0 + x * dih + (prop ? 0 : (x / H) * (x / H) * H * .035);
+    const ws = [{ x: 0, y: y0, c: cr, z: z0, t: cr * .065 }, { x: kx, y: wy(kx), c: ck, z: wh(kx), t: ck * .055 }, { x: H * .7, y: wy(H * .7), c: ck + (ct - ck) * .53, z: wh(H * .7), t: ck * .035 }, { x: H * .965, y: wy(H * .965), c: ct * 1.05, z: wh(H * .965), t: ct * .05 }];
+    if (tip === 'r') ws.push({ x: H, y: wy(H) - ct * .9, c: ct * .35, z: wh(H) + .25, t: .03 }); else ws.push({ x: H * .985, y: wy(H * .985) - .1, c: ct * .95, z: wh(H * .985) + .1, t: ct * .05 });
+    lift(ws, (x, y) => hi && Math.abs(x) < H * .95 && y > wy(Math.abs(x)) - .35 ? '#dfe4ea' : WC);
+    if (tip === 's') { const h = H * (quad ? .055 : D > 5 ? .07 : .13), a = ws[4]; lift([{ ...a, k: .4 }, { x: a.x + h * .12, y: a.y - h * .25, c: ct * .8, z: a.z + h * .22, t: ct * .05, k: 1 }, { x: a.x + h * .28, y: a.y - h * .95, c: ct * .38, z: a.z + h, t: ct * .03, k: 1 }], c.t); }
+    // 尾翼
+    const hx = W * (prop ? .135 : .175), hc = W * (prop ? .075 : .105), fy = -L / 2 + W * (prop ? .16 : .19), fh = W * (prop ? .17 : .165), fc = W * (prop ? .14 : .17), ft = Math.tan((sw + (prop ? 25 : 9)) * D2R), zt = prop ? R + fh * .93 : R * .42, hy = prop ? fy - fh * ft + hc * .2 : -L / 2 + hc * 1.25;
+    lift([{ x: 0, y: hy, c: hc, z: zt, t: hc * .05 }, { x: hx, y: hy - hx * (prop ? .12 : tn * 1.08), c: hc * (prop ? .62 : .36), z: zt + (prop ? 0 : hx * .1), t: hc * .025 }], WC);
+    lift([{ x: 0, y: fy + fc * .42, c: fc * 1.5, z: R * .55, t: .16 }, { x: 0, y: fy, c: fc, z: R + fh * .06, t: fc * .045 }, { x: 0, y: fy - fh * ft, c: fc * .4, z: R + fh, t: fc * .02 }], c.t, [1], true);
+    // 引擎
+    const cyl = (pts, n, x, y, z, color) => { const g = new T.LatheGeometry(pts.map(q => new T.Vector2(q[0], q[1])), n); g.translate(x, y, z); push(g, color); }, props = [], n = hi ? 26 : 10;
+    for (const s of [1, -1]) for (const ex of quad ? [H * .36, H * .64] : [H * (prop ? .3 : .325)]) {
+      const e = E / 2, ez = prop ? wh(ex) - e * .35 : wh(ex) - e * 1.22, ey = prop ? wy(ex) + 1.7 : wy(ex) + e * 1.05;
+      if (prop) { cyl([[0, -4.2], [e * .5, -3.6], [e * .95, -2], [e, 0], [e * .8, .9], [e * .35, 1.25], [0, 1.4]], n, s * ex, ey - .6, ez, c.b); props.push([s * ex, ey + .62, ez]); continue; }
+      cyl([[e * .86, e * 1.28], [e * .95, e * 1.36], [e * 1.03, e * 1.2], [e * 1.07, e * .5], [e * 1.02, -e * .5], [e * .84, -e * 1.5], [e * .78, -e * 1.55]], n, s * ex, ey, ez, (x, y) => y > ey + e * 1.16 ? '#d5dae1' : c.e);
+      cyl([[0, e * .78], [e * .28, e * .62], [e * .86, e * .55], [e * .86, e * 1.28]], n, s * ex, ey, ez, (x, y, z) => { const r = Math.hypot(x - s * ex, z - ez); return r < e * .24 ? '#8c939d' : hi && Math.floor(Math.atan2(z - ez, x - s * ex) / Math.PI * 13 + 50) % 2 ? '#2c323b' : '#191d24'; });
+      cyl([[0, -e * 2.5], [e * .3, -e * 1.9], [e * .56, -e * 1.4], [e * .78, -e * 1.5]], n, s * ex, ey, ez, '#5d636c');
+      lift([{ x: s * ex, y: ey + e * .6, c: e * 3, z: ez + e * .8, t: .12 }, { x: s * ex, y: wy(ex) + .2, c: ck * .5, z: wh(ex) + .05, t: .12 }], c.b, [1], true);
     }
-    const fin = wing([[-.3, .02], [-.42, .19], [-.485, .19], [-.475, .02]], .009); fin.applyMatrix4(new T.Matrix4().set(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1)); add(fin, 'tail');
-    return (geoC[kind] = o);
+    const mk = () => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P.splice(0), 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N.splice(0), 3)); g.setAttribute('color', new T.Float32BufferAttribute(C.splice(0), 3)); g.scale(1 / L, 1 / L, 1 / L); return g; };
+    const body = mk(), hG = R * vz + G;
+    // 起落架
+    const wr = D > 5 ? .62 : prop ? .4 : .5, leg = (x, y, top, nx, ny) => { const g = new T.CylinderGeometry(.11, .13, top + hG - wr, 6); g.rotateX(Math.PI / 2); g.translate(x, y, (top - hG + wr) / 2); push(g, '#9aa1ab'); for (let i = 0; i < ny; i++) for (const q of [-1, 1]) { const w = new T.CylinderGeometry(wr, wr, .34, hi ? 14 : 8); w.rotateZ(Math.PI / 2); w.translate(x + q * nx, y + (i - (ny - 1) / 2) * wr * 2.2, wr - hG); push(w, '#23262b'); } };
+    leg(0, L / 2 - nose * 1.05, -R * .6, .28, 1); for (const s of [1, -1]) { const x = prop ? 2 : D * (D > 5 ? .86 : .95); leg(s * x, y0 - cr * .8, prop ? -R * .7 : z0, .5, D > 5.5 ? (/^B77|^A35K/.test(type) ? 3 : 2) : 1); if (quad) leg(s * 1.9, y0 - cr * 1.05, -R * .6, .5, 2); }
+    const gear = mk(); let disc = null;
+    if (props.length) { const pr = 1.96; for (let i = 0; i < 6; i++) { const b = new T.BoxGeometry(.24, .05, pr); b.translate(0, 0, pr / 2 + .1); b.rotateY(i * Math.PI / 3); push(b, '#3b4149'); } disc = mk(); }
+    const S = 1 / L, tp = ws[ws.length - 1];
+    return { body, gear, disc, props: props.map(q => q.map(v => v * S)), hG: hG * S, li: [[H * .985 * S, tp.y * S, tp.z * S, '#27e36a', 0], [-H * .985 * S, tp.y * S, tp.z * S, '#ff3b30', 0], [H * .985 * S, (tp.y - .8) * S, tp.z * S, '#ffffff', 1], [-H * .985 * S, (tp.y - .8) * S, tp.z * S, '#ffffff', 1], [0, 0, (R * vz + .15) * S, '#ff4a3a', 2], [0, 0, (-R * vz - .15) * S, '#ff4a3a', 2], [H * .13 * S, (wy(H * .13) + .3) * S, wh(H * .13) * S, '#fffbe6', 3], [-H * .13 * S, (wy(H * .13) + .3) * S, wh(H * .13) * S, '#fffbe6', 3]] };
   }
-  function makePlane(type, color) {
-    const kind = PROP.test(type) ? 'prop' : QUAD.test(type) ? 'quad' : 'jet', g = new T.Group();
-    for (const [geo, c] of parts(kind)) {
-      const m = new T.Mesh(geo, c === 'tail' ? mat(color) : mat({ body: '#f7f9ff', win: '#26344f', wing: '#aebfd6', disc: '#cfd6de' }[c]));
-      m.userData.tail = c === 'tail'; m.frustumCulled = false; g.add(m);
-    }
-    g.userData.color = color; return g;
+  const skin = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), glowG = new T.SphereGeometry(1, 8, 6), glowM = {}, glow = c => glowM[c] || (glowM[c] = new T.MeshBasicMaterial({ color: c }));
+  function makePlane(type, al, hi) {
+    const k = [type, LIV[al] ? al : '', hi].join('|'), m = geoC[k] || (geoC[k] = build(type, al, hi)), g = new T.Group(), add = (geo, mt) => { const x = new T.Mesh(geo, mt); x.frustumCulled = false; g.add(x); return x; };
+    add(m.body, skin); const u = g.userData; u.hG = m.hG; u.gear = add(m.gear, skin); u.disc = m.disc ? m.props.map(q => { const d = add(m.disc, skin); d.position.set(...q); return d; }) : []; u.li = hi ? m.li.map(q => { const x = add(glowG, glow(q[3])); x.position.set(q[0], q[1], q[2]); x.userData.k = q[4]; return x; }) : [];
+    return g;
   }
   let renderer, scene, cam, cur = null;   // cur：這一格的投影，標籤和點擊都用它
   const stemMat = new T.LineBasicMaterial({ color: '#7d6b8c', transparent: true, opacity: .55 }), stemGeo = new T.BufferGeometry().setFromPoints([new T.Vector3(0, 0, 0), new T.Vector3(0, 0, 1)]);
@@ -312,7 +341,7 @@
     onAdd(m, gl) {
       renderer = new T.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true }); renderer.autoClear = false;
       scene = new T.Scene(); cam = new T.Camera();
-      scene.add(new T.HemisphereLight('#ffffff', '#7f78b0', .62)); const d = new T.DirectionalLight('#fff3da', .42); d.position.set(-.8, -.5, .8); scene.add(d); scene.add(pole, ring);
+      scene.add(new T.HemisphereLight('#ffffff', '#7d8593', .7)); const d = new T.DirectionalLight('#fff3da', .45); d.position.set(-.8, -.5, .8); scene.add(d); scene.add(pole, ring);
     },
     render(gl, a) {
       const M = Array.from(a.defaultProjectionData ? a.defaultProjectionData.mainMatrix : a);
@@ -414,14 +443,16 @@
   async function get(url, ms) { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); try { const r = await fetch(url, { signal: c.signal, cache: 'no-store' }); if (!r.ok) { let m = ''; try { m = (await r.json()).msg || ''; } catch (e) {} throw new Error(m || 'HTTP ' + r.status); } return r; } finally { clearTimeout(t); } }
   let why = '', whyS = '', schedAt = 0, busy = false, timer = 0;
   async function loadSched() { if (Date.now() - schedAt < 120000) return; schedAt = Date.now(); try { useSched(parseSched(await (await get(API + '/tpe', 15000)).arrayBuffer())); whyS = ''; } catch (e) { whyS = e.message || ''; if (mode === 'live') { useSched([]); schedAt = Date.now() - 90000; } } }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastAt > 6000) poll(); });
   async function poll() {
+    if (document.hidden) { clearTimeout(timer); return; }
     if (busy) return; busy = true; clearTimeout(timer);
     let ac = null;
     for (const u of [API + '/plane']) { try { const js = await (await get(u, 12000)).json(); if (Array.isArray(js.ac)) { ac = js.ac; if (js.at) { const lag = Math.max(0, (Date.now() - js.at) / 1000); if (lag < 60) ac.forEach(a => a.seen_pos = (a.seen_pos || 0) + lag); } why = ''; break; } } catch (e) { why = e.name === 'AbortError' ? '等太久沒回應' : /fetch/i.test(e.message) ? '連不到 Cloudflare' : e.message || ''; } }
     if (ac) { if (mode !== 'live') { planes.clear(); sel && closeCard(); mode = 'live'; useSched([]); schedAt = 0; } await loadSched(); }
     else { if (mode !== 'demo') { planes.clear(); if (!demoT0) demoT0 = Date.now(); mode = 'demo'; } ac = demoPlanes(); if (!sched.length || Date.now() - schedAt > 480000) { schedAt = Date.now(); useSched(demoSched()); } demoOut(); }
     lastAt = Date.now(); ingest(ac); refresh(); busy = false;
-    timer = setTimeout(poll, POLL);
+    timer = setTimeout(poll, follow || sel || map.getZoom() > 11.5 ? 5000 : POLL);
   }
   function ingest(ac) {
     const now = Date.now();
@@ -429,12 +460,14 @@
       if (a.lat == null || (a.seen_pos || 0) > 60) continue;
       const ground = a.alt_baro === 'ground', fl = String(a.flight || '').trim();
       let p = planes.get(a.hex);
-      const was = p && pos(p, now), base = [+a.lon, +a.lat], t = now - (a.seen_pos || 0) * 1000;
+      const was = p && pos(p, now), gp0 = p && p.gp, base = [+a.lon, +a.lat], t = now - (a.seen_pos || 0) * 1000;
       if (!p) planes.set(a.hex, p = { id: a.hex, off: [0, 0, 0], hd: a.track ?? a.true_heading ?? 0 });
       const hdg = ground ? (a.true_heading ?? a.track ?? p.hd) : (a.track ?? p.hd);
-      Object.assign(p, { fl, reg: a.r || '', type: a.t || '', base, t, alt: ground ? 0 : (+a.alt_baro || 0) * .3048, ground, gs: (+a.gs || 0) * .5144, trk: a.track ?? hdg, rate: ground ? 0 : (+a.baro_rate || 0) * .00508, hdTo: hdg, mil: (a.dbFlags & 1) === 1, drone: /^[BD]/.test(a.category || ''), seen: now, script: null });
+      Object.assign(p, { fl, reg: a.r || '', type: a.t || '', base, t, alt: ground ? 0 : (+a.alt_baro || 0) * .3048, ground, gs: (+a.gs || 0) * .5144, trk: a.track ?? hdg, rate: ground ? 0 : (+a.baro_rate || 0) * .00508, hdTo: hdg, mil: (a.dbFlags & 1) === 1, rt: Array.isArray(a.rt) ? a.rt : p.rt, drone: /^[BD]/.test(a.category || ''), seen: now, script: null });
       classify(p); align(p); onTaxi(p);
-      if (was) { const q = raw(p, now), dx = was.p[0] - q[0], dy = was.p[1] - q[1]; if (dist(was.p, q) < 6000) { p.off = [dx, dy, was.z - q[2]]; p.offT = now; } else p.off = [0, 0, 0]; }
+      if (was) { const q = raw(p, now), dx = was.p[0] - q[0], dy = was.p[1] - q[1]; const far = dist(was.p, q); p.cu = p.cu && now < p.cu.t0 + p.cu.T ? p.cu : null;
+        if (p.cu) p.off = [0, 0, 0]; else if (p.dep === 'TPE' && was.z < 3 && far > 140 && far < 9000 && (p.alt > 0 || p.gs > 22)) { p.cu = catchUp(p, was, gp0, now); p.off = [0, 0, 0]; }
+        else if (far < 6000) { p.off = [dx, dy, was.z - q[2]]; p.offT = now; p.offD = Math.max(3500, Math.min(9000, far * 25)); } else p.off = [0, 0, 0]; }
     }
     for (const [id, p] of planes) {
       if (p.script && p.script.dep) { if (now > p.script.end) { planes.delete(id); if (sel === id) closeCard(); continue; } const s = pos(p, now); Object.assign(p, { base: s.p, t: now, alt: s.z, ground: s.z <= 0, gs: s.v || 0, trk: s.h, seen: now }); continue; }
@@ -466,7 +499,7 @@
   function raw(p, now) {
     if (p.ground && p.gp) { const { q, c, s } = p.gp, t = Math.min(c[c.length - 1], s + (p.gs > .8 ? p.gs * Math.min(25, Math.max(0, (now - p.t) / 1000)) : 0)); let i = 1; while (i < c.length - 1 && c[i] < t) i++;
       const u = (t - c[i - 1]) / Math.max(.01, c[i] - c[i - 1]), a = q[i - 1], b = q[i]; if (p.gs > .8) p.hdTo = brg(a, b); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, 0]; }
-    if (p.ground && !p.rw) { const q = p.gs > 1 ? move(p.base, p.trk, p.gs * Math.min(3, Math.max(0, (now - p.t) / 1000))) : p.base; return [q[0], q[1], 0]; } const dt = Math.min(60, Math.max(0, (now - p.t) / 1000)), q = p.gs > 1 ? move(p.base, p.trk, p.gs * dt) : p.base; 
+    if (p.ground && !p.rw) { const q = p.gs > 1 ? move(p.base, p.trk, p.gs * Math.min(3, Math.max(0, (now - p.t) / 1000))) : p.base; return [q[0], q[1], 0]; } const dt = Math.min(60, Math.max(0, (now - p.t) / 1000)), acc = p.ground && p.rw && p.dep && p.gs > 8 ? Math.min(12, dt) : 0, q = p.gs > 1 ? move(p.base, p.trk, p.gs * dt + .8 * acc * acc) : p.base; 
     let z = Math.max(0, p.alt + p.rate * dt); const f = p.rw;
     if (f) {   // 對準跑道後：GPS 小誤差修正到跑道中線，碰地點也落在跑道上
       const d = dist(f.a, q), an = (brg(f.a, q) - f.h) * D2R, s = d * Math.cos(an), c = d * Math.sin(an), w = p.ground ? 1 : Math.min(1, Math.max(0, 1.17 + s / 9000));
@@ -474,11 +507,24 @@
     }
     if (p.inb && !p.ground) z = Math.max(z, Math.min(p.alt, dist(q, AP[p.dest].slice(1)) * .045));   // 還沒到機場前，不會先掉到地面
     return [q[0], q[1], z]; }
+  // 收不到地面訊號時，飛機會突然出現在空中：從原地沿滑行道、跑道補播一段起飛，追上真正的位置
+  function catchUp(p, was, gp, now) {
+    const Q0 = raw(p, now), r = p.rw || runway(p), T = Math.max(6, Math.min(28, dist(was.p, Q0) / 70)), q1 = move([Q0[0], Q0[1]], p.trk, p.gs * T), Q = [q1[0], q1[1], Math.max(0, Q0[2] + p.rate * T)], P = [was.p], sd = ahead(r, was.p), ln = dist(r.a, r.b), on = Math.abs(cross(r, was.p)) < 60 && sd > -50;
+    if (!on) { if (gp && gp.k === r.k) { let i = 1; while (i < gp.c.length && gp.c[i] <= gp.s) i++; P.push(...gp.q.slice(i)); } P.push(move(r.a, r.h, 90)); }
+    const from = Math.max(on ? sd : 90, 90), qa = ahead(r, Q), lift = Math.min(ln * .72, Math.max(from + 300, Math.min(qa, ln) * .75)); const li = P.length; if (Q[2] > 0 && lift > from) P.push(move(r.a, r.h, lift)); if (qa > ln) P.push(move(r.a, r.h, ln)); P.push([Q[0], Q[1]]);
+    const c = [0]; for (let i = 1; i < P.length; i++) c.push(c[i - 1] + dist(P[i - 1], P[i])); const len = c[c.length - 1];
+    return { q: P, c, len, lo: Q[2] > 0 ? c[Math.min(li, c.length - 1)] : 1e9, z: Q[2], t0: now, T: T * 1000 };
+  }
   function pos(p, now) {
     if (p.script) return along(p.script, now);
-    const q = raw(p, now), k = p.offT ? Math.max(0, 1 - (now - p.offT) / 4000) : 0, e = k * k * (3 - 2 * k);
+    if (p.cu) { const C = p.cu, u = (now - C.t0) / C.T;
+      if (u < 1) { const t = C.len * Math.pow(u, 1.3); let i = 1; while (i < C.c.length - 1 && C.c[i] < t) i++; const w = (t - C.c[i - 1]) / Math.max(.01, C.c[i] - C.c[i - 1]), a = C.q[i - 1], b = C.q[i], q = raw(p, now), m = Math.max(0, (u - .6) / .4), e = m * m * (3 - 2 * m);
+        const z = t > C.lo ? C.z * (t - C.lo) / Math.max(1, C.len - C.lo) : 0, x = [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w]; p.hd += adiff(brg(a, b), p.hd) * .12;
+        return { p: [x[0] + (q[0] - x[0]) * e, x[1] + (q[1] - x[1]) * e], z: z + (q[2] - z) * e, h: p.hd, pitch: z > 0 ? 9 : 0, v: Math.min(90, 6 + C.len * 1.3 * Math.pow(u, .3) / C.T * 1000) }; }
+      p.cu = null; }
+    const q = raw(p, now), k = p.offT ? Math.max(0, 1 - (now - p.offT) / (p.offD || 4000)) : 0, e = k * k * (3 - 2 * k);
     p.hd += adiff(p.hdTo, p.hd) * .04;
-    return { p: [q[0] + p.off[0] * e, q[1] + p.off[1] * e], z: Math.max(0, q[2] + p.off[2] * e), h: p.hd, pitch: p.ground ? 0 : p.rate < -1 ? -1.5 + (p.alt < 300 ? 4 : 0) : p.rate > 2 ? 7 : 0 };
+    return { p: [q[0] + p.off[0] * e, q[1] + p.off[1] * e], z: Math.max(0, q[2] + p.off[2] * e), h: p.hd, roll: p.rl = (p.rl || 0) + ((p.ground ? 0 : Math.max(-26, Math.min(26, adiff(p.hdTo, p.hd) * 3))) - (p.rl || 0)) * .03, pitch: p.ground ? 0 : p.rate < -1 ? -1.5 + (p.alt < 300 ? 4 : 0) : p.rate > 2 ? 7 : 0 };
   }
   // 桃園有兩條跑道，兩頭都能用；挑飛機正對著的那一條
   const RW = [...GEO.rw, { ...TSA, n: '10/28', ap: 'TSA' }].flatMap((r, i) => { const [x, y] = r.n.split('/'); return [{ a: r.a, b: r.b, n: x, i, k: i * 2, ap: r.ap || 'TPE' }, { a: r.b, b: r.a, n: y, i, k: i * 2 + 1, ap: r.ap || 'TPE' }]; }).map(r => ({ ...r, h: brg(r.a, r.b) }));
@@ -518,7 +564,7 @@
     if (p.mil || p.drone) return;
     const S = a && schedMap.get(a[0] + +m[2]), at = p.base, tpe = AP.TPE.slice(1), dT = dist(at, tpe);
     const O = a && outs.find(o => o.al === a[0] && o.no === +m[2]); p.out = null;
-    if (p.ground) { if (S && !O && !S.cancel && Math.abs(S.eta - now) < 35 * 60000 && dT < 6000 && p.gs > 5) { p.inb = true; p.eta = 0; p.dest = 'TPE'; p.sch = S; p.gate = S.gate; p.term = S.term || '?'; p.guess = false; p.wasT = now; } else if (was && p.dest) { p.inb = true; p.eta = 0; } else { p.dep = departing(p) || (O && !O.done && dT < 6000 ? 'TPE' : ''); if (O && p.dep) { p.out = O; p.to = O.to; p.gate = O.gate; } } return; }
+    if (p.ground) { if (S && !O && !S.cancel && Math.abs(S.eta - now) < 35 * 60000 && dT < 6000 && p.gs > 5) { p.inb = true; p.eta = 0; p.dest = 'TPE'; p.sch = S; p.gate = S.gate; p.term = S.term || '?'; p.guess = false; p.wasT = now; } else if (was && p.dest) { p.inb = true; p.eta = 0; } else { p.dep = departing(p) || (O && dT < 6000 ? 'TPE' : ''); if (O && p.dep) { p.out = O; p.to = O.to; p.gate = O.gate; } } return; }
     let dest = null, eta = 0;
     if (S && S.eta - now < HOUR * 60000 && S.eta - now > -40 * 60000 && !(p.rate > 4 && dT < 80000)) { dest = 'TPE'; eta = dT < 150000 ? mins(p, dT) : Math.max(1, (S.eta - now) / 60000); p.sch = S; }
     else if (p.rate < -1.2 || (p.alt < 3300 && p.rate < 1.5)) {
@@ -558,20 +604,30 @@
 
   // ---------- 每一格：擺飛機 ----------
   let shown = [], dots = [];
+  // 哪裡 → 哪裡：先看桃機航班表，沒有才用這個班號平常飛的航線（rt）
+  function trip(p) {
+    const R = p.rt || [], tw = AP[p.inb ? p.dest : p.dep], here = tw ? tw[0] : ''; let a = '', b = '', g = false;
+    if (p.inb) { b = here; a = p.sch && p.sch.from || (R[1] === b ? (g = true, R[0]) : ''); }
+    else if (p.dep) { a = here; b = p.to || (R[0] === a ? (g = true, R[1]) : ''); }
+    else if (R[0] && R[1]) { a = R[0]; b = R[1]; g = true; }
+    return a && b && a !== b ? { t: `${a} → ${b}`, a, b, g } : null;
+  }
   const dTerm = p => p.dep !== 'TPE' ? 'x' : (p.out && p.out.term) || p.term || '?';
   const show3D = p => p.dep ? !kind || dTerm(p) === kind : p.inb && (!kind || p.term === kind);
-  function obj(key, type, color) {
-    let o = objs.get(key); if (o && o.color !== color) { scene.remove(o.g, o.st, o.sh); o = null; }
-    if (!o) { o = { color, g: makePlane(type, color), st: new T.Line(stemGeo, stemMat), sh: new T.Mesh(shGeo, shMat) }; o.st.frustumCulled = o.sh.frustumCulled = false; scene.add(o.g, o.st, o.sh); objs.set(key, o); }
+  function obj(key, type, al, hi) {
+    const id = type + al + hi; let o = objs.get(key); if (o && o.id !== id) { scene.remove(o.g, o.st, o.sh); o = null; }
+    if (!o) { o = { id, g: makePlane(type, al, hi), st: new T.Line(stemGeo, stemMat), sh: new T.Mesh(shGeo, shMat) }; o.st.frustumCulled = o.sh.frustumCulled = false; scene.add(o.g, o.st, o.sh); objs.set(key, o); }
     o.used = true; return o;
   }
   function place() {
     const now = Date.now(), ex = exag(), z = map.getZoom(); shown = []; dots = []; pole.visible = ring.visible = false; foot = null;
     for (const o of objs.values()) o.used = false;
     const put = (key, type, color, s, min, extra) => {
-      const v = toLocal(s.p, s.z * ex + (s.g || 0) + 2.2), sc = screen(v); if (!sc || sc.x < -200 || sc.y < -200 || sc.x > innerWidth + 200 || sc.y > innerHeight + 200) return;
-      const L = LEN[type] || 45, k = Math.max(L, min * cur.mpp * sc.w / cur.cd), o = obj(key, type, color);
-      v.z += k * .06; o.g.position.copy(v); o.g.scale.setScalar(k); o.g.rotation.set(s.pitch * D2R, 0, -s.h * D2R, 'ZXY');
+      const v = toLocal(s.p, s.z * ex + (s.g || 0) + .5), sc = screen(v); if (!sc || sc.x < -200 || sc.y < -200 || sc.x > innerWidth + 200 || sc.y > innerHeight + 200) return;
+      const L = LEN[type] || 45, k = Math.max(L, min * cur.mpp * sc.w / cur.cd), px0 = k / cur.mpp * cur.cd / sc.w, o0 = objs.get(key), hi = px0 > (innerWidth < 700 ? 130 : 85) * (o0 && o0.hi ? .8 : 1), al = extra.al || String(extra.a || '').slice(0, 2), o = obj(key, type, al, hi), U = o.g.userData, low = s.z < 3; o.hi = hi;
+      v.z += k * U.hG; U.gear.visible = low || s.z < (extra.up ? 60 : 550) && !extra.over; for (const d of U.disc) if (!extra.still) d.rotation.y = now * .021 % 6.283;
+      if (U.li.length) { const q = Math.max(.0022, 1.5 * cur.mpp * sc.w / cur.cd / k), b = now % 1200, on = !extra.still; for (const l of U.li) { const t = l.userData.k; l.visible = on && (t === 0 || (t === 1 ? b < 60 || b > 130 && b < 190 : t === 2 ? b > 600 && b < 700 : s.z < 3000 && (s.v ?? 99) > 12)); l.scale.setScalar(t === 3 ? q * 1.5 : q); } }
+      o.g.position.copy(v); o.g.scale.setScalar(k); o.g.rotation.set(s.pitch * D2R, (s.roll || 0) * D2R, -s.h * D2R, 'ZXY');
       o.st.visible = s.z * ex > k * .3 && !(follow && (cock || key === sel)); o.st.position.set(v.x, v.y, s.g || 0); o.st.scale.set(1, 1, Math.max(.1, v.z - (s.g || 0)));
       if (key === sel && follow && !cock && s.z > 40) { const gz = gE(s.p), a = toLocal(s.p, gz), sa = screen(a), px = q => cur.mpp * q / cur.cd; pole.visible = ring.visible = true; pole.position.set(v.x, v.y, (gz + v.z) / 2); pole.scale.set(px(sc.w) * 1.5, px(sc.w) * 1.5, Math.max(1, v.z - gz)); const rr = Math.min(px((sa || sc).w) * 16, 900); ring.position.set(v.x, v.y, gz + 4); ring.scale.setScalar(rr); if (sa) foot = { x: sa.x, y: sa.y, mx: (sa.x + sc.x) / 2, my: (sa.y + sc.y) / 2, h: Math.hypot(sa.x - sc.x, sa.y - sc.y) }; }
       o.sh.position.set(v.x, v.y, (s.g || 0) + 1); o.sh.scale.setScalar(k); shown.push({ ...extra, x: sc.x, y: sc.y, r: k / cur.mpp * cur.cd / sc.w });
@@ -581,7 +637,7 @@
       const g = s.z < 400 ? gE(s.p) : 0; p.ge = p.ge == null ? g : p.ge + (g - p.ge) * .15; s.g = p.ge * Math.max(0, 1 - s.z / 400);
       const inC = cock && follow; if (inC && p.id === sel) continue;   // 坐在駕駛艙裡，看不到自己這架
       if (inC && dist(s.p, map._eye || s.p) > 60000) continue;
-      if (show3D(p) || p.id === sel && (p.inb || p.dep)) put(p.id, p.type, COL[tone(p)], s, inC ? 20 : 54, { id: p.id, a: p.short, b: where(p), c: COL[tone(p)] });
+      if (show3D(p) || p.id === sel && (p.inb || p.dep)) put(p.id, p.type, COL[tone(p)], s, inC ? 20 : 54, { id: p.id, a: p.short, al: /^[A-Z][A-Z0-9] ?\d|^\d[A-Z] ?\d/.test(p.short) && LIV[p.short.slice(0, 2)] ? p.short.slice(0, 2) : regAl(p.reg || ''), up: !!p.dep, over: !p.inb && !p.dep, b: where(p), c: COL[tone(p)] });
       else if (!inC) { const q = screen(toLocal(s.p, s.z * ex)); if (q) dots.push({ id: p.id, x: q.x, y: q.y, n: p.short, ground: p.ground }); }
     }
     if (z > 12.2) for (const s of parked()) { const g = GEO.gates[s.gate]; if (kind && kind !== s.term) continue;
@@ -662,7 +718,7 @@ if (on) { add(on, p, 1, .2, '準備起飛', 1); continue; }
   function pill(t, x, y, c, s, box) { x2.font = `700 ${s}px ${FN}`; const w = x2.measureText(t).width + 18, h = s + 11; x2.beginPath(); x2.roundRect(x - w / 2, y - h / 2, w, h, h / 2); x2.fillStyle = c; x2.fill(); x2.lineWidth = 2; x2.strokeStyle = '#fff'; x2.stroke(); x2.fillStyle = '#fff'; x2.fillText(t, x, y + .5); box.push([x, y]); }
 
   // ---------- 跟著飛 ----------
-  let zoomK = 1, camS = null, cock = false, side = false, look = { y: 0, p: 0, t: 0 }, bank = 0, lastH = null;
+  let zoomK = .72, camS = null, cock = false, side = false, look = { y: 0, p: 0, t: 0 }, bank = 0, lastH = null;
   try { const v = localStorage.getItem('twplane_view'); cock = !v || v === 'cock'; side = v === 'side'; } catch (e) { cock = true; }
   // 把鏡頭放在指定的位置和高度：畫面中心定在它看到的那塊地面，貼地時近處才畫得出來
   function camTo(eye, alt, yaw, pit, roll) {
@@ -681,7 +737,7 @@ if (on) { add(on, p, 1, .2, '準備起飛', 1); continue; }
     applyView();
   }
   function applyView() {
-    const p = planes.get(sel), on = cock && follow && !!p; document.body.classList.toggle('cock', on); look.y = look.p = 0; lastH = null; bank = 0; camS = null; zoomK = 1;
+    const p = planes.get(sel), on = cock && follow && !!p; document.body.classList.toggle('cock', on); look.y = look.p = 0; lastH = null; bank = 0; camS = null; zoomK = .72;
     map.setCenterClampedToGround(!follow); map.setMaxPitch(follow ? 88 : 80); map.setVerticalFieldOfView(on ? (innerWidth < innerHeight ? 62 : 48) : 36.87);
     for (const h of [map.dragPan, map.dragRotate, map.touchZoomRotate]) follow ? h.disable() : h.enable();
     if (follow) { map.setPadding({ left: 0, top: 0, right: 0, bottom: 0 }); setReal(on || !realOff); if (p) lowMode(p, p.now || pos(p, Date.now())); }
@@ -727,12 +783,13 @@ if (on) { add(on, p, 1, .2, '準備起飛', 1); continue; }
   function closeCard() { stop(); sel = null; $('card').style.display = 'none'; drawPath(); renderList(); }
   const mTxt = m => m < 1.5 ? '快到了' : `約 ${Math.round(m)} 分`;
   function fill() {
-    const p = planes.get(sel); if (!p) return; const s = p.now || pos(p, Date.now()), S = p.sch;
+    const p = planes.get(sel); if (!p) return; const s = p.now || pos(p, Date.now()), S = p.sch, tr = trip(p);
+    $('cR').innerHTML = tr ? `${esc(tr.a)} <i>→</i> ${esc(tr.b)}` : ''; $('cR').title = tr && tr.g ? '這個班號平常飛的航線' : '';
     $('cN').textContent = p.name; $('vw').style.display = p.inb || p.dep ? 'flex' : 'none';
     $('vC').classList.toggle('hot', follow && cock); $('vB').classList.toggle('hot', follow && !cock && !side); $('vH').classList.toggle('hot', follow && !cock && side); live();
-    $('dN').innerHTML = `${esc(p.name)}<small>${p.dep ? (p.to ? '飛往' + p.to : '從' + AP[p.dep][0] + '起飛') : p.inb ? '往 ' + esc(where(p)) + (p.rw ? '・降落跑道 ' + p.rw.n : '') : ''}</small>`;
+    $('dN').innerHTML = `${esc(p.name)}<small>${tr ? '<b class="rt">' + esc(tr.t) + '</b>' : ''}${p.dep ? (tr ? '' : '從' + AP[p.dep][0] + '起飛') : p.inb ? (tr ? '・' : '往 ') + esc(where(p)) + (p.rw ? '・降落跑道 ' + p.rw.n : '') : ''}</small>`;
     $('dT').textContent = p.dep ? '—' : p.script || p.ground || s.z < 3 ? '落地' : p.eta < 1.5 ? '快到' : Math.round(p.eta); $('dTl').textContent = p.dep ? '起飛' : p.script || p.ground || s.z < 3 ? '滑行中' : '還有幾分';
-    $('cS').textContent = p.dep ? `${p.to ? '飛往' + p.to + '・' : ''}${s.z > 0 ? '從' + AP[p.dep][0] + '起飛，爬高中' : (s.v ?? p.gs) > 25 ? '起飛滑跑中' : p.script && Date.now() < p.script.k[0].t ? '在登機門，準備推出' : '滑行到跑道'}` : p.script ? (Date.now() > p.script.end ? '已停好' : (s.z > 0 || s.v > 30 ? '降落中' : '滑行中') + '（訊號中斷，位置是推估的）') : p.inb ? (p.ground || s.z < 3 ? '已落地，滑行中' : `${S && S.from ? '從' + S.from + '來・' : ''}${mTxt(p.eta)}${p.eta < 1.5 ? '' : '到'}`) : p.ground ? '在地面' : '不是一小時內要到台灣的飛機';
+    $('cS').textContent = p.dep ? `${s.z > 0 ? '從' + AP[p.dep][0] + '起飛，爬高中' : (s.v ?? p.gs) > 25 ? '起飛滑跑中' : p.script && Date.now() < p.script.k[0].t ? '在登機門，準備推出' : '滑行到跑道'}` : p.script ? (Date.now() > p.script.end ? '已停好' : (s.z > 0 || s.v > 30 ? '降落中' : '滑行中') + '（訊號中斷，位置是推估的）') : p.inb ? (p.ground || s.z < 3 ? '已落地，滑行中' : `${mTxt(p.eta)}${p.eta < 1.5 ? '' : '到'}`) : p.ground ? '在地面' : '不是一小時內要到台灣的飛機';
     $('cG').innerHTML = p.dep ? '' : p.inb ? `<span class="g" style="--c:${COL[p.term]}">${esc(p.dest === 'TPE' && p.term === '?' ? '桃園機場' : where(p))}</span><small>${p.dest !== 'TPE' ? '機場' : p.gate ? (GEO.gates[p.gate] ? '登機門' : '遠端機坪') : p.guess ? '航廈照航空公司推測，登機門未公布' : '登機門還沒公布'}</small>` : '';
     $('cM').innerHTML = `${p.rw ? (p.dep ? '起飛' : '降落') + '跑道 ' + p.rw.n + '<br>' : ''}機型 ${esc(p.type || '不明')}${p.reg ? '・機號 ' + esc(p.reg) : ''}`;
   }
@@ -743,11 +800,11 @@ if (on) { add(on, p, 1, .2, '準備起飛', 1); continue; }
     const x = taxi(p); src.setData(fc([F('LineString', [p.at || p.base, ...x.run, ...x.pts, ...x.end], { c: COL[p.term] })]));
   }
   function renderList() {
-    const D = [], now = Date.now(), down = p => p.ground || p.script || p.now && p.now.z < 3, L = [...planes.values()].filter(p => p.inb && !(p.script && now > p.script.end)).map(p => ({ id: p.id, n: p.name, s: (p.sch && p.sch.from) || p.type, w: where(p), t: p.term, m: down(p) ? 0 : p.eta, land: down(p) }));
+    const D = [], now = Date.now(), down = p => p.ground || p.script || p.now && p.now.z < 3, L = [...planes.values()].filter(p => p.inb && !(p.script && now > p.script.end)).map(p => ({ id: p.id, n: p.name, s: (trip(p) || {}).t || p.type, w: where(p), t: p.term, m: down(p) ? 0 : p.eta, land: down(p) }));
     const have = new Set([...planes.values()].filter(p => p.sch).map(p => same(p.sch)));
-    for (const s of uniq([...schedMap.values()])) { const m = (s.eta - now) / 60000; if (!s.done && !have.has(same(s)) && m > 12 && m <= HOUR) L.push({ n: `${IATA[s.al] || ''} ${code(s.al, s.no)}`, s: s.from + '・還沒進到範圍', w: (tName(s.term) + ' ' + s.gate).trim() || '桃園', t: s.term || '?', m, far: true }); }
-    for (const p of planes.values()) if (p.dep) D.push({ id: p.id, n: p.name, s: (p.to ? p.to + '・' : '') + (p.ground ? (p.gs > 25 ? '起飛滑跑中' : p.qt || '滑行中') : `高度 ${Math.round(p.alt / 100) * 100} 公尺`), w: AP[p.dep][0], t: 'd', k: dTerm(p), m: p.ground ? -1 + (p.qt ? Math.min(.8, p.qm / 3) : .9) : -2, dep: true });
-    for (const o of waiting()) D.push({ n: `${IATA[o.al] || ''} ${code(o.al, o.no)}`, s: o.to, w: (tName(o.term) + ' ' + o.gate).trim(), t: 'd', k: o.term, m: Math.max(0, (o.eta - now) / 60000), g: GEO.gates[o.gate] ? o.gate : '', wait: true });
+    for (const s of uniq([...schedMap.values()])) { const m = (s.eta - now) / 60000; if (!s.done && !have.has(same(s)) && m > 12 && m <= HOUR) L.push({ n: `${IATA[s.al] || ''} ${code(s.al, s.no)}`, s: s.from + ' → 桃園・還沒進到範圍', w: (tName(s.term) + ' ' + s.gate).trim() || '桃園', t: s.term || '?', m, far: true }); }
+    for (const p of planes.values()) if (p.dep) D.push({ id: p.id, n: p.name, s: (trip(p) ? trip(p).t + '・' : '') + (p.ground ? (p.gs > 25 ? '起飛滑跑中' : p.qt || '滑行中') : `高度 ${Math.round(p.alt / 100) * 100} 公尺`), w: AP[p.dep][0], t: 'd', k: dTerm(p), m: p.ground ? -1 + (p.qt ? Math.min(.8, p.qm / 3) : .9) : -2, dep: true });
+    for (const o of waiting()) D.push({ n: `${IATA[o.al] || ''} ${code(o.al, o.no)}`, s: '桃園 → ' + o.to, w: (tName(o.term) + ' ' + o.gate).trim(), t: 'd', k: o.term, m: Math.max(0, (o.eta - now) / 60000), g: GEO.gates[o.gate] ? o.gate : '', wait: true });
     const dp = dirn === 'd', all = (dp ? D : L).filter(f => !kind || (f.k || f.t) === kind).sort((a, b) => a.m - b.m);
     $('list').innerHTML = all.map(f => `<div class="f${f.far ? ' far' : ''}${f.id && f.id === sel ? ' on' : ''}" data-id="${esc(f.id || '')}" data-g="${esc(f.g || '')}"><div><b>${esc(f.n)}</b><small>${esc(f.s)}</small></div><span class="g" style="--c:${COL[f.t] || COL['?']}">${esc(f.w)}</span><span class="m">${f.dep ? (f.m < -1 ? '已起飛' : f.m < -.366 ? '排隊中' : '滑行中') : f.land ? '已落地' : f.m < 1.5 ? (dp ? '快起飛' : '快降落') : Math.round(f.m) + ` 分<small>後${dp ? '起飛' : '降落'}</small>`}</span></div>`).join('') || `<div class="hint">一小時內沒有要${dp ? '起飛' : '降落'}的飛機</div>`;
     $('dir').children[0].lastChild.textContent = L.length; $('dir').children[1].lastChild.textContent = D.length;
