@@ -80,8 +80,8 @@ select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-
 #ers{min-height:206px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--soft);border-radius:16px;padding:16px}#ers small{color:var(--mute);font-size:16px}#ers .nm{font-size:31px;line-height:1.3;color:var(--go);margin:2px 0 6px}#ers .nm.go{opacity:.55}#ers p{margin:2px 0;font-size:16px;line-height:1.6}#ers i{font-style:normal;color:var(--mute);margin-left:4px;font-size:14px}
 #ebt{display:flex;gap:10px;margin-top:12px}#eat #ego{flex:1;background:var(--hot);color:var(--hotink);min-height:54px;font-size:18px}#eat #eag{min-height:54px}#ebt button:disabled{opacity:.45}
 .ch{display:flex;flex-wrap:wrap;gap:8px}#eat .ch button{min-height:42px;padding:0 14px}#eat .ch button[aria-pressed=true]{background:var(--go);color:var(--onGo)}
-.el2{display:grid;grid-template-columns:1fr 1fr;gap:8px}#eat .el2 button{padding:12px 10px;text-align:left;line-height:1.35}.el2 small{display:block;font-weight:400;font-size:14px;color:var(--mute)}
-.app .ez .two{grid-template-columns:1fr 1fr!important;margin-bottom:12px}.app .ez .two button{background:var(--hot);color:var(--hotink);min-height:52px}
+.el2{display:grid;grid-template-columns:1fr 1fr;gap:8px}#eat .el2 button,#mkt .el2 button{padding:12px 10px;text-align:left;line-height:1.35}.el2 small{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+.app .ez .two{grid-template-columns:repeat(3,1fr)!important;margin-bottom:12px}.app .ez .two button{background:var(--hot);color:var(--hotink);min-height:52px}
 .app header .eatb{background:var(--hot);color:var(--hotink);white-space:nowrap;padding:0 14px;min-height:42px}
 
 /* 操作版面：電腦＝右邊一欄從上到下看完按完；手機＝按鈕都在拇指旁 */
@@ -112,6 +112,20 @@ select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-
 }
 
 #hbd h2+h3{margin-top:12px}
+
+/* 超市對照 */
+#mkt{width:min(620px,100vw);height:min(860px,94dvh);max-width:none;max-height:none;padding:0;border:0;border-radius:18px;background:var(--bg);color:var(--ink);overflow:hidden}#mkt[open]{display:flex;flex-direction:column}#mkt::backdrop{background:rgba(30,12,8,.6)}
+#mkt button{font:inherit;font-weight:700;border:0;border-radius:12px;min-height:44px;padding:0 14px;background:var(--soft);color:var(--ink);cursor:pointer}#mkt button:focus-visible,#mkt input:focus-visible,#mkt summary:focus-visible{outline:3px solid var(--go);outline-offset:-3px}
+#mhd{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px}#mhd h2{margin:0;font-size:20px}#mtp{padding:0 16px 8px}#mtp[hidden]{display:none}
+#mqi{width:100%;box-sizing:border-box;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;min-height:46px;padding:0 12px;font:inherit;font-size:16px}
+#mct{display:flex;gap:6px;overflow-x:auto;margin-top:8px;scrollbar-width:none}#mct button{flex:none;min-height:42px}#mkt #mct button[aria-pressed=true]{background:var(--go);color:var(--onGo)}
+#mls{flex:1;min-height:0;overflow:auto;padding:4px 16px 16px}#mls h3{margin:14px 0 8px;font-size:16px}#mls .mh{color:var(--mute);font-size:15px;line-height:1.5;margin:8px 0}
+.mk,.say{list-style:none;margin:0;padding:0}.mk li,.say li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
+#mkt .ck{flex:1;display:flex;align-items:center;gap:14px;text-align:left;background:none;padding:9px 2px;font-weight:400;min-width:0}.ck>i{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid var(--mute);display:grid;place-items:center;font-style:normal;font-weight:900;font-size:19px;box-sizing:border-box}.mk .on .ck>i{background:var(--go);border-color:var(--go);color:var(--onGo)}
+.ck span,.say span{display:block;min-width:0;flex:1}.ck b,.say b{display:block;font-size:22px;line-height:1.3;font-weight:900}.ck em,.say em{display:block;font-style:normal;font-size:17px;color:var(--go);font-weight:700}.ck small{display:block;font-size:15px;color:var(--mute);line-height:1.4}
+#mkt .sp{flex:none;min-width:46px;padding:0 8px}#mls details{background:var(--soft);border-radius:12px;margin:0 0 8px;padding:0 14px}#mls summary{min-height:44px;line-height:44px;font-weight:700;cursor:pointer}#mls details .sp{background:var(--bg)}.kw{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding-bottom:12px}.kw b{display:block;font-size:18px}.kw span{color:var(--mute);font-size:15px}.kw b{color:var(--ink)}
+#mft{display:flex;gap:10px;padding:12px 16px;border-top:1px solid var(--line)}#mkt #mgo{flex:1;min-height:54px;font-size:18px;background:var(--hot);color:var(--hotink)}#mkt #mgo:disabled{opacity:.45}#mkt #mcl{min-height:54px}#mkt .el2 i{font-style:normal;color:var(--go)}#mcl[hidden]{display:none}
+@media(max-width:640px){#mkt{width:100vw;height:100dvh;border-radius:0}}
 </style>
 </head>
 <body>
@@ -379,7 +393,7 @@ select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-
 </style>
 <div id="appA" class="app">
 <header>
- <h1>主菜模擬器 <small>V14</small></h1>
+ <h1>主菜模擬器 <small>V15</small></h1>
  <div class="mach" role="group" aria-label="選鍋具"><button data-m="-1">鐵鍋</button><button data-m="0">烤箱</button><button data-m="1">微波爐</button><button data-m="2">電鍋</button></div>
  <button id="pick">換菜</button>
  <button type="button" class="eatb">今天吃什麼</button>
@@ -414,7 +428,7 @@ select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-
  </div>
 </section>
 <dialog id="dlg" aria-label="選菜">
- <form method="dialog"><div><input id="q" type="search" placeholder="找菜名或食材，例如：蝦、豆腐" aria-label="搜尋"><button type="button" id="goto" class="on" style="flex:1" hidden></button><button style="background:var(--line)">關閉</button></div><div id="mode"><button type="button" data-m="0">全部菜單</button><button type="button" data-m="1">用手邊食材找</button></div></form>
+ <form method="dialog"><div><input id="q" type="search" placeholder="找菜名或食材，例如：蝦、豆腐" aria-label="搜尋"><button type="button" id="goto" class="on" style="flex:1" hidden></button><button style="background:var(--line)">關閉</button></div><div id="mode"><button type="button" data-m="0">全部菜單</button><button type="button" data-m="1">選料配菜</button></div></form>
  <div id="flt"><div id="rgs" role="group" aria-label="地區"></div><div id="sel"><select id="lvs" aria-label="難度"></select><select id="cats" aria-label="食材"></select></div>
   <details id="nod"><summary>我不吃<b id="nosum"></b></summary><div id="nob"><label for="no">我不吃</label><input id="no" autocomplete="off" enterkeyhint="done" placeholder="例如：香菜、茄子"><button type="button" id="noadd">加入</button></div><div id="nos" class="chips"></div><p id="nomsg" aria-live="polite"></p></details></div>
  <div id="have" hidden></div>
@@ -663,7 +677,7 @@ select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-
 </style>
 <div id="appB" class="app" hidden>
 <header>
- <h1>主菜模擬器 <small>V14</small></h1>
+ <h1>主菜模擬器 <small>V15</small></h1>
  <div id="omach" class="mach" role="group" aria-label="選鍋具"><button data-m="-1">鐵鍋</button><button data-m="0">烤箱</button><button data-m="1">微波爐</button><button data-m="2">電鍋</button></div>
  <button id="opick">換菜</button>
  <button type="button" class="eatb">今天吃什麼</button>
@@ -682,7 +696,7 @@ select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-
  <div class="top"><div id="osay" aria-live="polite"></div><div id="ospd"><span>速度</span><button data-s=".5">慢</button><button data-s="1" aria-pressed="true">中</button><button data-s="2.5">快</button></div></div>
  <div class="row"><div id="oheat" role="group"></div><button id="onext"><i></i><span></span></button><button id="otake">提早拿出來</button></div>
 </section>
-<dialog id="odlg" aria-label="換菜"><div class="hd"><div><input id="oq" type="search" placeholder="找菜名或食材" aria-label="搜尋"><button id="ogoto" class="on" style="flex:1" hidden></button><button class="x" id="ocls">關閉</button></div><div id="omode"><button data-k="0">全部菜單</button><button data-k="1">用手邊食材找</button></div></div>
+<dialog id="odlg" aria-label="換菜"><div class="hd"><div><input id="oq" type="search" placeholder="找菜名或食材" aria-label="搜尋"><button id="ogoto" class="on" style="flex:1" hidden></button><button class="x" id="ocls">關閉</button></div><div id="omode"><button data-k="0">全部菜單</button><button data-k="1">選料配菜</button></div></div>
  <div id="oflt"><div id="orgs" role="group" aria-label="地區"></div><div id="osel"><select id="olvs" aria-label="難度"></select><select id="ocats" aria-label="食材"></select></div><details id="onod"><summary>我不吃<b id="onosum"></b></summary><div id="onob"><label for="ono">我不吃</label><input id="ono" autocomplete="off" enterkeyhint="done" placeholder="例如：香菜、茄子"><button id="onoadd">加入</button></div><div id="onos" class="chips"></div><p id="onomsg"></p></details><div id="ohave" class="chips"></div></div>
  <div id="olist"></div>
  <div id="osrc">材料、溫度和時間是照家常做法整理的估計值，沒有實際下鍋試過，每台機器不同，請以熟度為準。雞肉中心要到 74°C，絞肉 71°C，微波的蛋 74°C。「我不吃」是給挑食用的，會過敏的人請自己看醬料成分。<br>參考：<a href="https://hgic.clemson.edu/factsheet/microwave-food-safety/">微波安全</a>、<a href="https://food.unl.edu/article/microwave-safety/">微波靜置與溫度</a>、<a href="https://www.fda.gov/food/training-resources/key-temperatures-egg-safety-food-service-operations-and-retail-food-stores">蛋的安全溫度</a>、<a href="https://uptogo.com.tw/?p=1959875">雞腿排烤箱時間</a></div>
@@ -691,6 +705,7 @@ select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-
 </div>
 <dialog id="hand" aria-label="手把手教學"><div id="hhd"><span id="hti"></span><span id="hpg"></span><button type="button" id="hcl">關閉</button></div><div id="hbar"><i></i></div><div id="hbd" aria-live="polite"></div><div id="htm" hidden></div><div id="hft"><button type="button" id="hpv">上一步</button><button type="button" id="hnx"></button></div></dialog>
 <dialog id="eat" aria-label="今天吃什麼"><div id="ehd"><h2 id="etl"></h2><button type="button" id="ecl">關閉</button></div><div id="ebd"></div></dialog>
+<dialog id="mkt" aria-label="超市買菜對照表"><div id="mhd"><h2>超市買菜對照表</h2><button type="button" id="mxx">關閉</button></div><div id="mtp"><input id="mqi" type="search" placeholder="打中文，或照著標籤打土耳其文" aria-label="找食材" autocomplete="off"><div id="mct" role="group" aria-label="分類"></div></div><div id="mls"></div><div id="mft"><button type="button" id="mcl">清除</button><button type="button" id="mgo"></button></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 // ───────── 共用：畫質、廚房材質、篩選 ─────────
@@ -779,7 +794,7 @@ const A={
  zuc:c=>bx(122,25,c,24,ln(['M-110 -12h220','M-110 0h220','M-110 12h220'],'#fff',2,.25)),
  cab:{w:92,h:62,s:'<path d="M-92 -6Q-60 -66 20 -62Q92 -56 92 8Q80 60 0 62Q-76 58 -92 -6z" fill="#cfe39a"/>'+ln(['M-86 0Q0 -8 86 -22','M-60 -4Q0 -50 40 -56','M-50 2Q10 46 50 50','M-20 -4Q30 -30 70 -40','M-20 2Q30 22 76 26'],'#f4f9dd',5,.85)+'<path d="M-92 -6l34 -8v20l-30 8z" fill="#f2f0cf"/>'},
  nap:{w:135,h:50,s:'<path d="M-135 -28Q-20 -46 60 -50Q135 -46 135 0Q135 46 60 50Q-20 46 -135 28z" fill="#c4dc84"/><path d="M-135 -24Q-20 -34 60 -22Q90 0 60 22Q-20 34 -135 24z" fill="#f4f4dc"/>'+ln(['M-120 -8Q0 -14 110 -26','M-120 8Q0 14 110 26','M-120 0h240'],'#a9c46a',2.5)},
- mush:{w:62,h:54,s:'<path d="M-62 6Q-60 -54 0 -54Q60 -54 62 6Q40 18 22 14V46Q0 60 -22 46V14Q-44 18 -62 6z" fill="#efe4d0"/><path d="M-50 4Q0 18 50 4" stroke="#b79c78" stroke-width="5" fill="none"/>'},
+ mush:{w:62,h:54,s:'<path d="M-62 6Q-60 -54 0 -54Q60 -54 62 6Q40 18 22 14V46Q0 60 -22 46V15Q-44 18 -62 6z" fill="#efe4d0"/><path d="M-50 4Q0 18 50 4" stroke="#b79c78" stroke-width="5" fill="none"/>'},
  flo:(c,s)=>({w:92,h:62,s:`<path d="M-92 -14h70v28h-70z" fill="${s}"/><path d="M-30 0L30 -34M-30 0L40 0M-30 0L30 34" stroke="${s}" stroke-width="15"/>${rp(9,i=>`<circle cx="${22+(i%3)*24}" cy="${(i/3|0)*32-32}" r="21" fill="${c}"/>`)}${rp(9,i=>`<circle cx="${17+(i%3)*24}" cy="${(i/3|0)*32-38}" r="6" fill="#fff" opacity=".2"/>`)}`}),
  beans:{w:125,h:46,s:rp(6,i=>`<path d="M-125 ${i*15-38}Q0 ${i*15-46+(i%2)*14} 125 ${i*15-38}" stroke="${i%2?'#5cab3c':'#4c9a34'}" stroke-width="12" fill="none" stroke-linecap="round"/>`)},
  tofu:bx(92,58,'#fbf4e2',6,'<rect x="-92" y="44" width="184" height="14" rx="4" fill="#e4d8b8"/>'),
@@ -967,7 +982,7 @@ let P=[],pi=0,G=null;
 function render(){tok++;const p=P[pi],b=q('#hbd');q('#hti').textContent=G.n;q('#hpg').textContent=`${pi+1} / ${P.length}`;q('#hbar i').style.width=(pi+1)/P.length*100+'%';q('#hpv').disabled=!pi;q('#hnx').textContent=!pi?'好來，我快餓死了':pi==P.length-1?'完成，開動！':'做好了，下一步';
  if(p.k=='cut'){const L=p.L;b.innerHTML=`<h2>${L.t||'切'+p.n}<small>${esc(p.amt)}</small></h2><p class="big">切成：<b>${L.z}</b></p><div id="hbo"><svg viewBox="-180 -110 360 220" role="img" aria-label="${p.n}切法示範"><rect x="-176" y="-106" width="352" height="212" rx="20" fill="#d9a66a"/><path d="M-160 -62H160M-160 -8H160M-160 52H160" stroke="#b9824a" stroke-width="2" opacity=".45"/><g id="hfd"></g><g id="hgd"></g>${CLAW}${KN}</svg><b id="hnum"></b></div><ol id="hst">${L.s.map((s,i)=>`<li><button type="button" data-i="${i}"><span>${s.t}</span>${cnt(s)?`<b>${s.x==2?'每半 ':''}${cnt(s)} 刀</b>`:''}</button></li>`).join('')}</ol>${[L.half?'只用一部分，剩下的用保鮮膜包好放冰箱。':'',p.rep,L.tip,L.raw?'切完生肉，刀、砧板和手都要用洗碗精洗過，再切別的。':''].filter(Boolean).map(x=>`<p class="tip">${x}</p>`).join('')}<button type="button" id="hre">再看一次</button>`;
   if(L.egg)L.z&&(b.querySelector('.big').innerHTML=`好了的樣子：<b>${L.z}</b>`);q('#hst').onclick=e=>{const x=e.target.closest('button');if(x)play(L,+x.dataset.i,0)};q('#hre').onclick=()=>play(L,0,1);play(L,0,1)}
- else if(p.k=='list'){b.innerHTML=`<h2>先把東西拿出來<small>2 人份</small></h2><h3>需要什麼材料</h3><ul class="it">${p.items.map(i=>`<li><span>${i.n}${i.tr?` <i lang="tr">${i.tr}</i>`:''}</span><b>${esc(i.amt)}</b></li>`).join('')}</ul><h3>調味</h3>${p.sauce.length?`<ul class="it">${p.sauce.map(x=>`<li><span>${x[0]}${x[2]?` <i lang="tr">${x[2]}</i>`:''}</span><b>${esc(x[1])}</b></li>`).join('')}</ul>`:'<p>不用另外買</p>'}<h3>工具</h3><p>${p.tool}</p><p class="tip">1 大匙是喝湯的湯匙 1 匙，1 小匙是攪咖啡的小湯匙 1 匙。</p>${p.note?`<p class="tip">${p.note}</p>`:''}${G.full?'<button type="button" id="hall">不用一步一步，一頁看完</button>':''}`;if(G.full)q('#hall').onclick=()=>{D.close();G.full()}}
+ else if(p.k=='list'){b.innerHTML=`<h2>先把東西拿出來<small>2 人份</small></h2><h3>需要什麼材料</h3><ul class="it">${p.items.map(i=>`<li><span>${i.n}${(APPS.trx(i.n)||i.tr)?` <i lang="tr">${APPS.trx(i.n)||i.tr}</i>`:''}</span><b>${esc(i.amt)}</b></li>`).join('')}</ul><h3>調味</h3>${p.sauce.length?`<ul class="it">${p.sauce.map(x=>`<li><span>${x[0]}${x[2]?` <i lang="tr">${x[2]}</i>`:''}</span><b>${esc(x[1])}</b></li>`).join('')}</ul>`:'<p>不用另外買</p>'}<h3>工具</h3><p>${p.tool}</p><p class="tip">1 大匙是喝湯的湯匙 1 匙，1 小匙是攪咖啡的小湯匙 1 匙。</p>${p.note?`<p class="tip">${p.note}</p>`:''}${G.full?'<button type="button" id="hall">不用一步一步，一頁看完</button>':''}`;if(G.full)q('#hall').onclick=()=>{D.close();G.full()}}
  else if(p.k=='safe'){b.innerHTML=`<h2>切之前先看這個</h2><div id="hbo"><svg viewBox="-180 -110 360 220" role="img" aria-label="手指彎起來按住食材，刀在旁邊切">${BOARD}${at(10,0,A.zuc('#4e8f3a').s)}<g class="slide">${at(0,18,CLAW.replace(' id="hcw" opacity="0"',''),1)}<g class="chop">${at(20,-14,KN.replace(' id="hkn" opacity="0"',''))}</g></g></svg><b id="hnum">指尖往內縮</b></div><ol class="rule"><li><b>砧板底下墊濕紙巾</b><span>砧板才不會滑</span></li><li><b>手指彎起來，像貓爪</b><span>指甲按住食材，指尖往內縮，刀碰不到</span></li><li><b>圓的先切一刀變平</b><span>平的那面朝下，不會滾</span></li><li><b>慢慢切</b><span>刀往前推再往下，大小不一樣也沒關係</span></li></ol><p class="tip">先切菜，最後才切生肉，就不用一直洗砧板。</p>`}
  else if(p.k=='cook'){const m=mins(p.t);b.innerHTML=`<h2>${p.h}${p.of?`<small>第 ${p.i} 步，共 ${p.of} 步</small>`:''}</h2><div id="hbo"><svg viewBox="-180 -110 360 220" role="img" aria-label="動作示範"><clipPath id="hcl2"><rect x="-176" y="-106" width="352" height="212" rx="20"/></clipPath><g id="hsc" clip-path="url(#hcl2)"></g></svg><b id="hnum"></b></div>${p.f!=null?flame(p.f):''}<p class="do">${p.t}</p>${m.length?`<div class="tb">${m.map(x=>`<button type="button" data-m="${x}">開始計時 ${x} 分鐘</button>`).join('')}</div>`:''}${p.tip?`<p class="tip">${p.tip}</p>`:''}`;for(const x of b.querySelectorAll('.tb button'))x.onclick=()=>timer(+x.dataset.m);roll(p.sc)}
  else b.innerHTML=`<h2>看一下好了沒</h2>${/粉紅|切開|沒有紅色/.test(p.t)?`<div id="hbo"><svg viewBox="-180 -110 360 220" role="img" aria-label="熟了沒，看切開的顏色">${/牛排|牛肉片/.test(p.m)?DONE.replace('全白','沒紅色'):DONE.replace('全白',/牛|羊|絞/.test(p.m)?'沒紅色':'全白').replace('#fff6ea',/牛|羊/.test(p.m)?'#b08a72':'#fff6ea')}</svg></div>`:''}<p class="do">${p.t}</p>${p.note?`<p class="tip">${p.note}</p>`:''}${p.raw?'<p class="tip">還沒熟就再煮 2 分鐘，再看一次。肉一定要熟透才能吃。</p>':''}`;
@@ -1027,9 +1042,152 @@ function decide(){clearTimeout(et);const L=pool(),box=eq('#ers');if(!L.length){p
  if(calm)return fin();for(const b of E.querySelectorAll('#ebt button'))b.disabled=true;let k=0;(function sp(){if(k++>11)return fin();box.innerHTML=`<small>幫你選</small><b class="nm go">${L[Math.random()*L.length|0].n}</b>`;et=setTimeout(sp,50+k*k*1.6)})()}
 APPS.eat=()=>{eq('#etl').textContent='今天吃什麼';draw();E.showModal();decide()};
 APPS.lazy=()=>{eq('#etl').textContent='超級簡單';APPS.a.show(-1);const L=LZ.filter(r=>!APPS.a.ban(r.items.map(i=>i.n+' '+i.tr).join().toLowerCase(),r.n));const ek=APPS.b.easy().filter(r=>r.m==2);eq('#ebd').innerHTML='<h3>電鍋：抹油、切肉、調味，按下去就好</h3><div class="el2">'+ek.map(r=>`<button type="button" data-k="${r.n}"><b>${r.n}</b><small>${r.t} 分鐘</small></button>`).join('')+'</div><h3>連切都不用切</h3><div class="el2">'+L.map(r=>`<button type="button" data-n="${r.n}"><b>${r.n}</b><small>${r.t} 分鐘・${r.u=='無'?'不用開火':UN[r.u]}</small></button>`).join('')+'</div>';eq('#ebd').onclick=e=>{const b=e.target.closest('.el2 button');if(b){E.close();b.dataset.k?APPS.go(2,b.dataset.k):lz(LZ.find(r=>r.n==b.dataset.n))}};E.showModal()};
-eq('#ecl').onclick=()=>E.close();E.onclose=()=>clearTimeout(et);APPS.handOpen=()=>D.open||E.open;APPS.LZ=LZ;APPS.lzGo=lz;APPS.pool=pool;
+eq('#ecl').onclick=()=>E.close();E.onclose=()=>clearTimeout(et);APPS.handOpen=()=>D.open||E.open||document.getElementById('mkt').open;APPS.LZ=LZ;APPS.lzGo=lz;APPS.pool=pool;
+// ── 超市對照表：中文｜土耳其文（標籤上會看到的字）｜怎麼認、怎麼煮｜對到的食材
+const MK=`#雞肉
+去骨雞腿排|Tavuk pirzola / Piliç pirzola|最不會失敗，蒸、煎都嫩。看到 kemiksiz 才是去骨|雞腿排,雞腿塊,雞丁
+雞胸肉|Tavuk göğüs / Tavuk bonfile|沒骨頭沒皮，切薄片炒，煮太久會柴|雞片,雞丁
+切好的雞丁|Tavuk kuşbaşı / Tavuk sote|不用自己切，最省事|雞丁,雞腿塊
+雞翅|Tavuk kanat|用燜的或烤的|雞翅
+棒棒腿|Tavuk baget|有骨頭，要多煮 15 分鐘|
+整支雞腿|Tavuk but|有骨頭，要多煮 15 分鐘|
+雞絞肉|Tavuk kıyma|炒散就好|雞絞肉
+整隻雞|Bütün tavuk / Bütün piliç|新手先不要買|
+烤好的雞|Piliç çevirme|熟的，買回家直接吃|現成烤雞
+火雞胸肉|Hindi göğüs|和雞胸一樣煮|火雞肉片
+#牛肉
+牛絞肉|Dana kıyma|最好用，炒散就熟|牛絞肉,漢堡排,牛肉丸
+牛肉塊|Dana kuşbaşı|燉湯用，要煮 1 小時才會軟|牛腩
+炒肉用牛肉|Dana sote|切小塊或細條，快炒|牛柳,牛肉片
+牛肉薄片|Dana biftek|可以請肉攤切薄一點|牛肉片,牛柳
+肋眼牛排|Dana antrikot|有油花，煎牛排用|牛排,牛肉片
+紐約客牛排|Dana kontrfile|煎牛排用，比肋眼瘦|牛排
+菲力|Dana bonfile|最嫩也最貴|牛排,牛柳
+牛腱|Dana incik|要燉很久|牛腱
+生的肉丸|Köfte|買回來煎熟就好|牛肉丸
+牛培根|Dana bacon / Dana füme|和蛋一起煎|牛培根
+#羊肉
+羊肉塊|Kuzu kuşbaşı|燉的，要煮 1 小時|羊肉塊
+羊排|Kuzu pirzola|煎或烤|羊肋排
+羊絞肉|Kuzu kıyma|和牛絞肉一樣炒|羊絞肉
+羊腿肉|Kuzu but|請肉攤切薄片來炒|羊肉片
+#加工肉
+土耳其辣腸|Sucuk|很鹹很香，切片煎|牛肉辣腸
+熱狗|Sosis|煮熟或煎熟|
+風乾牛肉|Pastırma|很鹹，夾麵包吃|
+#魚和海鮮
+鱸魚片|Levrek fileto|fileto＝去骨的魚片|鱸魚片,魚片
+鯛魚片|Çipura fileto|和鱸魚一樣煮|鯛魚片,魚片
+鮭魚|Somon|煎或蒸|鮭魚排
+鱈魚|Morina / Mezgit|白肉魚，很清淡|鱈魚排
+鯖魚|Uskumru|油多，烤的好吃|鯖魚
+鯷魚|Hamsi|冬天便宜，整條煎|鯷魚
+鰹魚|Palamut|秋冬才有|鰹魚塊
+蝦仁|Ayıklanmış karides|ayıklanmış＝剝好的|蝦仁
+帶殼蝦|Karides|冷凍櫃也有|帶殼蝦,蝦仁
+魷魚|Kalamar|切好的圈在冷凍櫃|中卷,花枝
+淡菜|Midye|帶殼的叫 kabuklu midye|淡菜
+鮪魚罐頭|Ton balığı|罐頭區|鮪魚罐頭
+#蛋、奶、起司
+雞蛋|Yumurta|一盒 10 或 15 顆|蛋液,荷包蛋,帶殼蛋
+原味優格|Yoğurt|原味就叫 yoğurt|原味優格
+牛奶|Süt|günlük süt 要冷藏|牛奶
+黃起司|Kaşar peyniri|會牽絲，夾麵包、撒飯上|起司絲,起司片
+哈羅米起司|Hellim peyniri|可以直接煎|哈羅米起司
+白起司|Beyaz peynir|很鹹，早餐配麵包|
+奶油|Tereyağı|冷藏區|奶油
+#蔬菜水果
+洋蔥|Kuru soğan|常放一大袋|洋蔥
+番茄|Domates||番茄
+馬鈴薯|Patates||馬鈴薯,整顆馬鈴薯
+地瓜|Tatlı patates|大超市才有|地瓜
+紅蘿蔔|Havuç||紅蘿蔔
+青椒|Dolmalık biber / Çarliston biber|不辣|青椒
+尖椒|Sivri biber|有的會辣|尖椒,青椒
+紅甜椒|Kapya biber|紅色長長的，不辣|紅甜椒,彩椒
+茄子|Patlıcan||茄子
+櫛瓜|Kabak||櫛瓜
+小黃瓜|Salatalık||小黃瓜
+高麗菜|Beyaz lahana|很大顆，可以請他切一半|高麗菜
+菠菜|Ispanak|沙子多，要洗三次|菠菜,菠菜葉
+綠花椰|Brokoli||綠花椰
+白花椰|Karnabahar||白花椰
+洋菇|Mantar / Kültür mantarı||洋菇,香菇
+四季豆|Taze fasulye|一定要煮到軟|四季豆
+韭蔥|Pırasa|像很粗的蔥|韭蔥
+南瓜|Bal kabağı|常切好一塊一塊賣|南瓜
+芹菜根|Kereviz|圓圓的根|芹菜根
+芹菜|Kereviz sapı|一根一根的|芹菜
+抱子甘藍|Brüksel lahanası||抱子甘藍
+甜菜葉|Pazı||甜菜葉
+黑甘藍|Kara lahana||黑甘藍
+玉米|Mısır|整根的|玉米
+香蕉|Muz||香蕉
+檸檬|Limon||檸檬片
+蔥|Taze soğan / Yeşil soğan|比台灣的粗|
+大蒜|Sarımsak||
+薑|Zencefil|大超市才有|
+香菜|Kişniş|不好找，可用巴西里代替|
+巴西里|Maydanoz|到處都有|
+#飯、麵、麵包
+白米|Baldo pirinç / Osmancık pirinç|口感最像台灣米|白米,白飯
+煮好的飯|Pilav|餐館、熟食區買|白飯,熱白飯
+義大利麵|Spagetti||義大利麵,油麵
+通心粉|Makarna||通心粉
+麵包|Ekmek|麵包店每天現烤|麵包
+吐司|Tost ekmeği|包裝的|吐司
+布格麥|Bulgur|pilavlık bulgur 是粗的|布格麥
+小餃子|Mantı|冷藏或冷凍櫃|土耳其小餃子
+泡麵|Hazır noodle||泡麵
+燕麥|Yulaf ezmesi||燕麥
+千層麵皮|Lazanya||千層麵皮
+#罐頭、湯包
+熟鷹嘴豆|Haşlanmış nohut|haşlanmış＝煮熟的，可以直接吃|鷹嘴豆,熟鷹嘴豆罐頭
+紅腰豆|Meksika fasulyesi|罐頭|腰豆
+玉米罐頭|Konserve mısır||玉米粒,玉米罐頭
+扁豆湯包|Mercimek çorbası|乾的湯粉，加水煮|扁豆湯包
+義大利麵醬|Makarna sosu||義大利麵醬
+#調味料
+鹽|Tuz||
+糖|Toz şeker||
+醬油|Soya sosu|大超市的亞洲區|
+葵花油|Ayçiçek yağı|炒菜用|
+橄欖油|Zeytinyağı||
+黑胡椒|Karabiber||
+奧勒岡|Kekik|灑雞肉、魚都好|
+紅椒粉|Toz biber / Pul biber|pul biber 會辣|
+孜然|Kimyon||
+番茄膏|Domates salçası|煮湯、煮肉用|
+醋|Sirke||
+蜂蜜|Bal||
+雞湯塊|Tavuk bulyon||
+美乃滋|Mayonez||`;
+const MG=[];for(const l of MK.split('\n')){if(l[0]=='#'){MG.push([l.slice(1),[]]);continue}const[z,t,n,m]=l.split('|');MG[MG.length-1][1].push({z,t,n,m:m?m.split(','):[]})}
+const MA=MG.flatMap(g=>g[1]),TRX={};for(const x of MA)for(const n of x.m)TRX[n]=TRX[n]||x.t.split(' / ')[0];Object.assign(TRX,{蛋液:'Yumurta',白飯:'Pilav',雞腿塊:'Tavuk pirzola (kemiksiz)',雞腿排:'Tavuk pirzola (kemiksiz)',牛柳:'Dana sote',牛肉片:'Dana biftek',蝦仁:'Ayıklanmış karides',油麵:'Spagetti',香菇:'Mantar'});
+const SAY=[['請幫我去骨','Kemiksiz olsun lütfen'],['請切成小塊','Kuşbaşı doğrar mısınız?'],['請切薄片','İnce dilimler misiniz?'],['要半公斤','Yarım kilo lütfen'],['請去皮','Derisiz olsun lütfen'],['這是豬肉嗎？','Bu domuz eti mi?']];
+const KW=[['kemiksiz','沒骨頭'],['kemikli','有骨頭'],['derisiz','沒有皮'],['Piliç','就是雞肉'],['Dana','牛'],['Kuzu','羊'],['kıyma','絞肉'],['kuşbaşı','切小塊'],['fileto','去骨魚片'],['donuk','冷凍'],['SKT / Son kullanma','有效日期']];
+const M=document.getElementById('mkt'),mq=x=>M.querySelector(x),HK='wokSim.v1.mkt';let hv=new Set,mcat=0,mv=0;try{hv=new Set(JSON.parse(localStorage.getItem(HK)||'[]'))}catch(e){}
+const nrm=x=>x.toLowerCase().replace(/ı|i̇/g,'i').replace(/ş/g,'s').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/â/g,'a');
+// 唸給店員聽：手機有土耳其語音才會出聲
+const TTS='speechSynthesis'in window,speak=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/ \/ .*/,''));u.lang='tr-TR';u.rate=.85;const v=speechSynthesis.getVoices().find(v=>/^tr/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}};
+const spk=t=>TTS?`<button type="button" class="sp" data-sp="${t}" aria-label="唸出 ${t}">唸</button>`:'';
+const STP=/^(原味優格|牛奶|奶油|檸檬片|起司絲|石榴籽|蝦米|酸菜|菜脯|酸豆|菠菜葉)$/;
+function dishes(){APPS.a.show(-1);const have=new Set(MA.filter(x=>hv.has(x.z)).flatMap(x=>x.m)),A=[...LZ.map(r=>({...r,main:r.items.map(i=>i.n).filter(n=>!/^(蜂蜜|美乃滋|橄欖油|檸檬汁|奶油|醬油|雞湯塊|核桃)$/.test(n))})),...APPS.a.all(),...APPS.b.all()].filter(r=>!APPS.a.ban(r.items.map(i=>i.n+' '+(i.tr||'')).join().toLowerCase(),r.n));
+ return A.map(r=>{const m=r.main.filter(n=>r.lazy||!STP.test(n)),miss=m.filter(n=>!have.has(n));return{r,miss,hit:m.length-miss.length}}).filter(x=>x.hit&&x.miss.length<2).sort((a,b)=>a.miss.length-b.miss.length||(a.r.lv||0)-(b.r.lv||0)||b.hit-a.hit)}
+const row=x=>`<li class="${hv.has(x.z)?'on':''}"><button type="button" class="ck" data-z="${x.z}" aria-pressed="${hv.has(x.z)}"><i>${hv.has(x.z)?'✓':''}</i><span><b lang="tr">${x.t}</b><em>${x.z}</em>${x.n?`<small>${x.n}</small>`:''}</span></button>${spk(x.t)}</li>`;
+function foot(){const D=dishes(),a=D.filter(x=>!x.miss.length).length;mq('#mgo').textContent=mv?'回去選食材':hv.size?a?`選好了，能做 ${a} 道`:`選好了，看差什麼`:'先點選食材';mq('#mgo').disabled=!hv.size&&!mv;mq('#mcl').hidden=!hv.size||!!mv}
+function mlist(){const k=nrm(mq('#mqi').value.trim()),b=mq('#mls');mq('#mtp').hidden=!!mv;
+ if(mv){const D=dishes(),A=D.filter(x=>!x.miss.length),B=D.filter(x=>x.miss.length).slice(0,40),P={無:'不用開火',爐:'爐子',微:'微波爐',電:'電鍋',烤:'烤箱'},c=(x,i)=>`<button type="button" data-i="${D.indexOf(x)}"><b>${x.r.n}</b><small>${P[x.r.u]}${x.r.t?`・約 ${x.r.t} 分鐘`:''}${x.miss.length?`<br>還缺：${x.miss.map(n=>`${n}${TRX[n]?` <i lang="tr">${TRX[n]}</i>`:''}`).join('、')}`:''}</small></button>`;
+  b.innerHTML=`<p class="mh">選了：${[...hv].join('、')}</p>`+(A.length?`<h3>現在就能做，${A.length} 道</h3><div class="el2">${A.map(c).join('')}</div>`:'')+(B.length?`<h3>再買一樣就能做</h3><div class="el2">${B.map(c).join('')}</div>`:'')+(D.length?'':'<p>這樣還湊不出菜，再多選一兩樣。</p>')+'<p class="mh">蔥薑蒜和調味料當作家裡都有，做之前會列給你看。</p>';b.onclick=e=>{const q=e.target.closest('.el2 button');if(!q)return;const r=D[q.dataset.i].r;M.close();r.lazy?lz(r):APPS.go(r.m,r.n)}}
+ else{const g=k?[['找到的',MA.filter(x=>nrm(x.t+' '+x.n).includes(k)||x.z.includes(mq('#mqi').value.trim())||x.m.some(n=>n.includes(mq('#mqi').value.trim())))]]:[MG[mcat]];
+  b.innerHTML=(!k&&mcat<4?`<details><summary>跟肉攤說這句</summary><ul class="say">${SAY.map(x=>`<li><span><b lang="tr">${x[1]}</b><em>${x[0]}</em></span>${spk(x[1])}</li>`).join('')}</ul></details><details><summary>看懂包裝上的字</summary><div class="kw">${KW.map(x=>`<span><b lang="tr">${x[0]}</b>${x[1]}</span>`).join('')}</div></details>`:'')+(g[0][1].length?`<ul class="mk">${g[0][1].map(row).join('')}</ul>`:'<p>找不到這個字，換一段字母試試。</p>');
+  b.onclick=e=>{const s=e.target.closest('.sp');if(s)return speak(s.dataset.sp);const c=e.target.closest('.ck');if(!c)return;const z=c.dataset.z;hv.has(z)?hv.delete(z):hv.add(z);try{localStorage.setItem(HK,JSON.stringify([...hv]))}catch(e){}const li=c.parentNode,on=hv.has(z);li.className=on?'on':'';c.setAttribute('aria-pressed',on);c.querySelector('i').textContent=on?'✓':'';foot()}}
+ mq('#mct').innerHTML=MG.map((x,i)=>`<button type="button" data-c="${i}" aria-pressed="${!k&&i==mcat}">${x[0]}</button>`).join('');foot()}
+mq('#mct').onclick=e=>{const b=e.target.closest('button');if(b){mcat=+b.dataset.c;mq('#mqi').value='';mlist();mq('#mls').scrollTop=0;mq(`#mct [data-c="${mcat}"]`).scrollIntoView({block:'nearest',inline:'center'})}};
+mq('#mqi').oninput=mlist;mq('#mgo').onclick=()=>{mv=mv?0:1;mlist();mq('#mls').scrollTop=0};mq('#mcl').onclick=()=>{hv.clear();try{localStorage.removeItem(HK)}catch(e){}mlist()};mq('#mxx').onclick=()=>M.close();
+APPS.mkt=()=>{mv=0;mq('#mqi').value='';mlist();if(!M.open)M.showModal();mq('#mls').scrollTop=0};APPS.trx=n=>TRX[n];APPS.mkIn={MA,dishes,hv,mlist};
 for(const b of document.querySelectorAll('.eatb'))b.onclick=()=>APPS.eat();
-for(const id of['flt','oflt']){const e=document.createElement('div');e.className='ez';e.innerHTML='<div class="two"><button type="button" data-x="eat"><b>不知道吃什麼？幫我決定</b></button><button type="button" data-x="lazy"><b>超級簡單的菜</b></button></div><h3>不會煮，先做這四道</h3><div>'+EZ.map((x,i)=>`<button type="button" data-e="${i}"><b>${x[0]}</b><small>${x[1]}</small></button>`).join('')+'</div>';document.getElementById(id).prepend(e);e.onclick=v=>{const b=v.target.closest('button');if(b){e.closest('dialog').close();b.dataset.x?APPS[b.dataset.x]():EZ[b.dataset.e][2]()}}}
+for(const id of['flt','oflt']){const e=document.createElement('div');e.className='ez';e.innerHTML='<div class="two"><button type="button" data-x="eat"><b>幫我決定吃什麼</b></button><button type="button" data-x="mkt"><b>超市對照選料</b></button><button type="button" data-x="lazy"><b>超級簡單的菜</b></button></div><h3>不會煮，先做這四道</h3><div>'+EZ.map((x,i)=>`<button type="button" data-e="${i}"><b>${x[0]}</b><small>${x[1]}</small></button>`).join('')+'</div>';document.getElementById(id).prepend(e);e.onclick=v=>{const b=v.target.closest('button');if(b){e.closest('dialog').close();b.dataset.x?APPS[b.dataset.x]():EZ[b.dataset.e][2]()}}}
 }
 </script>
 <script>
@@ -1656,7 +1814,7 @@ $('nos').onclick=e=>{const b=e.target.closest('button');if(b){no.splice(+b.datas
 function list(){{$('nos').textContent='';no.forEach((k,i)=>{const b=document.createElement('button');b.type='button';b.dataset.k=i;b.textContent=k+'　✕';b.setAttribute('aria-label','取消不吃 '+k);$('nos').append(b)});
   const z=no.filter(k=>!REC.some(r=>hit(r,k))),n=REC.filter(banned).length;$('nomsg').textContent=no.length?`已藏起 ${n} 道，剩 ${REC.length-n} 道。點 ✕ 可以取消。`+(z.length?`「${z.join('、')}」沒有菜用到，換個說法試試。`:''):''}
  const q=$('q').value.trim();
- [...$('mode').children].forEach((b,i)=>{b.className=i==md?'on':'';b.setAttribute('aria-pressed',i==md);b.onclick=()=>{md=i;list()}});
+ [...$('mode').children].forEach((b,i)=>{b.className=i==md?'on':'';b.setAttribute('aria-pressed',i==md);b.onclick=()=>{if(i){$('dlg').close();return APPS.mkt()}md=i;list()}});
  APPS.flt($,list,{rgs:RGS,rg:fr,lvs:['所有難度',...LV],lv:fl+1,cats:cats.map(c=>c=='全部'?'所有食材':c),cat:Math.max(0,cats.indexOf(fc)),no,set(k,v){if(k=='rg')fr=v;if(k=='lv')fl=v-1;if(k=='cat')fc=cats[v]}});$('cats').hidden=!!md;$('q').hidden=!!md;
  $('goto').hidden=!md;$('goto').textContent='先點選食材';$('have').hidden=!md;if(md){$('have').innerHTML=HG.map(g=>`<h3>${g[0]}</h3><div>${g[1].filter(x=>REC.some(r=>r.main.includes(x)&&!banned(r))).map(x=>`<button type="button" class="${hv.has(x)?'on':''}" aria-pressed="${hv.has(x)}" data-x="${x}">${x}${TR[x]?`<small lang="tr">${TR[x]}</small>`:''}</button>`).join('')}</div>`).join('')+'<p>點選你現在有的，下面的小字是土耳其文，買菜時可以對照。蔥薑蒜、香料和調味料當作家裡都有。</p>'+(hv.size?'<div style="margin-top:8px"><button type="button" data-clr>全部清除</button></div>':'')}
  const card=(r,i,x)=>APPS.card(r.n,LV[r.lv],r.lv,i,x||`${r.st.length+1} 步`,best[r.n]);
@@ -1708,7 +1866,7 @@ let uiHold=0;
 const boot=d=>{const i=REC.findIndex(r=>r.n==d?.dish);g=game(REC[0]);
  try{V=build();$('load').hidden=true}catch(e){V=null;$('load').textContent='這個瀏覽器開不了 3D 畫面，下面的按鈕和美味度還是可以玩'}
  start(i<0?Math.max(0,REC.findIndex(r=>!banned(r))):i);requestAnimationFrame(loop)};
-APPS.a={boot,easy:()=>REC.filter(r=>!r.lv&&!banned(r)).map(easyA),ban:(t,n)=>no.some(k=>keys(k).some(w=>t.includes(w)||n.includes(k))),hand(n){start(REC.findIndex(r=>r.n==n));hand()},dish:()=>REC[cur].n,show(){try{no=JSON.parse(localStorage.getItem(KEY+'.no'))||[]}catch(e){}}};
+APPS.a={boot,easy:()=>REC.filter(r=>!r.lv&&!banned(r)).map(easyA),all:()=>REC.map(R=>({...easyA(R),lv:R.lv,t:R.lv?0:easyA(R).t,main:[...new Set(R.st.flatMap(s=>s.ing).filter(i=>!/^(aro|herb|nut)$/.test(i.ty)&&i.n!='蔥段').map(i=>i.n))]})),ban:(t,n)=>no.some(k=>keys(k).some(w=>t.includes(w)||n.includes(k))),hand(n){start(REC.findIndex(r=>r.n==n));hand()},dish:()=>REC[cur].n,show(){try{no=JSON.parse(localStorage.getItem(KEY+'.no'))||[]}catch(e){}}};
 }
 </script>
 <script>
@@ -2119,7 +2277,7 @@ const BT={雞肉:'tavuk',羊肉:'kuzu eti',牛絞肉:'dana kıyma',蝦:'karides'
 for(const r of REC){r.main=[...new Set(r.ing.filter(i=>!['aro','herb','nut'].includes(i.ty)&&i.n!='蔥段').map(i=>BN(i.n)))];r.parts=[...r.ing.flatMap(i=>[i.n,TR[i.n]]),...r.sauce.map(a=>a[0]),...(r.ing.some(i=>/牛肉丸|漢堡排/.test(i.n))?['牛絞肉']:[])].filter(Boolean).map(x=>x.toLowerCase())}
 const hit=(r,k)=>(SAME[k]||k).toLowerCase().split(',').some(w=>r.parts.some(p=>p.includes(w))||!SAME[k]&&w.length>1&&r.n.replace('魚香','').includes(w)),ban=r=>no.some(k=>hit(r,k));
 function list(){const m=REC[cur].m,P=REC.map((r,i)=>[r,i]).filter(([r])=>r.m==m),q=$('q').value.trim();
- [...$('mode').children].forEach((b,i)=>{b.className=i==md?'on':'';b.onclick=()=>{md=i;list()}});APPS.flt($,list,{rgs:RGS,rg:fr,lvs:['所有難度',...LV],lv:fl+1,cats:cats.map(c=>c=='全部'?'所有食材':c),cat:cats.indexOf(fc),no,set(k,v){if(k=='rg')fr=v;if(k=='lv')fl=v-1;if(k=='cat')fc=cats[v]}});$('cats').hidden=$('q').hidden=!!md;$('goto').hidden=!md;
+ [...$('mode').children].forEach((b,i)=>{b.className=i==md?'on':'';b.onclick=()=>{if(i){$('dlg').close();return APPS.mkt()}md=i;list()}});APPS.flt($,list,{rgs:RGS,rg:fr,lvs:['所有難度',...LV],lv:fl+1,cats:cats.map(c=>c=='全部'?'所有食材':c),cat:cats.indexOf(fc),no,set(k,v){if(k=='rg')fr=v;if(k=='lv')fl=v-1;if(k=='cat')fc=cats[v]}});$('cats').hidden=$('q').hidden=!!md;$('goto').hidden=!md;
  $('nos').textContent='';no.forEach((k,i)=>{const b=document.createElement('button');b.textContent=k+'　✕';b.setAttribute('aria-label','取消不吃 '+k);b.onclick=()=>{no.splice(i,1);put(NOK,no);list()};$('nos').append(b)});
  const n=P.filter(([r])=>ban(r)).length,z=no.filter(k=>!REC.some(r=>hit(r,k)));$('nomsg').textContent=no.length?`已藏起 ${n} 道，剩 ${P.length-n} 道。點 ✕ 可以取消。`+(z.length?`「${z.join('、')}」沒有菜用到。`:''):'';
  let A=P.filter(([r])=>!ban(r)&&(fr=='全部'||(fr=='伊斯坦堡料理'?!/咖哩塊|蝦米|楓糖/.test(r.parts.join()):r.rg==fr))&&(fl<0||r.lv==fl));const card=([r,i],x)=>APPS.card(r.n,LV[r.lv],r.lv,i,x||(r.m==2?`約 ${r.min} 分鐘`:`${r.heat}${r.m?'W':'°C'}・${r.min} 分鐘`),best[bk(r)]);
@@ -2138,7 +2296,7 @@ function loop(now){requestAnimationFrame(loop);if(ROOT.hidden){last=now;return}c
   if(demo){const q=gate(g);if((q.s=='go'||q.s=='late')&&(hold+=dt)>.6){hold=0;next()}}}
  if((uT+=dt)>.12){uT=0;ui()}if(V&&!open)V.draw(dt,now)}
 const boot=d=>{let i=REC.findIndex(r=>bk(r)==d?.dish);if(i<0)i=Math.max(0,REC.findIndex(r=>!ban(r)));g=game(REC[i]);try{V=build();$('load').hidden=true}catch(e){console.error(e);V=null;$('load').textContent='這個瀏覽器開不了 3D 畫面，下面的按鈕和美味度還是可以玩'}start(i);requestAnimationFrame(loop)};
-APPS.b={boot,easy:()=>{no=get(NOK,[]);return REC.filter(r=>!r.lv&&!ban(r)).map(r=>({n:r.n,m:r.m,u:['烤','微','電'][r.m],t:Math.ceil((r.min+r.rest+8)/5)*5,items:r.ing.map(i=>({n:i.n,amt:i.amt,tr:TR[i.n]||''})),txt:r.prep.join('/'),slow:1}))},hand(n,m){start(REC.findIndex(r=>r.n==n&&r.m==(m??2)));how(1)},dish:()=>bk(REC[cur]),show(m){no=get(NOK,[]);go(m)}};
+APPS.b={boot,all:()=>REC.map(r=>({n:r.n,m:r.m,lv:r.lv,u:['烤','微','電'][r.m],t:Math.ceil((r.min+r.rest+8)/5)*5,items:r.ing.map(i=>({n:i.n,amt:i.amt,tr:TR[i.n]||''})),main:[...new Set(r.ing.filter(i=>!/^(aro|herb|nut)$/.test(i.ty)&&i.n!='蔥段').map(i=>i.n))]})),easy:()=>{no=get(NOK,[]);return REC.filter(r=>!r.lv&&!ban(r)).map(r=>({n:r.n,m:r.m,u:['烤','微','電'][r.m],t:Math.ceil((r.min+r.rest+8)/5)*5,items:r.ing.map(i=>({n:i.n,amt:i.amt,tr:TR[i.n]||''})),txt:r.prep.join('/'),slow:1}))},hand(n,m){start(REC.findIndex(r=>r.n==n&&r.m==(m??2)));how(1)},dish:()=>bk(REC[cur]),show(m){no=get(NOK,[]);go(m)}};
 }
 </script>
 <script>
