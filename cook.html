@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>主菜模擬器</title>
-<meta name="claude:search" content="3D 煮菜模擬器，同一頁切換鐵鍋、烤箱、微波爐、電鍋。從 291 道亞洲、歐洲、北美洲菜挑一道，照編號順序煮，旁邊即時顯示美味度。有零失敗到高級分級、我不吃、用手邊食材找菜、2 人份份量、醬汁比例和土耳其文食材對照。白底、木檯面廚房畫面。Cooking game with wok, oven, microwave and steam cooker.">
+<meta name="claude:search" content="3D 煮菜模擬器，同一頁切換鐵鍋、烤箱、微波爐、電鍋。從 320 道亞洲、歐洲、北美洲菜挑一道，照編號順序煮，旁邊即時顯示美味度。有零失敗到高級分級、我不吃、用手邊食材找菜、2 人份份量、醬汁比例和土耳其文食材對照。白底、木檯面廚房畫面。Cooking game with wok, oven, microwave and steam cooker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -16,6 +16,100 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-of
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .app{flex:1;min-height:0;display:flex;flex-direction:column}
 select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+/* 手把手 */
+#hand{width:min(560px,96vw);height:min(780px,94dvh);max-width:none;max-height:none;padding:0;border:0;border-radius:18px;background:var(--bg);color:var(--ink);overflow:hidden}
+#hand[open]{display:flex;flex-direction:column}
+#hand::backdrop{background:rgba(30,12,8,.6)}
+#hand button{font:inherit;font-weight:700;border:0;border-radius:12px;min-height:46px;padding:0 16px;background:var(--soft);color:var(--ink);cursor:pointer}
+#hand button:focus-visible,.ez button:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+#hhd{display:flex;align-items:center;gap:10px;padding:12px 16px 8px}#hti{font-weight:900;font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hpg{color:var(--mute);font-variant-numeric:tabular-nums}
+#hbar{height:5px;background:var(--soft);flex:none}#hbar i{display:block;height:100%;background:var(--go);transition:width .25s}
+#hbd{flex:1;overflow:auto;padding:16px 18px 20px;min-height:0}
+#hbd h2{margin:0 0 6px;font-size:25px;line-height:1.3}#hbd h2 small{font-size:15px;font-weight:400;color:var(--mute);margin-left:10px}
+#hbd h3{margin:16px 0 4px;font-size:16px;color:var(--mute)}#hbd p{margin:0;line-height:1.6;font-size:17px}
+#hbd .big{margin-bottom:10px}#hbd .do{font-size:23px;line-height:1.6;font-weight:700;margin:12px 0 16px;text-wrap:pretty}
+#hbd .tip{margin-top:12px;background:var(--soft);border-radius:12px;padding:10px 14px;font-size:16px}
+#hbd .it{list-style:none;margin:0;padding:0}#hbd .it li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:17px}#hbd .it i{font-style:normal;color:var(--mute);font-size:15px;margin-left:4px}#hbd .it b{text-align:right}
+#hbo{position:relative}#hbo svg{display:block;width:100%}#hnum{display:block;width:fit-content;margin:8px auto 0;background:var(--hot);color:var(--hotink);border-radius:99px;padding:5px 16px;font-size:18px;text-align:center;font-variant-numeric:tabular-nums}
+#hst{margin:12px 0 0;padding:0;list-style:none;counter-reset:s;display:grid;gap:6px}#hst button{counter-increment:s;width:100%;display:flex;align-items:center;gap:12px;text-align:left;font-weight:400;font-size:17px;line-height:1.4;padding:9px 12px}
+#hst button::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-weight:900}#hst span{flex:1}#hst b{flex:none;color:var(--go);font-size:18px}
+#hst li{counter-increment:none}#hst li[aria-current=true] button{background:var(--hot);color:var(--hotink)}#hst li[aria-current=true] b{color:var(--hotink)}#hst li[aria-current=true] button::before{background:var(--hotink);color:#fff}
+#hre,#hall{margin-top:14px;width:100%}
+#hbd .rule{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:14px}#hbd .rule b{display:block;font-size:20px}#hbd .rule span{font-size:17px;color:var(--mute)}
+.fl{display:flex;align-items:center;gap:14px;background:var(--soft);border-radius:14px;padding:8px 12px;margin-top:10px}.fl svg{width:110px;background:#f1ece4;border-radius:10px;padding:8px}.fl b{font-size:21px}
+.tb{display:flex;flex-wrap:wrap;gap:8px}#hand .tb button{flex:1;background:var(--go);color:var(--onGo);white-space:nowrap}
+#htm{display:flex;align-items:center;gap:10px;padding:8px 16px;background:var(--soft);border-top:1px solid var(--line)}#htm[hidden]{display:none}#htm b{font-size:24px;font-variant-numeric:tabular-nums}#htm span{flex:1}#hand #htm button{background:var(--bg);min-height:40px}#htm.up{background:var(--go);color:var(--onGo)}
+#hft{display:flex;gap:10px;padding:12px 16px;border-top:1px solid var(--line)}#hand #hnx{flex:1;background:var(--hot);color:var(--hotink);min-height:54px;font-size:18px}#hand #hpv{min-height:54px}#hpv:disabled{opacity:.4}
+.stir .spin{animation:hsp 1s linear infinite}@keyframes hsp{0%{transform:translate(8px,0)}25%{transform:translate(0,8px)}50%{transform:translate(-8px,0)}75%{transform:translate(0,-8px)}100%{transform:translate(8px,0)}}
+@media(prefers-reduced-motion:reduce){.stir .spin{animation:none}#hbar i{transition:none}}
+.app .ez{display:block!important;width:100%}.ez h3{margin:4px 0 8px;font-size:16px}.app .ez>div{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px}.app .ez button{background:var(--soft);color:var(--ink);padding:10px 8px;min-height:62px;border-radius:12px;text-align:center;line-height:1.3;font-size:16px}.ez small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+@media(max-width:640px){.app .ez>div{grid-template-columns:1fr 1fr}#hand{width:100vw;height:100dvh;border-radius:0}.fl svg{width:110px}#hbd .do{font-size:21px}}
+
+/* 動作動畫 */
+#hsc g,#hbo .slide,#hbo .chop{transform-box:view-box;transform-origin:0 0}
+@keyframes kpat{0%,100%{transform:translate(-40px,-16px)}20%{transform:translate(-40px,6px)}45%{transform:translate(34px,-16px)}65%{transform:translate(34px,6px)}}.pat{animation:kpat 1.6s ease-in-out infinite}
+@keyframes kshk{0%,100%{transform:translate(-56px,0) rotate(-8deg)}25%{transform:translate(-18px,5px) rotate(8deg)}50%{transform:translate(20px,0) rotate(-8deg)}75%{transform:translate(56px,5px) rotate(8deg)}}.shk{animation:kshk 1.6s linear infinite alternate}
+@keyframes kgr{0%{transform:translateY(-10px);opacity:0}25%{opacity:1}100%{transform:translateY(62px);opacity:.9}}.gr{animation:kgr .8s linear infinite}
+.d1{animation-delay:-.3s!important}.d2{animation-delay:-.6s!important}
+@keyframes krub{0%{transform:translate(-44px,0)}25%{transform:translate(0,-16px)}50%{transform:translate(44px,0)}75%{transform:translate(0,16px)}100%{transform:translate(-44px,0)}}.rub{animation:krub 1.3s linear infinite}
+@keyframes kflp{0%,25%{transform:scaleY(1)}45%{transform:translateY(-34px) scaleY(.06)}65%,100%{transform:scaleY(-1)}}.flp{animation:kflp 2s ease-in-out infinite}
+@keyframes kdrp{0%{transform:translateY(-190px);opacity:0}20%{opacity:1}45%{transform:translateY(0)}55%{transform:translateY(-9px)}65%,100%{transform:translateY(0)}}.drp{animation:kdrp 2.6s ease-in infinite}
+@keyframes koil{0%{transform:scale(.05)}60%,100%{transform:scale(1)}}.oil{animation:koil 2.6s ease-out infinite}
+@keyframes ktip{0%,100%{transform:rotate(-20deg)}30%,75%{transform:rotate(-140deg)}}.otp{animation:ktip 2.6s ease-in-out infinite}
+@keyframes ktil{0%,100%{transform:rotate(0)}30%,75%{transform:rotate(-105deg)}}.tilt{animation:ktil 2.6s ease-in-out infinite}
+@keyframes kcrl{0%,25%{transform:none}50%,100%{transform:translate(-26px,-8px) rotate(-34deg)}}.crl{animation:kcrl 2.4s infinite}@keyframes kcrr{0%,25%{transform:none}50%,100%{transform:translate(26px,-8px) rotate(34deg)}}.crr{animation:kcrr 2.4s infinite}
+@keyframes kyo{0%,32%{transform:translateY(-56px) scale(.2);opacity:0}45%{opacity:1}65%,100%{transform:none;opacity:1}}.yolk{animation:kyo 2.4s infinite}
+@keyframes kscp{0%,100%{transform:translate(0,34px)}40%{transform:translate(0,-22px)}}.scp{animation:kscp 2s ease-in-out infinite}
+@keyframes kst2{0%{transform:translate(-40px,6px)}25%{transform:translate(0,-22px)}50%{transform:translate(40px,6px)}75%{transform:translate(0,30px)}100%{transform:translate(-40px,6px)}}.stir2{animation:kst2 1.7s linear infinite}
+@keyframes kshf{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}.shf{animation:kshf 1.7s ease-in-out infinite}
+@keyframes kstm{0%{transform:translateY(16px);opacity:0}40%{opacity:.8}100%{transform:translateY(-26px);opacity:0}}.stm{animation:kstm 1.8s linear infinite}
+@keyframes kbub{0%,100%{opacity:0}50%{opacity:.75}}.bub{animation:kbub 1s infinite}
+@keyframes klid{0%{transform:translate(150px,-130px)}35%,100%{transform:none}}.lid{animation:klid 3.2s ease-out infinite}
+@keyframes krot{to{transform:rotate(360deg)}}.rot{animation:krot 2.4s linear infinite}
+@keyframes kprs{0%,40%{transform:none}55%,100%{transform:translateY(22px)}}.prs{animation:kprs 2.2s infinite}@keyframes kpop{0%,55%{transform:translateY(22px)}62%,100%{transform:none}}.pop{animation:kpop 2.4s infinite}
+@keyframes kpsh{0%,100%{transform:translateY(14px)}50%{transform:translateY(-8px)}}.psh{animation:kpsh 2.2s infinite}
+@keyframes kglo{0%,100%{opacity:.35}50%{opacity:.75}}.glow{animation:kglo 1.6s infinite}
+@keyframes kkno{0%,25%{transform:rotate(-120deg)}60%,100%{transform:none}}.kno{animation:kkno 2.6s ease-in-out infinite}
+@keyframes kwat{to{stroke-dashoffset:-50}}.wat{animation:kwat .5s linear infinite}
+@keyframes ksld{0%{transform:translateX(84px)}100%{transform:translateX(-60px)}}.slide{animation:ksld 4s linear infinite}@keyframes kchp{0%,100%{transform:translateY(-30px)}50%{transform:translateY(12px)}}.chop{animation:kchp .5s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){#hbo *{animation:none!important}}
+/* 今天吃什麼 */
+#eat{width:min(520px,96vw);max-height:94dvh;padding:0;border:0;border-radius:18px;background:var(--bg);color:var(--ink)}#eat::backdrop{background:rgba(30,12,8,.6)}
+#ehd{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 6px}#ehd h2{margin:0;font-size:21px}#ebd{padding:6px 18px 20px}#ebd h3{margin:18px 0 8px;font-size:15px;color:var(--mute)}
+#eat button{font:inherit;font-weight:700;border:0;border-radius:12px;min-height:46px;padding:0 16px;background:var(--soft);color:var(--ink);cursor:pointer}#eat button:focus-visible,.eatb:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+#ers{min-height:206px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--soft);border-radius:16px;padding:16px}#ers small{color:var(--mute);font-size:16px}#ers .nm{font-size:31px;line-height:1.3;color:var(--go);margin:2px 0 6px}#ers .nm.go{opacity:.55}#ers p{margin:2px 0;font-size:16px;line-height:1.6}#ers i{font-style:normal;color:var(--mute);margin-left:4px;font-size:14px}
+#ebt{display:flex;gap:10px;margin-top:12px}#eat #ego{flex:1;background:var(--hot);color:var(--hotink);min-height:54px;font-size:18px}#eat #eag{min-height:54px}#ebt button:disabled{opacity:.45}
+.ch{display:flex;flex-wrap:wrap;gap:8px}#eat .ch button{min-height:42px;padding:0 14px}#eat .ch button[aria-pressed=true]{background:var(--go);color:var(--onGo)}
+.el2{display:grid;grid-template-columns:1fr 1fr;gap:8px}#eat .el2 button{padding:12px 10px;text-align:left;line-height:1.35}.el2 small{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+.app .ez .two{grid-template-columns:1fr 1fr!important;margin-bottom:12px}.app .ez .two button{background:var(--hot);color:var(--hotink);min-height:52px}
+.app header .eatb{background:var(--hot);color:var(--hotink);white-space:nowrap;padding:0 14px;min-height:42px}
+
+/* 操作版面：電腦＝右邊一欄從上到下看完按完；手機＝按鈕都在拇指旁 */
+@media(min-width:760px){
+.app:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr) 336px;grid-template-rows:auto auto minmax(0,1fr)}
+.app>header{grid-column:1/-1}.app>main{display:contents!important}
+.app>main>div:first-child{grid-column:1;grid-row:2/4;min-height:0}
+.app>main>aside{grid-column:2;grid-row:2;display:grid!important;grid-template-columns:auto 1fr;gap:4px 14px!important;align-items:center;padding:12px 16px 10px!important;text-align:left}
+.app>main>aside h2{grid-column:2;grid-row:1;font-size:14px!important}.app #sc,.app #osc{font-size:46px!important;grid-column:1;grid-row:1/3}.app #word,.app #oword{grid-column:2;grid-row:2;font-size:18px!important;margin:0!important}
+.app>main>aside .bar{display:none!important}
+.app>section{grid-column:2;grid-row:3;min-height:0;display:flex!important;flex-direction:column;gap:10px!important;border-left:1px solid var(--line);padding:10px 16px 14px!important;overflow:auto}
+.app #steps,.app #osteps{order:1;flex:1 1 auto;min-height:132px;flex-direction:column;overflow:hidden auto!important;gap:5px!important;padding:0}
+.app #steps span,.app #osteps span{flex:none;width:100%;grid-template-columns:auto 1fr auto!important;align-items:center;padding:7px 12px 7px 8px!important}
+.app #info,.app #oinfo{order:2;flex-wrap:wrap!important;gap:8px!important}.app #ppl,.app #oppl{flex:none!important}.app #mix,.app #omix{flex-wrap:wrap!important;white-space:normal!important}.app #mix,.app #omix{order:3;flex:1 0 100%!important}
+.app #info button,.app #oinfo button{flex:1!important;min-height:44px}
+.app section .top{order:3;display:flex;flex-direction:column;align-items:stretch;gap:6px}.app #say,.app #osay{font-size:20px!important;line-height:1.35}
+.app #spd,.app #ospd{margin:0!important;display:flex;align-items:center}.app #snd{min-height:38px!important}
+.app section .top{display:grid!important;grid-template-columns:1fr auto}.app #say,.app #osay{grid-column:1/-1}
+.app section .row{order:4;display:flex;flex-wrap:wrap;gap:8px}.app #fire,.app #oheat{flex:1 0 100%!important;display:flex;justify-content:space-between}.app #fire button{flex:1!important;white-space:nowrap;min-height:46px;padding:0 4px}
+.app #next,.app #onext{flex:1 0 100%!important;min-height:64px!important;font-size:20px!important}.app #stir,.app #serve,.app #otake{flex:1!important;min-height:48px}
+}
+@media(max-width:759px){
+.app>main{display:block!important;position:relative}.app>main>div:first-child{height:100%}
+.app>main>aside{position:absolute;right:92px;bottom:10px;width:auto!important;display:flex!important;flex-direction:row!important;align-items:center;gap:8px!important;padding:6px 12px!important;border:0!important;border-radius:12px;background:rgba(28,20,17,.78)!important;color:#fff!important;z-index:2}
+.app>main>aside .bar,.app #tube,.app #otube{display:none!important}.app>main>aside h2{font-size:13px!important;color:#fff!important}.app #sc,.app #osc{font-size:28px!important}.app #word,.app #oword{font-size:14px!important;margin:0!important}
+.app section .row{display:flex;flex-wrap:wrap;gap:8px}.app #fire,.app #oheat{flex:1 0 100%!important;display:flex;justify-content:space-between}.app #fire button{flex:1!important;white-space:nowrap;min-height:44px;padding:0 2px}
+.app #next,.app #onext{flex:1 1 40%!important;min-height:58px!important}.app #stir,.app #serve,.app #otake{min-height:58px!important}
+}
 </style>
 </head>
 <body>
@@ -256,14 +350,16 @@ select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-
 #appA #list i.d3{background:#c9251b}
 #appA #src{padding:4px 20px 20px;font-size:13px}
 #appA #how{padding:22px}
-@media(min-width:641px){#appA header{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(0,230px) minmax(0,1fr);align-items:center}
+@media(min-width:641px){#appA header{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(0,210px) auto minmax(0,1fr);align-items:center}
 #appA #pick{margin:0;width:100%;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #appA #tube{display:none}
 #appA #word{font-size:17px;margin-bottom:6px}
 }
 @media(max-width:640px){#appA header{flex-wrap:wrap;padding:8px 12px;gap:8px}
 #appA h1{flex:1 0 auto;font-size:17px}
-#appA #pick{order:0;flex:0 1 auto;min-height:40px;max-width:62%}
+#appA #pick{order:0;flex:1 1 0;min-width:0;min-height:40px;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#appA h1 small{display:none}
+#appA h1{flex:none!important}
 #appA #mach,#appA .mach{order:3;flex:1 0 100%}
 #appA #mach button,#appA .mach button{flex:1;padding:0 4px}
 #appA aside{gap:7px}
@@ -281,9 +377,10 @@ select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-
 </style>
 <div id="appA" class="app">
 <header>
- <h1>主菜模擬器 <small>V11</small></h1>
+ <h1>主菜模擬器 <small>V13</small></h1>
  <div class="mach" role="group" aria-label="選鍋具"><button data-m="-1">鐵鍋</button><button data-m="0">烤箱</button><button data-m="1">微波爐</button><button data-m="2">電鍋</button></div>
  <button id="pick">換菜</button>
+ <button type="button" class="eatb">今天吃什麼</button>
 </header>
 <main>
  <div id="stage">
@@ -537,14 +634,16 @@ select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-
 #appB #olist i.d3{background:#c9251b}
 #appB #osrc{padding:4px 20px 20px;font-size:13px}
 #appB #ohow{padding:22px}
-@media(min-width:641px){#appB header{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(0,230px) minmax(0,1fr);align-items:center}
+@media(min-width:641px){#appB header{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(0,210px) auto minmax(0,1fr);align-items:center}
 #appB #opick{margin:0;width:100%;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #appB #otube{display:none}
 #appB #oword{font-size:17px;margin-bottom:6px}
 }
 @media(max-width:640px){#appB header{flex-wrap:wrap;padding:8px 12px;gap:8px}
 #appB h1{flex:1 0 auto;font-size:17px}
-#appB #opick{order:0;flex:0 1 auto;min-height:40px;max-width:62%}
+#appB #opick{order:0;flex:1 1 0;min-width:0;min-height:40px;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#appB h1 small{display:none}
+#appB h1{flex:none!important}
 #appB #omach,#appB .mach{order:3;flex:1 0 100%}
 #appB #omach button,#appB .mach button{flex:1;padding:0 4px}
 #appB aside{gap:7px}
@@ -562,9 +661,10 @@ select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-
 </style>
 <div id="appB" class="app" hidden>
 <header>
- <h1>主菜模擬器 <small>V11</small></h1>
+ <h1>主菜模擬器 <small>V13</small></h1>
  <div id="omach" class="mach" role="group" aria-label="選鍋具"><button data-m="-1">鐵鍋</button><button data-m="0">烤箱</button><button data-m="1">微波爐</button><button data-m="2">電鍋</button></div>
  <button id="opick">換菜</button>
+ <button type="button" class="eatb">今天吃什麼</button>
 </header>
 <main>
  <div id="ostage"><div id="oload">廚房準備中…</div>
@@ -576,7 +676,7 @@ select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-
 </main>
 <section id="octl" aria-label="操作">
  <div id="osteps"></div>
- <div id="oinfo"><b id="oppl">2 人份</b><div id="omix"></div><button id="ohowb">看材料和做法</button><button id="odemo" aria-pressed="false">看示範</button></div>
+ <div id="oinfo"><b id="oppl">2 人份</b><div id="omix"></div><button id="ohowb">手把手教我</button><button id="odemo" aria-pressed="false">看示範</button></div>
  <div class="top"><div id="osay" aria-live="polite"></div><div id="ospd"><span>速度</span><button data-s=".5">慢</button><button data-s="1" aria-pressed="true">中</button><button data-s="2.5">快</button></div></div>
  <div class="row"><div id="oheat" role="group"></div><button id="onext"><i></i><span></span></button><button id="otake">提早拿出來</button></div>
 </section>
@@ -587,6 +687,8 @@ select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-
 </dialog>
 <dialog id="ohow" aria-label="材料和做法"></dialog>
 </div>
+<dialog id="hand" aria-label="手把手教學"><div id="hhd"><span id="hti"></span><span id="hpg"></span><button type="button" id="hcl">關閉</button></div><div id="hbar"><i></i></div><div id="hbd" aria-live="polite"></div><div id="htm" hidden></div><div id="hft"><button type="button" id="hpv">上一步</button><button type="button" id="hnx"></button></div></dialog>
+<dialog id="eat" aria-label="今天吃什麼"><div id="ehd"><h2 id="etl"></h2><button type="button" id="ecl">關閉</button></div><div id="ebd"></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 // ───────── 共用：畫質、廚房材質、篩選 ─────────
@@ -645,6 +747,283 @@ const APPS={
 };
 </script>
 <script>
+// ───────── 手把手：一頁一個動作，切菜有刀數動畫，煮的時候有計時 ─────────
+{
+const D=document.getElementById('hand'),q=s=>D.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// 食材圖：中心在 (0,0)，w、h 是半寬半高
+const el=(w,h,f,x='')=>({w,h,s:`<ellipse rx="${w}" ry="${h}" fill="${f}"/>${x}`}),bx=(w,h,f,r=10,x='')=>({w,h,s:`<rect x="${-w}" y="${-h}" width="${2*w}" height="${2*h}" rx="${r}" fill="${f}"/>${x}`});
+const sh='<ellipse cx="-14" cy="-20" rx="26" ry="9" fill="#fff" opacity=".28"/>',ln=(a,c,w=2,o=.6)=>a.map(d=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" opacity="${o}" stroke-linecap="round"/>`).join('');
+const rp=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const fib=(w,h,c)=>ln(Array.from({length:7},(_,i)=>`M${-w*.8} ${-h*.75+i*h*.25}Q0 ${-h*.95+i*h*.25} ${w*.8} ${-h*.7+i*h*.25}`),c,2.5,.45);
+const stalk=(n,c1,c2,t)=>({w:140,h:n*t,s:rp(n,i=>{const y=(i-(n-1)/2)*t*2;return`<rect x="-140" y="${y-t*.8}" width="280" height="${t*1.6}" rx="${t*.7}" fill="${c2}"/><rect x="-140" y="${y-t*.8}" width="90" height="${t*1.6}" rx="${t*.7}" fill="${c1}"/><path d="M-140 ${y}h-9M-139 ${y-4}l-8 -4M-139 ${y+4}l-8 4" stroke="#cbb98c" stroke-width="2"/>`})});
+const bunch=(st,lf)=>({w:135,h:52,s:rp(5,i=>{const y=(i-2)*20;return`<path d="M-135 ${y*.45}Q-20 ${y*.7} 60 ${y}" stroke="${st}" stroke-width="11" fill="none" stroke-linecap="round"/><ellipse cx="82" cy="${y}" rx="53" ry="17" fill="${lf}"/><path d="M36 ${y}h90" stroke="${st}" stroke-width="2" opacity=".6"/>`})});
+const A={
+ onion:el(66,58,'#c98a3a',ln(['M-62 0Q0 -62 62 0','M-62 0Q0 -28 62 0','M-62 0Q0 28 62 0','M-62 0Q0 62 62 0'],'#8f5a1e')+'<path d="M-64 0l-16 -5M-64 0l-17 2M-64 0l-14 8" stroke="#8f5a1e" stroke-width="3"/><path d="M62 0l20 -6v12z" fill="#b57a30"/>'),
+ onionH:el(82,62,'#f7efdc',ln(['M-78 0Q0 -96 78 0','M-78 0Q0 -58 78 0','M-78 0Q0 -20 78 0','M-78 0Q0 20 78 0','M-78 0Q0 58 78 0','M-78 0Q0 96 78 0'],'#cdbb8a')+'<ellipse cx="-78" rx="6" ry="9" fill="#b99a5c"/>'),
+ tom:el(62,60,'#dc3a26',sh+'<path d="M0 -14l5 9 11 -3 -6 9 8 8 -12 0 -6 10 -6 -10 -12 0 8 -8 -6 -9 11 3z" fill="#3f8a3c"/>'),
+ tomH:el(76,58,'#e2492f',sh),
+ pep:c=>({w:88,h:52,s:`<path d="M-70 -40Q-88 -46 -88 0Q-88 46 -70 40Q0 60 62 44Q92 30 88 0Q92 -30 62 -44Q0 -60 -70 -40z" fill="${c}"/><path d="M-80 0Q0 -12 82 0" stroke="#000" opacity=".15" stroke-width="5" fill="none"/>${sh}<path d="M-84 0q-16 -2 -22 -12" stroke="#3b7a30" stroke-width="10" fill="none" stroke-linecap="round"/>`}),
+ pepH:c=>bx(86,52,c,26,'<rect x="-76" y="-42" width="152" height="84" rx="20" fill="#fff" opacity=".22"/>'),
+ chili:c=>({w:120,h:20,s:`<path d="M-100 -17Q20 -22 120 6Q20 24 -100 17z" fill="${c}"/><path d="M-100 0h-22" stroke="#3b7a30" stroke-width="9" stroke-linecap="round"/><path d="M-90 -8Q10 -13 80 0" stroke="#fff" opacity=".35" stroke-width="4" fill="none"/>`}),
+ gar:{w:58,h:34,s:'<path d="M-58 8Q-50 -34 0 -34Q44 -32 58 0Q40 34 -6 34Q-52 32 -58 8z" fill="#f6ecd2"/><path d="M-50 6Q-10 -16 52 0M-46 14Q-6 20 46 8" stroke="#d8c594" stroke-width="2.5" fill="none"/><path d="M-60 2v12" stroke="#b99a5c" stroke-width="7" stroke-linecap="round"/>'},
+ gin:{w:92,h:38,s:'<path d="M-92 4Q-84 -38 -30 -30Q0 -46 40 -32Q92 -34 92 4Q84 40 26 32Q-20 44 -56 32Q-90 32 -92 4z" fill="#d9b46a"/><path d="M-60 -22q6 24 0 46M-10 -32q8 32 0 66M44 -28q6 28 0 56" stroke="#a9823c" stroke-width="2" fill="none" opacity=".7"/>'},
+ ginS:bx(70,34,'#ecd58c',28,fib(66,30,'#c9a64e')),
+ thigh:{w:104,h:66,s:'<path d="M-104 -6Q-92 -66 -20 -60Q60 -70 100 -28Q112 34 58 56Q-10 74 -70 54Q-106 36 -104 -6z" fill="#f2bfae"/><path d="M-70 -30Q0 -44 66 -20M-76 4Q-4 -14 78 10M-56 34Q10 18 58 34" stroke="#fff" stroke-width="5" opacity=".5" fill="none"/><path d="M-98 14Q-60 56 40 56" stroke="#f3dca0" stroke-width="9" fill="none" opacity=".9"/>'},
+ breast:{w:112,h:54,s:'<path d="M-112 6Q-96 -54 -10 -54Q70 -48 112 10Q70 48 -20 54Q-100 52 -112 6z" fill="#f6cdbf"/>'+fib(100,46,'#e0a594')},
+ meat:c=>bx(100,60,c,22,fib(96,56,'#f6d9cf')),
+ pot:el(86,56,'#eccf7c',sh+'<circle cx="30" cy="16" r="3" fill="#b9913c"/><circle cx="-34" cy="22" r="3" fill="#b9913c"/>'),
+ root:(c,w=110)=>({w,h:28,s:`<path d="M${-w} -26Q${w*.5} -24 ${w} -5Q${w+4} 0 ${w} 5Q${w*.5} 24 ${-w} 26Q${-w-10} 0 ${-w} -26z" fill="${c}"/>${ln([-.6,-.2,.2,.55].map(k=>`M${w*k} -14q5 7 0 15`),'#000',2,.18)}`}),
+ egg:{w:125,h:30,s:'<path d="M-104 -20Q40 -38 112 -22Q134 0 112 22Q40 38 -104 20z" fill="#5a2a72"/><path d="M-80 -12Q30 -26 100 -12" stroke="#fff" stroke-width="5" opacity=".3" fill="none"/><path d="M-96 -21Q-112 -16 -112 0Q-112 16 -96 21L-82 8L-92 0L-82 -8z" fill="#4c8a3c"/><path d="M-112 0h-15" stroke="#4c8a3c" stroke-width="10" stroke-linecap="round"/>'},
+ zuc:c=>bx(122,25,c,24,ln(['M-110 -12h220','M-110 0h220','M-110 12h220'],'#fff',2,.25)),
+ cab:{w:92,h:62,s:'<path d="M-92 -6Q-60 -66 20 -62Q92 -56 92 8Q80 60 0 62Q-76 58 -92 -6z" fill="#cfe39a"/>'+ln(['M-86 0Q0 -8 86 -22','M-60 -4Q0 -50 40 -56','M-50 2Q10 46 50 50','M-20 -4Q30 -30 70 -40','M-20 2Q30 22 76 26'],'#f4f9dd',5,.85)+'<path d="M-92 -6l34 -8v20l-30 8z" fill="#f2f0cf"/>'},
+ nap:{w:135,h:50,s:'<path d="M-135 -28Q-20 -46 60 -50Q135 -46 135 0Q135 46 60 50Q-20 46 -135 28z" fill="#c4dc84"/><path d="M-135 -24Q-20 -34 60 -22Q90 0 60 22Q-20 34 -135 24z" fill="#f4f4dc"/>'+ln(['M-120 -8Q0 -14 110 -26','M-120 8Q0 14 110 26','M-120 0h240'],'#a9c46a',2.5)},
+ mush:{w:62,h:54,s:'<path d="M-62 6Q-60 -54 0 -54Q60 -54 62 6Q40 18 22 14V46Q0 60 -22 46V14Q-44 18 -62 6z" fill="#efe4d0"/><path d="M-50 4Q0 18 50 4" stroke="#b79c78" stroke-width="5" fill="none"/>'},
+ flo:(c,s)=>({w:92,h:62,s:`<path d="M-92 -14h70v28h-70z" fill="${s}"/><path d="M-30 0L30 -34M-30 0L40 0M-30 0L30 34" stroke="${s}" stroke-width="15"/>${rp(9,i=>`<circle cx="${22+(i%3)*24}" cy="${(i/3|0)*32-32}" r="21" fill="${c}"/>`)}${rp(9,i=>`<circle cx="${17+(i%3)*24}" cy="${(i/3|0)*32-38}" r="6" fill="#fff" opacity=".2"/>`)}`}),
+ beans:{w:125,h:46,s:rp(6,i=>`<path d="M-125 ${i*15-38}Q0 ${i*15-46+(i%2)*14} 125 ${i*15-38}" stroke="${i%2?'#5cab3c':'#4c9a34'}" stroke-width="12" fill="none" stroke-linecap="round"/>`)},
+ tofu:bx(92,58,'#fbf4e2',6,'<rect x="-92" y="44" width="184" height="14" rx="4" fill="#e4d8b8"/>'),
+ slab:c=>bx(92,48,c,8,ln(['M-80 -24h160','M-80 20h160'],'#fff',4,.35)),
+ squid:{w:115,h:42,s:'<path d="M-80 -40H80Q118 -20 118 0Q118 20 80 40H-80z" fill="#f3e2e2"/><path d="M-60 -26H70" stroke="#fff" stroke-width="7" opacity=".8"/><path d="M-80 -30l-34 6M-80 -10l-36 2M-80 10l-36 -2M-80 30l-34 -6" stroke="#d9a9ae" stroke-width="7" stroke-linecap="round"/>'},
+ sau:bx(118,21,'#9c2f24',20,rp(14,i=>`<circle cx="${-104+i*16}" cy="${(i*7)%22-11}" r="3" fill="#e8b0a0"/>`)),
+ pum:{w:98,h:58,s:'<path d="M-98 30Q-80 -58 0 -58Q80 -58 98 30Q50 58 0 58Q-50 58 -98 30z" fill="#ee9a2c"/><path d="M-98 30Q-50 58 0 58Q50 58 98 30L90 42Q46 70 0 70Q-46 70 -90 42z" fill="#3e7a3a"/><path d="M-50 10Q0 -20 50 10" stroke="#fbd27c" stroke-width="12" fill="none" opacity=".6"/>'},
+ corn:bx(112,30,'#f6cf3a',28,rp(33,i=>`<circle cx="${-96+(i%11)*19}" cy="${(i/11|0)*18-18}" r="8" fill="#ffe06e"/>`)),
+ lem:el(62,48,'#f6da3a',sh+'<path d="M-60 0l-12 -4v8zM60 0l12 -4v8z" fill="#e0c028"/>'),
+ bean:el(58,44,'#6aa84a',ln(['M-50 0Q0 -36 52 0','M-50 0Q0 36 52 0','M-50 0h100'],'#cfe6a0',3)),
+ shr:{w:96,h:44,s:'<path d="M-90 24Q-70 -44 20 -40Q86 -34 92 12Q60 -8 20 -4Q-30 0 -48 36z" fill="#e4a08c"/><path d="M-84 20Q-60 -36 20 -36Q76 -32 90 6" stroke="#5a4038" stroke-width="3" fill="none"/>'+ln(['M-52 -14l14 18','M-22 -32l6 26','M14 -38l2 32','M50 -32l-6 28'],'#c47a68',3)},
+ fish:{w:112,h:46,s:'<path d="M-112 0Q-70 -48 20 -44Q96 -36 112 -6Q92 40 10 46Q-80 44 -112 0z" fill="#f4dcd0"/>'+ln(['M-80 -2Q-10 -20 90 -10','M-60 -22q14 18 0 40','M-20 -32q16 28 0 58','M22 -34q16 30 0 62','M62 -28q14 24 0 48'],'#d9a994',2.5)},
+ gen:c=>bx(94,46,c,24,sh),
+ bowl:(c,x='',st=1)=>({w:78,h:78,s:`<circle r="84" fill="#cfd8d6"/><circle r="74" fill="#fff"/><circle r="66" fill="${c}"/>${x}${st?'<g class="spin"><path d="M-6 -6L70 -92M10 0L92 -78" stroke="#8a5a34" stroke-width="7" stroke-linecap="round"/></g>':'<g class="spin"><path d="M-34 6a36 30 0 0 1 60 -26M34 -2a36 30 0 0 1 -60 26" fill="none" stroke="#a9bcc4" stroke-width="6" stroke-linecap="round"/></g>'}`})};
+const S=(a,t,o={})=>({a,t,...o}),HALF='#e9b8a4';
+// 切法。c＝這一段要切的刀數（直的），h＝轉 90 度後切的刀數，x＝做幾份，pv/ph＝之前已經切好的
+function cut(n,form,amt,ctx){const half=/^(½|¼)/.test(amt),X=half?1:2,g=(s,z,o={})=>({s,z,...o}),N=+(amt.match(/^\d+/)||[0])[0];
+ const trim=(a,t='切掉頭尾')=>S(a,t,{at:[.08,.92]}),root=(a,t='切掉根部',p=.07)=>S(a,t,{at:[p]}),lengthwise=(a,t='轉直，從中間剖成兩半')=>S(a,t,{h:1});
+ if(/^蔥花/.test(n))return g([root(A.scal,'切掉根，外面爛掉的葉子剝掉'),S(A.scal,'切成 3 段，疊在一起',{at:[.33,.66]}),S(stalk(4,'#cfe0a0','#5cb04a',9),'從一頭開始，每 0.5 公分切一刀',{c:20})],'像小圈圈，0.5 公分');
+ if(/^蔥段|^蔥白|^蒜苗/.test(n))return g([root(A.scal,'切掉根'),S(A.scal,'大約三根手指寬（4 公分）切一刀',{c:5})],'4 公分一段');
+ if(/^蒜末/.test(n))return g([S(A.gar,'刀子放平壓在蒜上，用手掌壓一下，皮就鬆了',{m:'smash'}),S(A.gar,'剝掉皮，切掉硬硬的頭',{at:[.08]}),S(A.gar,'切薄片',{c:5}),S(A.gar,'轉 90 度，再切碎',{h:6,pv:5})],'像米粒大小',{tip:'懶得切：壓扁以後直接亂剁 20 下，一樣好吃。'});
+ if(/^蒜片/.test(n))return g([S(A.gar,'剝皮，切掉硬硬的頭',{at:[.08]}),S(A.gar,'切薄片',{c:5})],'像硬幣的厚度');
+ if(/^蒜頭/.test(n))return g([S(A.gar,'刀子放平，用手掌壓一下，讓它裂開',{m:'smash'}),S(A.gar,'剝掉皮就好，不用再切',{m:'show'})],'整顆，有裂開');
+ if(/^紅蔥頭/.test(n))return g([trim(A.onion),S(A.onionH,'剝掉皮，切薄片',{c:6})],'薄片');
+ if(/^老?薑片/.test(n))return g([S(A.gin,'洗乾淨，不用削皮。'+(N||5)+' 片就切 '+(N||5)+' 刀',{c:N||5})],'像硬幣的厚度');
+ if(/^薑絲/.test(n))return g([S(A.gin,'洗乾淨，先切 5 片薄片',{c:5}),S(A.ginS,'薄片疊起來，切成細絲',{c:12})],'像牙籤一樣細');
+ if(/^乾辣椒/.test(n))return g([S(A.chili('#9c2218'),'每根對半切，籽倒掉比較不辣',{c:1})],'對半');
+ if(/^辣椒/.test(n))return g([S(A.chili('#d8261a'),'切掉蒂頭',{at:[.1]}),S(A.chili('#d8261a'),'切小圈',{c:9})],'小圈圈',{tip:'切完馬上洗手，不要揉眼睛。'});
+ if(/^洋蔥/.test(n)){const b=[trim(A.onion),S(A.onion,'從中間切成兩半',{at:[.5]}),S(A.onionH,'剝掉外皮和最外面那層硬的',{m:'show'})],e=half?'':'，兩半都要切';
+  if(form=='圈')return g([trim(A.onion),S(A.onion,'剝掉外皮，切成厚圈',{c:5})],'1 公分厚的圈');
+  if(form=='丁')return g([...b,S(A.onionH,'平的那面朝下，直切'+e,{c:6,x:X}),S(A.onionH,'轉 90 度，再切一次'+e,{h:5,pv:6,x:X})],'像指甲大小',{half,tip:'眼睛會刺：切之前先冰 10 分鐘。'});
+  return g([...b,S(A.onionH,'平的那面朝下，切成絲'+e,{c:8,x:X})],'筷子粗細',{half,tip:'眼睛會刺：切之前先冰 10 分鐘。'})}
+ if(/^番茄/.test(n)){const b=[S(A.tom,'從中間切成兩半',{at:[.5]}),S(A.tomH,'兩半的硬蒂頭都斜切掉',{at:[.07],x:2})];
+  if(form=='整顆')return g([S(A.tom,'刀尖在蒂頭旁邊斜斜畫一圈，把蒂頭挖掉。番茄不要切開',{m:'core'})],'整顆，只去掉蒂頭');
+  if(form=='片')return g([S(A.tom,'切掉蒂頭那一端',{at:[.1]}),S(A.tom,'切成片',{c:5})],'0.5 公分厚的片');
+  if(form=='丁')return g([...b,S(A.tomH,'平的那面朝下，直切，兩半都要切',{c:4,x:2}),S(A.tomH,'轉 90 度，再切一次',{h:3,pv:4,x:2})],'像骰子大小');
+  return g([...b,S(A.tomH,'平的那面朝下，直切 1 刀，兩半都要切',{c:1,x:2}),S(A.tomH,'轉 90 度，再切 1 刀',{h:1,pv:1,x:2})],'一口大小，一顆變 8 塊')}
+ if(/^尖椒|^青椒|^彩椒|^紅甜椒/.test(n)){const c=/青/.test(n)?'#4a9a34':/尖/.test(n)?'#6cae3c':/紅/.test(n)?'#d4321f':'#f0a020';
+  if(/尖/.test(n)){if(form=='整顆')return g([S(A.chili(c),'只切掉蒂頭，整根下鍋',{at:[.1]})],'整根');return g([S(A.chili(c),'切掉蒂頭',{at:[.1]}),S(A.chili(c),'切小段',{c:6})],'2 公分一段')}
+  const b=[S(A.pep(c),'切掉蒂頭那一端',{at:[.1]}),S(A.pep(c),'轉直，剖成兩半',{h:1}),S(A.pepH(c),'用手把籽和白色的筋挖掉',{m:'show'})];
+  if(form=='丁')return g([...b,S(A.pepH(c),'壓平，切成條，兩半都要切',{h:4,x:2}),S(A.pepH(c),'轉回來，切成小丁',{c:7,ph:4,x:2})],'像指甲大小');
+  if(form=='塊')return g([...b,S(A.pepH(c),'壓平，切 1 刀，兩半都要切',{h:1,x:2}),S(A.pepH(c),'轉回來，切成塊',{c:3,ph:1,x:2})],'一口大小');
+  return g([...b,S(A.pepH(c),'壓平，切成條，兩半都要切',{h:5,x:2})],'一根手指寬的條')}
+ if(/^整顆馬鈴薯/.test(n)||/^(馬鈴薯|地瓜)/.test(n)&&form=='整顆')return g([S(/地瓜/.test(n)?A.root('#c4623c',100):A.pot,'洗乾淨不用削皮，用叉子戳 10 個洞，才不會爆開',{m:'poke'})],'整顆');
+ if(/^(馬鈴薯|地瓜|芹菜根|白蘿蔔|山藥|竹筍)/.test(n)){const a=/地瓜/.test(n)?A.root('#e08a3c',100):/馬鈴薯/.test(n)?A.pot:el(80,60,'#f1ead0',sh);
+  if(form=='對半')return g([S(a,'洗乾淨，剖成兩半',{h:1})],'兩半');
+  const b=[S(a,form=='條'||/不用削皮|帶皮/.test(ctx)?'洗乾淨，不用削皮':'用削皮刀削掉皮，發芽或變綠的不要吃',{m:'show'}),S(a,'剖成兩半，平的那面朝下才不會滾',{h:1})];
+  if(form=='片')return g([...b,S(a,'切薄片，兩半都要切',{c:12,ph:1,x:1})],'0.3 公分薄片');
+  if(form=='條')return g([S(a,'洗乾淨，不用削皮',{m:'show'}),S(a,'轉直，切成厚片',{h:4}),S(a,'厚片疊起來，再切成條',{h:7})],'手指粗的長條');
+  if(form=='丁')return g([...b,S(a,'每半再剖 1 刀',{h:3}),S(a,'轉回來，切成小丁',{c:7,ph:3})],'1 公分小丁，越小越快熟');
+  return g([...b,S(a,'轉回來，切成塊',{c:3,ph:1})],'一口大小，差不多一樣大')}
+ if(/^紅蘿蔔/.test(n)){const a=A.root('#f07a20'),b=[S(a,'用削皮刀削掉皮',{m:'show'}),trim(a)];return form=='塊'?g([...b,S(a,'切成塊，每 3 公分一刀',{c:5})],'3 公分一塊',{half}):g([...b,S(a,'切成薄片，越薄越快熟',{c:14})],'像硬幣的厚度',{half})}
+ if(/^茄子/.test(n)){if(form=='對半')return g([root(A.egg,'切掉蒂頭',.1),lengthwise(A.egg)],'兩長條');if(form=='段')return g([root(A.egg,'切掉蒂頭',.1),S(A.egg,'切成長段',{c:3}),S(A.egg,'每段再剖成兩半',{h:1,pv:3})],'6 公分長段');return g([root(A.egg,'切掉蒂頭',.1),lengthwise(A.egg),S(A.egg,'轉回來，切成塊',{c:6,ph:1})],'一口大小',{tip:'切好馬上煮，放久會變黑。'})}
+ if(/^(櫛瓜|小黃瓜|絲瓜|苦瓜)/.test(n)){const a=A.zuc(/苦/.test(n)?'#8cb84c':'#4e8f3a');if(/苦/.test(n))return g([trim(a),lengthwise(a),S(a,'用湯匙刮掉籽和白膜，再切薄片',{c:14,ph:1})],'薄片');return form=='塊'?g([trim(a),lengthwise(a),S(a,'轉回來，切成塊',{c:6,ph:1})],'一口大小'):g([trim(a),S(a,'切成圓片，不用削皮',{c:14})],'0.5 公分圓片')}
+ if(/^(高麗菜|黑甘藍)/.test(n))return form=='撕'?g([S(A.cab,'切掉中間硬硬的梗',{at:[.16]}),S(A.cab,'用手撕成手掌一半大，不用再切。洗乾淨',{m:'show'})],'手掌一半大'):g([S(A.cab,'切掉中間硬硬的梗',{at:[.16]}),S(A.cab,'直切',{c:4}),S(A.cab,'轉 90 度，再切。洗乾淨',{h:2,pv:4})],'4 公分一片');
+ if(/^大白菜/.test(n))return g([root(A.nap),S(A.nap,'切成段，洗乾淨',{c:6})],'4 公分一段',{tip:'白色的梗先下鍋，葉子後下。'});
+ if(/^(菠菜|空心菜|芥蘭|青江菜|地瓜葉|龍鬚菜|甜菜葉|水蓮|韭黃|韭菜花|芹菜|蒜薹|蘆筍)/.test(n)){const a=bunch(/甜菜/.test(n)?'#d86a7a':'#9ccc74','#2f8a3c');return g([root(a),S(a,'切成段，泡水把沙子洗掉',{c:4})],'5 公分一段')}
+ if(/^(洋菇|香菇|杏鮑菇)/.test(n))return g([S(A.mush,'用濕紙巾擦乾淨，切成片',{c:3})],'一朵變 4 片');
+ if(/^(綠|白)花椰/.test(n)){const a=/綠/.test(n)?A.flo('#3f9a3c','#a9cc7c'):A.flo('#f0e9d0','#d9e0a8');return g([S(a,'切掉粗的梗',{at:[.3]}),S(a,'順著小梗切開',{h:2,pv:0}),S(a,'太大的再切。洗乾淨',{at:[.55,.78],ph:2})],'一口一朵')}
+ if(/^抱子甘藍/.test(n))return g([S(A.bean,'切掉底部',{at:[.08]}),S(A.bean,'對半切',{h:1})],'兩半');
+ if(/^(四季豆|荷蘭豆)/.test(n))return g([S(A.beans,'一把排整齊，頭尾一起切掉',{at:[.06,.94]}),S(A.beans,'切成段',{c:2})],'5 公分一段',{bun:1});
+ if(/^南瓜/.test(n))return g([S(A.pum,'用湯匙把籽挖掉',{m:'show'}),...(form=='片'?[S(A.pum,'切薄片',{c:10})]:[S(A.pum,'直切',{c:3}),S(A.pum,'轉 90 度，再切',{h:1,pv:3})])],form=='片'?'薄片':'3 公分一塊',{tip:'南瓜很硬：整塊先微波 2 分鐘，會好切很多。'});
+ if(/^韭蔥/.test(n)){const a={...A.leek};return g([S(a,'切掉根和上面深綠色的硬葉',{at:[.05,.78]}),lengthwise(a,'轉直，剖成兩半，把夾層的沙子沖掉'),S(a,'轉回來，切成段',{c:12,ph:1})],'1 公分一段')}
+ if(/^木耳/.test(n))return g([S(A.gen('#4a332a'),'切成條',{c:4})],'2 公分寬');
+ if(/^鳳梨/.test(n))return g([S(A.gen('#f2c83a'),'直切',{c:3}),S(A.gen('#f2c83a'),'轉 90 度，再切',{h:1,pv:3})],'一口大小');
+ if(/^玉米$/.test(n))return form=='對半'?g([S(A.corn,'剝掉葉子和鬚，對半切',{c:1})],'兩段',{tip:'很硬，切不動就用手折斷。'}):0;
+ if(/^檸檬片/.test(n))return g([S(A.lem,'切成圓片',{c:4})],'薄片',{half});
+ if(/^(香菜|巴西里)/.test(n))return g([S(A.leafy,'洗乾淨擦乾，抓成一把，切碎',{c:12})],'切碎就好');
+ if(/^雞腿排/.test(n))return g([S(A.thigh,'肉厚的那面輕輕劃 3 刀，不要切斷',{c:3,m:'score'})],'整片不切斷，厚的地方有劃開',{tip:'不劃也可以，只是比較慢熟。',raw:1});
+ if(/^雞腿塊/.test(n))return g([S(A.thigh,'直切',{c:2}),S(A.thigh,'轉 90 度，再切',{h:2,pv:2})],'一片變 9 塊，一口大小',{raw:1});
+ if(/^雞丁/.test(n)){const sm=/粥|炊飯/.test(ctx);return g([S(A.thigh,'直切',{c:sm?4:3}),S(A.thigh,'轉 90 度，再切',{h:3,pv:sm?4:3})],sm?'指甲大小，才熟得快':'2 公分小塊，像骰子',{raw:1})}
+ if(/^(雞片|火雞肉片)/.test(n))return g([S(A.breast,'刀子斜一點，切成薄片',{c:9})],'0.5 公分薄片',{raw:1,tip:'先冷凍 20 分鐘，變硬比較好切。'});
+ if(/^(牛肉片|羊肉片|豬肉片|五花肉片|松阪豬|牛柳|豬肉絲|雞肉絲|豬肝|熟五花)/.test(n)){const a=A.meat(/牛|羊/.test(n)?'#a83238':/雞/.test(n)?'#f6cdbf':/豬肝/.test(n)?'#7c2a2a':'#eda09a'),st=[S(a,'肉上有一條一條的紋路。刀子和紋路交叉著切，才咬得動',{c:/絲|柳/.test(n)?6:10})];if(/絲|柳/.test(n))st.push(S(a,'肉片疊起來，再切成條',{h:/柳/.test(n)?3:6}));return g(st,/柳/.test(n)?'一根手指粗':/絲/.test(n)?'筷子粗細':'0.3 公分薄片',{raw:/熟/.test(n)?0:1,tip:'最省事：直接買切好的。自己切就先冷凍 30 分鐘。'})}
+ if(/^(牛腩|羊肉塊|五花肉塊|梅花肉|里肌肉塊)/.test(n)){const a=A.meat(/牛|羊/.test(n)?'#a83238':'#eda09a');return g([S(a,'直切',{c:3}),S(a,'轉 90 度，再切',{h:2,pv:3})],'12 塊，煮完會縮小，切大一點',{raw:1})}
+ if(/^(牛肉辣腸|臘肉|香腸|叉燒)/.test(n))return g([S(A.sau,/辣腸/.test(n)?'先撕掉外面那層皮，再切片':'切成片',{c:12})],'0.5 公分薄片');
+ if(/^牛培根/.test(n))return g([S(A.slab('#b04a3c'),'疊起來切成段',{c:4})],'3 公分一段');
+ if(/^(板豆腐|嫩豆腐|雞蛋豆腐)/.test(n))return form=='片'?g([S(A.tofu,'用紙巾壓乾，切成厚片',{c:5})],'1.5 公分厚片'):g([S(A.tofu,'輕輕切，直切',{c:3}),S(A.tofu,'轉 90 度，再切',{h:2,pv:3})],'12 塊，一口大小');
+ if(/^(豆干|百頁豆腐|素雞|油豆腐|哈羅米)/.test(n))return g([S(A.slab(/哈羅米/.test(n)?'#fbf3dc':'#dcae6c'),'切成片',{c:6})],'1 公分厚片');
+ if(/^(中卷|透抽|花枝|泡發魷魚)/.test(n))return g([S(A.squid,'抽掉頭和裡面透明的硬條，沖乾淨',{m:'show'}),S(A.squid,'切成圈',{c:8})],'1.5 公分一圈',{raw:1});
+ if(/^(蝦仁|帶殼蝦)/.test(n))return g([S(A.shr,'背上輕輕劃 1 刀，把黑色那條線挑掉。買處理好的就跳過',{m:'score',h:1})],'整隻',{raw:1});
+ if(/^蛋液/.test(n)){if(/Menemen/.test(ctx))return 0;return g([S(A.bowl('#fbd04a','<circle cx="-18" cy="14" r="20" fill="#f29a1c"/><circle cx="22" cy="-6" r="20" fill="#f29a1c"/>'),'蛋在桌上敲 1 下，掰開倒進碗裡。有掉殼就用湯匙撈出來',{m:'show'}),S(A.bowl('#f8c23a'),'筷子左右畫圈，打 30 下，看不到蛋白就好',{m:'stir'})],'整碗都是黃色',{t:'打蛋',egg:1,tip:'敲完蛋要洗手。'})}
+ if(/^白米/.test(n))return g([S(A.bowl('#f4f2e8','',0),'米放碗裡，倒水蓋過米，用手輕輕畫圈 10 下',{m:'stir'}),S(A.bowl('#f8f6ee','',0),'倒掉白白的水。再洗一次，水瀝乾',{m:'show'})],'洗 2 次就好，不用洗到水全清',{t:'洗米',egg:1});
+ return 0}
+A.scal=stalk(3,'#eef2dc','#5cb04a',12);A.leafy=bunch('#7cb85c','#3c9a34');A.leek={w:135,h:30,s:'<rect x="-135" y="-24" width="270" height="48" rx="18" fill="#e9efd4"/><path d="M0 -24H100L135 -36V36L100 24H0z" fill="#6cae4c"/><path d="M60 -24H100L135 -36V36L100 24H60z" fill="#3a7a3a"/><path d="M-120 -8H120M-120 8H120" stroke="#fff" stroke-width="2" opacity=".5"/><path d="M-135 0h-9M-134 -8l-8 -4M-134 8l-8 4" stroke="#cbb98c" stroke-width="3"/>'};
+// 從做法的字看這道菜要切成什麼樣
+function shape(n,txt,dish,slow){const base=/雞/.test(n)?'雞':n.replace(/^紅甜椒|^彩椒/,'椒').replace('整顆',''),cs=txt.split(/[/；，。]/).flatMap(x=>/、[^、]*切/.test(x)&&/顆|根|條|瓣/.test(x)?x.split('、'):[x]).filter(x=>x.includes(base)),t=cs.join('|');
+ if(dish=='番茄雞肉炊飯')return n=='番茄'?'整顆':'丁';if(/Menemen/.test(dish))return'丁';
+ if(/戳/.test(t)||/^(微波地瓜|蒸地瓜|烤地瓜|起司烤馬鈴薯)$/.test(dish))return'整顆';if(/虎皮尖椒/.test(dish))return'整顆';
+ if(/手撕|撕成/.test(t)&&/高麗/.test(n))return'撕';if(/切圈/.test(t))return/洋蔥/.test(n)?'圈':'';if(/長條/.test(t))return'條';if(/切半|對切|剖/.test(t))return'對半';
+ if(/薄片|切片|厚片|番茄片|圓片/.test(t))return'片';if(/丁|切碎/.test(t))return'丁';if(/切絲/.test(t))return'絲';if(/長段/.test(t))return'段';if(/一口大小|切塊|大塊/.test(t))return'塊';
+ if(n=='洋蔥'&&/辣豆醬|肉醬|塔可|鷹嘴豆|巧達|肉餅|白酒淡菜|匈牙利牛肉湯|烘蛋|咖哩馬鈴薯/.test(dish))return'丁';if(n=='番茄'&&/辣豆醬|燉飯|鷹嘴豆|千層麵|焗飯/.test(dish))return'丁';if(n=='馬鈴薯'&&/烘蛋|焗|煎馬鈴薯/.test(dish))return'片';
+ if(n=='紅蘿蔔')return slow&&!/飯/.test(dish)?'塊':'片';if(/櫛瓜|椒/.test(n)&&slow)return'塊';return''}
+// ── 畫面
+const esc=x=>String(x).replace(/[<&]/g,c=>c=='<'?'&lt;':'&amp;');
+const fr=(n)=>Array.from({length:n||0},(_,i)=>(i+1)/(n+1));
+const cnt=s=>s.at?s.at.length:s.c||s.h||0;
+function board(s){const r=!!s.h,a=s.a,sc=Math.min(1,170/(2*(r?a.w:a.h)),300/(2*(r?a.h:a.w))),vs=s.at||fr(s.c),hs=fr(s.h),pv=fr(s.pv),ph=fr(s.ph),all=(r?hs:vs).slice().sort((x,y)=>r?x-y:y-x);
+ const pos=f=>r?-(f*2-1)*a.h*sc:(f*2-1)*a.w*sc,id='c'+Math.random().toString(36).slice(2,7);
+ const draw=k=>{if(s.m)return`<g transform="scale(${sc})${r?' rotate(90)':''}">${a.s}</g>`;const done=all.slice(0,k),X=[...pv,...(r?[]:done)].sort((x,y)=>x-y),Y=[...ph,...(r?done:[])].sort((x,y)=>x-y),e=f=>f*2-1,bx=[-9,...X.map(e),9],by=[-9,...Y.map(e),9];let o='',d='';const gp=5/sc;
+  for(let i=0;i<bx.length-1;i++)for(let j=0;j<by.length-1;j++){const x0=bx[i]*(Math.abs(bx[i])>8?a.w/4:a.w),x1=bx[i+1]*(Math.abs(bx[i+1])>8?a.w/4:a.w),y0=by[j]*(Math.abs(by[j])>8?a.h/2:a.h),y1=by[j+1]*(Math.abs(by[j+1])>8?a.h/2:a.h);d+=`<clipPath id="${id}${i}_${j}"><rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}"/></clipPath>`;const gx=Math.min(gp,30/bx.length),gy=Math.min(gp,24/by.length);o+=`<g transform="translate(${(i-(bx.length-2)/2)*gx} ${(j-(by.length-2)/2)*gy})"><g clip-path="url(#${id}${i}_${j})">${a.s}</g></g>`}
+  return`<defs>${d}</defs><g transform="scale(${sc})${r?' rotate(90)':''}">${o}</g>`};
+ const H=(r?a.w:a.h)*sc+14,guide=k=>(s.m&&s.m!='score')?'':all.slice(k).map(f=>`<path d="M${pos(f)} ${-H}V${H}" stroke="#c9251b" stroke-width="2.5" stroke-dasharray="6 6"/>`).join('')+(s.m=='score'?all.slice(0,k).map(f=>`<path d="M${pos(f)} ${-H*.45}V${H*.45}" stroke="#8a3a2c" stroke-width="5" stroke-linecap="round"/>`).join(''):'');
+ return{draw,guide,all,pos,H}}
+const KN='<g id="hkn" opacity="0"><path d="M-3 -96Q-20 -80 -20 -10V34H3V-96z" fill="#dfe5e8" stroke="#8d979c" stroke-width="1.5"/><path d="M1 -92V34" stroke="#fff" stroke-width="3"/><rect x="-16" y="34" width="19" height="62" rx="8" fill="#3a241a"/><circle cx="-7" cy="50" r="2.5" fill="#cbb"/><circle cx="-7" cy="76" r="2.5" fill="#cbb"/></g>';
+let tok=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function play(L,i,all){const me=++tok,st=L.s,on=()=>me==tok&&D.open;
+ for(;i<st.length&&on();i++){const s=st[i],b=board(s),n=cnt(s),food=q('#hfd'),gd=q('#hgd'),kn=q('#hkn'),num=q('#hnum');if(!food)return;[...q('#hst').children].forEach((e,k)=>e.setAttribute('aria-current',k==i));
+  const put=k=>{food.innerHTML=b.draw(k);gd.innerHTML=b.guide(k)};put(0);food.classList.toggle('stir',s.m=='stir');kn.style.transition='none';kn.setAttribute('opacity',0);q('#hcw').setAttribute('opacity',0);
+  if(s.m=='smash'){num.textContent='壓 1 下';if(!calm){kn.style.transform='translate(20px,-60px) rotate(90deg)';kn.setAttribute('opacity',1);await wait(500);if(!on())return;kn.style.transition='transform .16s';kn.style.transform='translate(20px,-6px) rotate(90deg)';await wait(200);if(!on())return;food.innerHTML=`<g transform="scale(1.18 1.1)">${s.a.s}<path d="M-30 -18L-6 4L-20 22M18 -22L10 6L30 20" stroke="#b99a5c" stroke-width="3" fill="none"/></g>`;await wait(700);if(!on())return;kn.setAttribute('opacity',0);await wait(700)}}
+  else if(s.m=='poke'){for(let k=1;k<=10&&on();k++){num.textContent=`第 ${k} 下，共 10 下`;food.insertAdjacentHTML('beforeend',`<circle cx="${((k*37)%100)-50}" cy="${((k*23)%50)-25}" r="4" fill="#6a4420"/>`);await wait(calm?0:180)}}
+  else if(s.m=='core'){num.textContent='畫 1 圈';gd.innerHTML='<circle r="24" fill="none" stroke="#c9251b" stroke-width="3" stroke-dasharray="6 6"/>';await wait(calm?0:1400);if(on()){food.insertAdjacentHTML('beforeend','<circle r="22" fill="#a8241a"/><circle r="12" fill="#e8765c"/>');gd.innerHTML=''}}
+  else if(!n){num.textContent=s.m=='stir'?'畫圈圈':'先處理好';await wait(calm?0:s.m=='stir'?2600:1700)}
+  else if(calm){put(n);num.textContent=`共 ${n} 刀`}
+  else{const T=n>10?130:n>5?200:330;num.textContent=`共 ${n} 刀`;await wait(500);if(!on())return;kn.setAttribute('opacity',1);
+   for(let k=0;k<n;k++){const x=b.pos(b.all[k]);kn.style.transition=`transform ${T*.6}ms`;kn.style.transform=`translate(${x+1}px,-34px)`;const cw=q('#hcw');cw.setAttribute('opacity',.93);cw.style.transition=`transform ${T*.6}ms`;cw.style.transform=`translate(${x-22}px,26px) scale(.8)`;await wait(T*.65);if(!on())return;kn.style.transition=`transform ${T*.35}ms`;kn.style.transform=`translate(${x+1}px,14px)`;await wait(T*.4);if(!on())return;put(k+1);num.textContent=`第 ${k+1} 刀，共 ${n} 刀`}
+   await wait(250);if(!on())return;kn.setAttribute('opacity',0);q('#hcw').setAttribute('opacity',0);await wait(650)}
+  if(!all)return}
+ if(on()&&st.length)num0(L)}
+const total=L=>L.s.reduce((a,s)=>a+cnt(s)*(s.x||1),0),num0=L=>{const e=q('#hnum'),t=total(L);if(e&&t)e.textContent=`切好了，總共 ${t} 刀`;else if(e)e.textContent='好了'};
+// 計時
+let tm=null,ti=0,ac=null;const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function beep(){try{for(let k=0;k<6;k++){const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+k*.35;o.frequency.value=880;v.gain.setValueAtTime(.25,t);v.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.26)}}catch(e){}try{navigator.vibrate?.([300,150,300,150,300])}catch(e){}}
+function tick(){const e=q('#htm');if(!tm){clearInterval(ti);ti=0;e.hidden=true;return}const s=Math.ceil((tm.end-Date.now())/1000);e.hidden=false;e.className=s>0?'':'up';e.innerHTML=s>0?`<b>${mmss(s)}</b><span>後時間到</span><button type="button">取消</button>`:`<b>時間到！</b><span>看一下鍋子</span><button type="button">知道了</button>`;if(s<=0&&!tm.rang){tm.rang=1;beep()}e.querySelector('button').onclick=()=>{tm=null;tick()}}
+function timer(min){try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch(e){}tm={end:Date.now()+min*60000};tick();if(!ti)ti=setInterval(tick,500)}
+const mins=t=>[...t.matchAll(/(?:每面|每次|第 ?|加)?[^，。；]{0,4}?(\d+(?:\.\d+)?)(?: 到 \d+)? ?分鐘?/g)].filter(m=>!/第|每次加|多 ?$|大約第/.test(m[0])).map(m=>+m[1]).filter((v,i,a)=>v>=1&&a.indexOf(v)==i).slice(0,3);
+const FI=['關','小火','中小火','中火','中大火','大火'];
+const flame=k=>`<div class="fl"><svg viewBox="0 0 200 62" aria-hidden="true"><path d="M30 8H150Q148 34 118 34H62Q32 34 30 8z" fill="#2b2f33"/><path d="M150 14h44" stroke="#2b2f33" stroke-width="9" stroke-linecap="round"/>${k?rp(7,i=>{const h=5+k*3.6;return`<path d="M${50+i*13} 60q-7 -${h*.6} 0 -${h}q7 ${h*.4} 0 ${h}z" fill="${k>3?'#f4601c':'#3a8be0'}"/>`}):''}</svg><b>${k?FI[k]:'關火'}</b></div>`;
+// ── 動作動畫：從做法的字挑畫面，一個接一個播
+const HND='<g><path d="M-20 30h40v60h-40z" fill="#c9251b"/><rect x="-27" y="-8" width="54" height="48" rx="19" fill="#f0c49a"/><g fill="#f0c49a" stroke="#d9a273" stroke-width="1.5"><rect x="-27" y="-40" width="13" height="46" rx="6.5"/><rect x="-13" y="-47" width="13" height="52" rx="6.5"/><rect x="1" y="-45" width="13" height="50" rx="6.5"/><rect x="15" y="-36" width="12" height="42" rx="6"/></g><rect x="-44" y="2" width="28" height="13" rx="6.5" fill="#f0c49a" stroke="#d9a273" stroke-width="1.5" transform="rotate(35 -30 8)"/></g>';
+const at=(x,y,s,k=1,r=0)=>`<g transform="translate(${x} ${y}) scale(${k}) rotate(${r})">${s}</g>`,an=(c,s)=>`<g class="${c}">${s}</g>`;
+const BOARD='<rect x="-176" y="-106" width="352" height="212" rx="20" fill="#d9a66a"/><path d="M-160 -62H160M-160 -8H160M-160 52H160" stroke="#b9824a" stroke-width="2" opacity=".45"/>',TABLE='<rect x="-176" y="-106" width="352" height="212" rx="20" fill="#efe6d8"/>';
+const CLR=[[/雞/,'#f0bfa6','#d99a58'],[/蛋/,'#fbc93a','#fbd04a'],[/番茄/,'#dc3a26','#c9361f'],[/蝦/,'#b9b0a8','#f08a5c'],[/魚/,'#f4dcd0','#e8b878'],[/牛|羊|辣腸|培根|漢堡|肉丸/,'#a83238','#74402c'],[/豬|五花|松阪|排骨|里肌|梅花/,'#eda09a','#c08a5c'],[/洋蔥|蒜|薑|豆腐|白蘿蔔|哈羅米/,'#f4ead0','#e8cf94'],[/飯|米/,'#fbfaf4','#f7efda'],[/麵|粉|薯|玉米|燕麥|餃/,'#f2d680','#e8c060'],[/辣椒|紅甜椒/,'#d4321f','#b8281a'],[/彩椒|南瓜|紅蘿蔔|地瓜/,'#f0962a','#e08420'],[/茄子/,'#6a3a84','#4e2a60'],[/菇/,'#d9c4a4','#a8835a'],[/菜|椒|蔥|瓜|花椰|豆|甘藍|香菜|塔|西里|筍|薹/,'#5cb04a','#4a963c'],[/吐司|麵包/,'#eccb94','#cf9448'],[/優格|牛奶|起司/,'#fffdf6','#fbe6a0']];
+const clr=(n,k)=>{if(/吐司|麵包/.test(n))return k?'#cf9448':'#eccb94';const c=CLR.find(x=>x[0].test(n));return c?c[k?2:1]:k?'#b98a50':'#d9b070'};
+const WHOLE=/雞腿排|牛排|魚片|魚排|魚肚|漢堡排|荷包蛋|吐司|豬排|雞翅/;
+// 鍋子、盤子裡的東西
+function pile(l,k,R=62){let o='',s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;const w=l.filter(n=>WHOLE.test(n)),b=l.filter(n=>!WHOLE.test(n));
+ w.slice(0,1).forEach(n=>{const c=clr(n,k);for(const d of[-1,1])o+=at(d*30,d*8,/蛋/.test(n)?'<path d="M-32 0Q-30 -30 0 -28Q34 -28 32 4Q26 32 -4 28Q-34 26 -32 0z" fill="#fffdf4" stroke="#e8dcc0"/><circle r="12" fill="#f8b82a"/>':/吐司/.test(n)?`<rect x="-27" y="-27" width="54" height="54" rx="9" fill="${c}" stroke="#a8692c" stroke-width="3"/>`:`<path d="M-30 -4Q-26 -36 2 -34Q34 -30 30 6Q22 38 -6 34Q-34 28 -30 -4z" fill="${c}" stroke="#0002" stroke-width="2"/><path d="M-16 -12Q2 -20 18 -8M-18 8Q0 0 18 12" stroke="#fff" opacity=".35" stroke-width="4" fill="none"/>`)});
+ const per=b.length?Math.ceil(34/b.length):0;b.forEach(n=>{for(let i=0;i<per;i++){const a=rnd()*6.28,r=Math.sqrt(rnd())*R,z=/飯|米|蒜|絞/.test(n)?4.5:9,x=Math.cos(a)*r,y=Math.sin(a)*r*.95;o+=/麵(?!包)/.test(n)?`<path d="M${x-14} ${y}q8 -12 14 0t14 0" stroke="${clr(n,k)}" stroke-width="4" fill="none"/>`:`<rect x="${x-z}" y="${y-z*.75}" width="${z*2}" height="${z*1.5}" rx="${z*.55}" fill="${clr(n,k)}" stroke="#0002" transform="rotate(${rnd()*90|0} ${x} ${y})"/>`}});return o}
+const VES={pan:'<path d="M70 -6L172 -34v20L78 18z" fill="#3a2a22"/><circle r="94" fill="#23272a"/><circle r="82" fill="#3b4145"/><circle r="82" fill="none" stroke="#565d62" stroke-width="2"/>',pot:'<path d="M-118 -12h30v24h-30zM88 -12h30v24h-30z" fill="#2b2f33"/><circle r="94" fill="#aeb6b9"/><circle r="82" fill="#d7dcde"/>',bowl:'<circle r="92" fill="#cfd8d6"/><circle r="80" fill="#fff"/>',tray:'<rect x="-130" y="-86" width="260" height="172" rx="12" fill="#50565a"/><rect x="-118" y="-74" width="236" height="148" rx="6" fill="#f4eedd"/>',plate:'<circle r="92" fill="#fff"/><circle r="70" fill="#f4f1ec" stroke="#c9251b" stroke-width="2"/>'};
+const steam='<g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"><path class="stm" d="M-34 -20q-10 -14 0 -28t0 -28"/><path class="stm d1" d="M4 -30q-10 -14 0 -28t0 -28"/><path class="stm d2" d="M40 -20q-10 -14 0 -28t0 -28"/></g>',bub=rp(9,i=>`<circle class="bub d${i%3}" cx="${((i*41)%110)-55}" cy="${((i*29)%100)-50}" r="${5+i%3*2}" fill="#fff" opacity=".55"/>`);
+const spat='<g transform="rotate(-32)"><rect x="-5" y="12" width="10" height="120" rx="5" fill="#8a5a34"/><path d="M-22 -30h44l-4 44h-36z" fill="#cdd5d8" stroke="#8d979c"/><path d="M-10 -20v24M0 -20v24M10 -20v24" stroke="#8d979c" stroke-width="3"/></g>';
+const tilt=(c,w='#dfeef2')=>`<g class="tilt"><path d="M-26 -30h52l-6 60h-40z" fill="${w}" stroke="#9aa8ad" stroke-width="2.5"/><path d="M-23 -8h46l-4 36h-38z" fill="${c}"/></g>`;
+const grain=(c='#fff')=>rp(14,i=>`<circle class="gr d${i%3}" cx="${((i*37)%84)-42}" cy="${-46+(i*13)%30}" r="${2+i%2}" fill="${c}" stroke="#0003" stroke-width=".6"/>`);
+const shaker='<g transform="rotate(158)"><rect x="-15" y="-6" width="30" height="46" rx="6" fill="#eef4f6" stroke="#8d979c" stroke-width="2"/><rect x="-16" y="-20" width="32" height="16" rx="5" fill="#8d979c"/></g>';
+const clock=t=>`<g transform="translate(116 -44)"><circle r="42" fill="#fff" stroke="#c9251b" stroke-width="5"/><path class="rot" d="M0 0V-29" stroke="#c9251b" stroke-width="5" stroke-linecap="round"/><circle r="5" fill="#c9251b"/>${t?`<text y="27" text-anchor="middle" font-size="16" font-weight="900" fill="#3b1400">${t}分</text>`:''}</g>`;
+const meat=n=>/雞胸|雞片/.test(n)?A.breast:/雞/.test(n)?A.thigh:/魚/.test(n)?A.fish:/蝦/.test(n)?A.shr:/豆腐/.test(n)?A.tofu:A.meat(/牛|羊/.test(n)?'#a83238':'#eda09a');
+const device=(m,on,in2='')=>m==2?`<ellipse cy="72" rx="96" ry="12" fill="#0002"/><path d="M-92 -26H92V52Q92 72 70 72H-70Q-92 72 -92 52z" fill="#2f6f62"/><rect x="-100" y="-34" width="200" height="14" rx="7" fill="#cfd3d5"/><path d="M-92 -34Q-80 -72 0 -74Q80 -72 92 -34z" fill="#dfe9ea" opacity=".9"/><circle cy="-80" r="9" fill="#222"/><rect x="-24" y="10" width="48" height="50" rx="6" fill="#17181a"/><g class="${on}"><rect x="-14" y="18" width="28" height="13" rx="3" fill="#ee3b2c"/></g>${in2}`:`<rect x="-140" y="-74" width="280" height="150" rx="14" fill="${m?'#e6e8ea':'#c23a2c'}"/><rect x="-124" y="-58" width="180" height="118" rx="8" fill="#1f2326"/><rect x="-116" y="-50" width="164" height="102" rx="5" class="glow" fill="${m?'#f6e6a0':'#f0742a'}"/><circle cx="98" cy="-24" r="17" fill="#33383b"/><path class="rot" d="M98 -24v-12" style="transform-origin:98px -24px" stroke="#fff" stroke-width="4"/><rect x="78" y="20" width="40" height="26" rx="5" fill="#33383b"/>${in2}`;
+// 每個動作：[字, 說明, 畫面]
+const V=c=>VES[c.v]||VES.pan;
+const ACT=[
+ [/紙巾.{0,4}(擦|壓)乾|擦乾|壓乾/,'用紙巾按一按，吸乾水',c=>BOARD+meat(c.f).s+at(10,-6,an('pat','<rect x="-58" y="-40" width="92" height="76" rx="8" fill="#fff" stroke="#d5d9da" stroke-width="2"/><path d="M-44 -26h64M-44 -8h64M-44 10h64" stroke="#e3e7e8" stroke-width="3" stroke-dasharray="4 6"/>'+at(-10,30,HND,.95)))],
+ [/叉子戳|戳幾下|戳.{0,4}洞/,'叉子戳一戳，比較入味',c=>BOARD+meat(c.f).s+at(20,-10,an('pat','<g stroke="#9aa4a8" stroke-width="5" stroke-linecap="round" fill="none"><path d="M-12 20V-6M-4 20V-6M4 20V-6M12 20V-6M-12 -6Q0 -16 12 -6M0 -12V-84"/></g>'))],
+ [/抹.{0,10}油/,'倒一點油，用手抹開，兩面都要',c=>BOARD+meat(c.f).s+'<ellipse cx="-20" rx="50" ry="22" fill="#f0cf5a" opacity=".6"/>'+an('rub',at(0,18,HND))],
+ [/抹.{0,14}(鹽|胡椒|香料|奧勒岡|調味|香草)|撒.{0,6}鹽.{0,8}抹|抹鹽/,'拿高一點，撒均勻',c=>BOARD+meat(c.f).s+at(6,-66,an('shk',shaker))+grain(),
+  ['用手抹開，每個地方都要有',c=>BOARD+meat(c.f).s+rp(16,i=>`<circle cx="${((i*37)%150)-75}" cy="${((i*23)%70)-35}" r="2" fill="${i%3?'#fff':'#3a2a20'}"/>`)+an('rub',at(0,18,HND))],
+  ['翻面，另一面也一樣撒、一樣抹',c=>BOARD+an('flp',meat(c.f).s)]],
+ [/小碗|調好|拌勻|攪勻|打散|攪一下|醃|拌開/,'倒在一起，攪到看不出分開',c=>TABLE+VES.bowl+`<circle r="70" fill="${c.sc}"/>`+(/雞|牛|豬|羊|蝦/.test(c.t)&&!/小碗/.test(c.t)?pile([c.f],0,52):'')+'<g class="stir"><g class="spin"><path d="M0 0L64 -88" stroke="#8a5a34" stroke-width="9" stroke-linecap="round"/><ellipse rx="17" ry="12" fill="#a87444"/></g></g>'],
+ [/放冰箱/,'放進冰箱等',c=>TABLE+'<rect x="-60" y="-96" width="120" height="192" rx="12" fill="#dfe6ea" stroke="#a9b6bd" stroke-width="3"/><path d="M-60 -26H60M40 -70v26M40 -6v40" stroke="#a9b6bd" stroke-width="5"/>'+clock(c.mi)],
+ [/(下|放|刷).{0,8}油|奶油/,'倒油，鍋子轉一轉讓油流開',c=>TABLE+V(c)+an('oil',`<ellipse rx="56" ry="46" fill="#e8b830" opacity=".75"/>`)+at(18,-66,an('otp','<g><rect x="-13" y="-6" width="26" height="52" rx="8" fill="#e8b830" stroke="#b98a1a" stroke-width="2"/><rect x="-7" y="-26" width="14" height="22" fill="#e8b830"/><rect x="-9" y="-32" width="18" height="9" rx="3" fill="#3a6a30"/></g>'))],
+ [/外鍋倒/,'量米杯裝水，倒進外鍋',c=>TABLE+at(0,18,`<path d="M-92 -26H92V52Q92 72 70 72H-70Q-92 72 -92 52z" fill="#2f6f62"/><ellipse cy="-26" rx="98" ry="20" fill="#cfd3d5"/><ellipse cy="-24" rx="84" ry="15" fill="#55686c"/>`+an('oil','<ellipse cy="-21" rx="70" ry="11" fill="#8fd0e4"/>'))+at(20,-64,tilt('#8fd0e4'))],
+ [/蛋.{0,6}打進|敲.{0,3}下|打.{0,2}顆蛋|蛋打進/,'敲一下，兩手掰開，蛋掉進去',c=>TABLE+V(c)+pile(c.l.filter(x=>!/蛋/.test(x)),1)+at(0,-52,'<g class="crl"><path d="M-3 -24Q-34 -20 -32 6Q-28 26 -3 26L-9 14L-1 4L-9 -8z" fill="#e8c4a0" stroke="#c49a70" stroke-width="2"/></g><g class="crr"><path d="M3 -24Q34 -20 32 6Q28 26 3 26L-3 14L5 4L-3 -8z" fill="#e8c4a0" stroke="#c49a70" stroke-width="2"/></g>')+an('yolk','<ellipse cy="10" rx="30" ry="24" fill="#fffdf4" opacity=".9"/><circle cy="10" r="12" fill="#f8a81a"/>')],
+ [/放(?!涼|旁|鬆|冰|著|\d|在旁)|丟進|倒入.{0,3}蛋|鋪|撒(?!.{0,6}鹽)|加(?!.{0,8}(水|鹽|分鐘|蓋))|夾|轉中火放/,'放進去，攤開，不要疊在一起',c=>TABLE+V(c)+pile(c.p,1)+an('drp',pile(c.nw.length?c.nw:c.l,0)),],
+ [/倒入|倒進|淋|加.{0,8}水|加.{0,6}醬|倒.{0,8}水/,'沿著鍋邊慢慢倒',c=>TABLE+V(c)+an('oil',`<circle r="74" fill="${/水|可樂|牛奶/.test(c.t)&&!/汁|醬/.test(c.t)?'#a9d8e6':c.sc}" opacity=".6"/>`)+pile(c.l,1)+at(26,-66,tilt(/水/.test(c.t)&&!/汁|醬/.test(c.t)?'#a9d8e6':c.sc))],
+ [/加.{0,3}鹽|撒.{0,6}鹽|撒.{0,4}胡椒/,'撒一圈，不要全倒在同一個地方',c=>TABLE+V(c)+pile(c.l,1)+at(6,-66,an('shk',shaker))+grain()],
+ [/不要動|數到/,'手不要碰，等它自己煎',c=>TABLE+V(c)+pile(c.l,0)+steam+clock(c.mi)],
+ [/翻面|每面|兩面各/,'鏟子伸到底下，翻過來',c=>TABLE+V(c)+an('flp',pile(c.l,1))+at(-6,54,an('scp',spat))],
+ [/炒|拌(?!勻|開)|推|劃開|壓散|攪(?!勻|一下)|撥|翻鬆|壓碎|翻一翻/,'從底下往上翻，慢慢來',c=>TABLE+V(c)+an('shf',pile(c.l,1))+an('stir2',at(0,14,spat))+steam],
+ [/煮滾|滾了|冒.{0,4}泡|收汁|水滾/,'等到整鍋都在冒大泡泡',c=>TABLE+V(c)+`<circle r="76" fill="${c.sc}" opacity=".5"/>`+pile(c.l,1)+bub+steam],
+ [/按下開關|按煮飯/,'開關往下按，聽到「喀」一聲',c=>TABLE+device(2,'prs')+at(26,62,an('psh',HND),.8)],
+ [/跳起/,'開關自己跳起來，才算煮好',c=>TABLE+device(2,'pop',at(0,-60,steam))],
+ [/微波/,'關好門，按時間',c=>TABLE+device(1,'')+at(-34,14,pile(c.l,1,34))+clock(c.mi)],
+ [/烤箱|烤盤|放中層|烤 |烤，/,'放中間那一層',c=>TABLE+device(0,'')+'<path d="M-112 24H44" stroke="#ddd" stroke-width="4"/>'+at(-34,6,pile(c.l,1,30),.8)],
+ [/蓋鍋|蓋上|鍋蓋|燜/,'蓋上蓋子，不要一直打開看',c=>TABLE+V(c)+pile(c.l,1)+bub+an('lid','<circle r="88" fill="#dfeaec" opacity=".72" stroke="#8d979c" stroke-width="6"/><circle r="13" fill="#222"/>')+clock(c.mi)],
+ [/盛|起鍋|上桌|分到/,'盛到乾淨的盤子',c=>TABLE+VES.plate+an('drp',pile(c.l,1,50))],
+ [/關火/,'開關轉到底，火要全滅',c=>TABLE+'<circle r="62" fill="#e6e8ea" stroke="#a9b6bd" stroke-width="4"/><g class="kno"><circle r="42" fill="#33383b"/><rect x="-5" y="-40" width="10" height="34" rx="4" fill="#fff"/></g><text y="-76" text-anchor="middle" font-size="20" font-weight="900" fill="#c9251b">關</text>'],
+ [/洗/,'開水沖，用手搓一搓',c=>TABLE+'<path d="M-30 -110V-70Q-30 -56 -14 -56H10V-40" stroke="#9aa4a8" stroke-width="18" fill="none"/>'+'<path class="wat" d="M10 -30V90" stroke="#8fd0e4" stroke-width="14" stroke-dasharray="18 7"/>'+an('rub',at(8,44,HND,.95,-12)+at(34,48,HND,.95,14))]];
+const SCF=t=>/優格|鮮奶|牛奶|起司|美乃滋/.test(t)?'#fbf3dc':/番茄|紅椒|辣/.test(t)?'#c9462a':/醬油|蠔油|醬/.test(t)?'#6a3418':/蛋/.test(t)?'#f8c23a':'#d9b070';
+// 照字的先後排出要播的畫面
+function scenes(t,ctx){const c={...ctx,t,sc:SCF(t+(ctx.sm||'')),mi:(mins(t)[0]||'')},l=[];for(const a of ACT){const m=t.match(a[0]);if(m)l.push([m.index,a])}l.sort((x,y)=>x[0]-y[0]);let o=[];for(const[,a]of l){o.push([a[1],a[2](c)]);for(const e of a.slice(3))o.push([e[0],e[1](c)])}if(!o.length)o.push(['照著做就好',TABLE+V(c)+pile(c.l,1)+(ctx.v=='pan'?steam:'')]);return o.slice(0,6)}
+async function roll(l){const me=++tok,h=q('#hsc'),n=q('#hnum');for(let i=0;me==tok&&D.open&&h.isConnected;i=(i+1)%l.length){h.innerHTML=l[i][1];n.textContent=(l.length>1?`${i+1}　`:'')+l[i][0];if(l.length==1)return;await wait(3200)}}
+// 熟了沒：切開看顏色
+const DONE=(TABLE+at(-88,-6,'<path d="M-66 -40Q0 -60 66 -40V34Q0 52 -66 34z" fill="#d99a58"/><path d="M-54 -26Q0 -40 54 -26V20Q0 34 -54 20z" fill="#f08a86"/><ellipse rx="26" ry="12" fill="#d8484a"/>')+at(88,-6,'<path d="M-66 -40Q0 -60 66 -40V34Q0 52 -66 34z" fill="#d99a58"/><path d="M-54 -26Q0 -40 54 -26V20Q0 34 -54 20z" fill="#fff6ea"/><path d="M-36 -8Q0 -16 36 -8M-36 8Q0 2 36 8" stroke="#ecd9c0" stroke-width="3" fill="none"/>')+'<g font-size="19" font-weight="900" text-anchor="middle"><text x="-88" y="82" fill="#b01c12">粉紅色：再煮</text><text x="88" y="82" fill="#2c7a30">全白：可以吃</text></g>');
+const CLAW='<g id="hcw" opacity="0"><path d="M-96 -16Q-60 -34 -30 -30L-14 -22Q-4 -18 -6 -10L-8 24Q-10 34 -22 34L-60 34Q-84 34 -96 26z" fill="#f0c49a" stroke="#d9a273" stroke-width="2"/><path d="M-34 -14L-9 -14M-36 1L-8 1M-36 16L-9 16" stroke="#d9a273" stroke-width="2.5"/><path d="M-130 -20h40v50h-40z" fill="#c9251b"/></g>';
+let P=[],pi=0,G=null;
+function render(){tok++;const p=P[pi],b=q('#hbd');q('#hti').textContent=G.n;q('#hpg').textContent=`${pi+1} / ${P.length}`;q('#hbar i').style.width=(pi+1)/P.length*100+'%';q('#hpv').disabled=!pi;q('#hnx').textContent=pi==P.length-1?'完成，開動！':'做好了，下一步';
+ if(p.k=='cut'){const L=p.L;b.innerHTML=`<h2>${L.t||'切'+p.n}<small>${esc(p.amt)}</small></h2><p class="big">切成：<b>${L.z}</b></p><div id="hbo"><svg viewBox="-180 -110 360 220" role="img" aria-label="${p.n}切法示範"><rect x="-176" y="-106" width="352" height="212" rx="20" fill="#d9a66a"/><path d="M-160 -62H160M-160 -8H160M-160 52H160" stroke="#b9824a" stroke-width="2" opacity=".45"/><g id="hfd"></g><g id="hgd"></g>${CLAW}${KN}</svg><b id="hnum"></b></div><ol id="hst">${L.s.map((s,i)=>`<li><button type="button" data-i="${i}"><span>${s.t}</span>${cnt(s)?`<b>${s.x==2?'每半 ':''}${cnt(s)} 刀</b>`:''}</button></li>`).join('')}</ol>${[L.half?'只用一部分，剩下的用保鮮膜包好放冰箱。':'',p.rep,L.tip,L.raw?'切完生肉，刀、砧板和手都要用洗碗精洗過，再切別的。':''].filter(Boolean).map(x=>`<p class="tip">${x}</p>`).join('')}<button type="button" id="hre">再看一次</button>`;
+  if(L.egg)L.z&&(b.querySelector('.big').innerHTML=`好了的樣子：<b>${L.z}</b>`);q('#hst').onclick=e=>{const x=e.target.closest('button');if(x)play(L,+x.dataset.i,0)};q('#hre').onclick=()=>play(L,0,1);play(L,0,1)}
+ else if(p.k=='list'){b.innerHTML=`<h2>先把東西拿出來<small>2 人份</small></h2><ul class="it">${p.items.map(i=>`<li><span>${i.n}${i.tr?` <i lang="tr">${i.tr}</i>`:''}</span><b>${esc(i.amt)}</b></li>`).join('')}</ul>${p.sauce.length?`<h3>調味</h3><p>${p.sauce.join('、')}</p>`:''}<h3>工具</h3><p>${p.tool}</p><p class="tip">1 大匙是喝湯的湯匙 1 匙，1 小匙是攪咖啡的小湯匙 1 匙。</p>${p.note?`<p class="tip">${p.note}</p>`:''}${G.full?'<button type="button" id="hall">不用一步一步，一頁看完</button>':''}`;if(G.full)q('#hall').onclick=()=>{D.close();G.full()}}
+ else if(p.k=='safe'){b.innerHTML=`<h2>切之前先看這個</h2><div id="hbo"><svg viewBox="-180 -110 360 220" role="img" aria-label="手指彎起來按住食材，刀在旁邊切">${BOARD}${at(10,0,A.zuc('#4e8f3a').s)}<g class="slide">${at(0,18,CLAW.replace(' id="hcw" opacity="0"',''),1)}<g class="chop">${at(20,-14,KN.replace(' id="hkn" opacity="0"',''))}</g></g></svg><b id="hnum">指尖往內縮</b></div><ol class="rule"><li><b>砧板底下墊濕紙巾</b><span>砧板才不會滑</span></li><li><b>手指彎起來，像貓爪</b><span>指甲按住食材，指尖往內縮，刀碰不到</span></li><li><b>圓的先切一刀變平</b><span>平的那面朝下，不會滾</span></li><li><b>慢慢切</b><span>刀往前推再往下，大小不一樣也沒關係</span></li></ol><p class="tip">先切菜，最後才切生肉，就不用一直洗砧板。</p>`}
+ else if(p.k=='cook'){const m=mins(p.t);b.innerHTML=`<h2>${p.h}${p.of?`<small>第 ${p.i} 步，共 ${p.of} 步</small>`:''}</h2><div id="hbo"><svg viewBox="-180 -110 360 220" role="img" aria-label="動作示範"><clipPath id="hcl2"><rect x="-176" y="-106" width="352" height="212" rx="20"/></clipPath><g id="hsc" clip-path="url(#hcl2)"></g></svg><b id="hnum"></b></div>${p.f!=null?flame(p.f):''}<p class="do">${p.t}</p>${m.length?`<div class="tb">${m.map(x=>`<button type="button" data-m="${x}">開始計時 ${x} 分鐘</button>`).join('')}</div>`:''}${p.tip?`<p class="tip">${p.tip}</p>`:''}`;for(const x of b.querySelectorAll('.tb button'))x.onclick=()=>timer(+x.dataset.m);roll(p.sc)}
+ else b.innerHTML=`<h2>看一下好了沒</h2>${/粉紅|切開|沒有紅色/.test(p.t)?`<div id="hbo"><svg viewBox="-180 -110 360 220" role="img" aria-label="熟了沒，看切開的顏色">${/牛排|牛肉片/.test(p.m)?DONE.replace('全白','沒紅色'):DONE.replace('全白',/牛|羊|絞/.test(p.m)?'沒紅色':'全白').replace('#fff6ea',/牛|羊/.test(p.m)?'#b08a72':'#fff6ea')}</svg></div>`:''}<p class="do">${p.t}</p>${p.note?`<p class="tip">${p.note}</p>`:''}${p.raw?'<p class="tip">還沒熟就再煮 2 分鐘，再看一次。肉一定要熟透才能吃。</p>':''}`;
+ b.scrollTop=0}
+q('#hpv').onclick=()=>{if(pi){pi--;render()}};q('#hnx').onclick=()=>{if(pi<P.length-1){pi++;render()}else D.close()};q('#hcl').onclick=()=>D.close();D.onclose=()=>{if(D.open)return;tok++;tm=null;tick()};
+const RAW=/^(雞|火雞|牛肉片|牛柳|牛腩|羊|豬|五花|松阪|梅花|里肌|蝦|帶殼蝦|中卷|花枝|透抽)/;
+APPS.cutOf=(o,i)=>cut(i.n,shape(i.n,o.txt||'',o.n,o.slow),i.amt,o.n+(o.txt||''));
+// o：n 菜名、items 材料、sauce 調味、txt 做法文字、cook 步驟、done 好了的樣子、tool、fire 要不要顯示火力
+APPS.hand=o=>{G=o;P=[{k:'list',items:o.items,sauce:o.sauce||[],tool:o.tool,note:o.note}];
+ const C=o.nocut?[]:o.items.map(i=>({i,L:APPS.cutOf(o,i)})).filter(x=>x.L).sort((a,b)=>(RAW.test(a.i.n)?1:0)-(RAW.test(b.i.n)?1:0));if(C.some(x=>!x.L.egg))P.push({k:'safe'});
+ for(const{i,L}of C){const m=!L.egg&&i.amt.match(/(\d+)½? ?(顆|根|條|瓣|朵|片|隻)/),n=m&&+m[1];P.push({k:'cut',n:i.n.replace(/^(老?薑|蒜|蔥|檸檬|雞|牛肉|羊肉|豬肉)(片|絲|末|花|段|塊|丁|頭)$/,(a,x)=>({蔥:'蔥',蒜:'大蒜',雞:'雞肉'})[x]||x).replace('整顆',''),amt:i.amt,L,rep:/^雞丁/.test(i.n)&&!m?'這是 1 片去骨雞腿的切法，其他片都一樣切。':L.bun||!m||n<2||/薑/.test(i.n)?'':/^蔥/.test(i.n)?`${n} 根排在一起切，不用一根一根來。`:`這是 1 ${m[2]}的切法，${n} ${m[2]}都一樣切。`})}
+ if(C.some(x=>x.L.raw)&&!o.cook.some(s=>/抹完洗手/.test(s.t||s)))P.push({k:'cook',h:'洗手、洗刀、洗砧板',t:'剛切過生肉。手、刀、砧板都用洗碗精洗一遍，再碰別的東西',f:null,sc:[ACT[ACT.length-1]].map(a=>[a[1],a[2]({})])});
+ let f=null;const ck=o.cook,v=o.v||'pan',names=o.items.map(i=>i.n).filter(n=>!/^(水|鹽)$/.test(n)),bs=n=>n.includes('雞')?'雞':/蛋/.test(n)?'蛋':/牛/.test(n)?'牛':/絞肉/.test(n)?'絞肉':/蝦/.test(n)?'蝦':/魚/.test(n)?'魚':/蒜/.test(n)?'蒜':/飯|白米/.test(n)?n[1]:/麵/.test(n)?'麵':/蔥(花|段|白)/.test(n)?'蔥':n;let inn=[],kept=[];const mt=names.find(n=>/雞|牛|豬|羊|魚|蝦|肉|排|豆腐/.test(n))||names[0]||'';ck.forEach((s,k)=>{const t=s.t||s;if(o.fire){const m=t.match(/關火|中大火|中小火|最小火|小火|中火|大火/g);if(m&&m[m.length-1]=='關火'&&!/^關火/.test(t))m.pop();if(m&&m.length){const z=m[m.length-1].replace('最','');f=z=='關火'?0:FI.indexOf(z)}}const dry=/抹|擦乾|小碗|醃|敲蛋/.test(t)&&!/放.{0,6}(鍋|進去)/.test(t);const nw=dry?[]:names.filter(n=>(t.includes(n)||t.includes(bs(n)))&&!inn.includes(n)),pv=inn;if(/先全部盛/.test(t)){kept=inn;inn=[]}else if(/倒回鍋/.test(t))inn=[...inn,...kept];else inn=[...inn,...nw];const cx={v:o.vs?o.vs(t):v,f:names.find(n=>/雞|牛|豬|羊|魚|蝦|肉|排|豆腐/.test(n)&&(t.includes(n)||t.includes(bs(n))))||mt,nw,p:pv,l:/先全部盛/.test(t)?pv:inn.length?inn:names,sm:(o.sauce||[]).join()};P.push({k:'cook',sc:scenes(t,cx),h:s.h||'開始煮',t,f:o.fire?f:null,tip:s.tip,i:k+1,of:ck.length})});
+ P.push({k:'end',m:names.join(),raw:o.items.some(i=>/^(雞|火雞|豬|五花|松阪|梅花|里肌|排骨|漢堡排|.*絞肉|.*肉丸|.*辣腸)/.test(i.n)),t:o.done,note:o.end});pi=0;render();if(!D.open)D.showModal();q('#hnx').focus()};
+// 用鍋子煮白飯：沒有電鍋也能煮
+APPS.rice=()=>APPS.hand({n:'用鍋子煮白飯',items:[{n:'白米',tr:'baldo pirinç',amt:'1 杯（隨便一個馬克杯）'},{n:'水',amt:'同一個杯子 1¼ 杯'}],tool:'有蓋子的小鍋、量米和量水用同一個杯子',note:'土耳其買 baldo 或 osmancık，口感最接近台灣的飯。有電鍋的話，菜單裡選「電鍋白飯」。',fire:1,v:'pot',
+ cook:[{h:'泡米',t:'洗好的米放進鍋子，倒 1¼ 杯水。先不要開火，泡 20 分鐘'},{h:'煮滾',t:'不蓋蓋子，開中火，等到整鍋都在冒大泡泡',tip:'大約 5 分鐘，不要走開，會滿出來。'},{h:'蓋鍋',t:'蓋上蓋子，轉最小火，煮 12 分鐘。中間不要打開',tip:'聞到焦味就提早關火。'},{h:'燜',t:'關火，蓋子還是不要開，燜 10 分鐘',tip:'這一步不能省，飯才會熟透。'},{h:'翻鬆',t:'打開蓋子，用飯匙從底部翻一翻'}],done:'米粒中間沒有白心、水都吸乾了。太硬就加 2 大匙水，蓋鍋最小火再煮 5 分鐘。',end:'沒吃完的飯 1 小時內放冰箱，隔天做蛋炒飯剛好。'});
+// 菜單最上面：新手先做這四道
+const EZ=[['煮白飯','不用電鍋也可以',()=>APPS.rice()],['鹽蒸雞腿排','抹油抹鹽，按下去',()=>APPS.go(2,'鹽蒸雞腿排')],['番茄雞肉炊飯','電鍋一鍋到底',()=>APPS.go(2,'番茄雞肉炊飯')],['番茄炒蛋 Menemen','10 分鐘',()=>APPS.go(-1,'番茄炒蛋 Menemen')]];
+
+// ── 超級簡單：不用切菜。欄位：菜名|分鐘|用什麼（無、爐、微）|材料=份量=土耳其文|做法|好了的樣子|補充
+const LZ=`優格香蕉碗|3|無|原味優格=500 克=yoğurt,香蕉=2 根=muz,蜂蜜=2 大匙=bal,核桃=1 把=ceviz|優格分到兩個碗/香蕉剝皮，用手折成小段，放上去/淋蜂蜜，撒核桃|不用煮，直接吃|早上沒胃口也吃得下。
+鮪魚夾麵包|5|無|鮪魚罐頭=2 罐=ton balığı,美乃滋=3 大匙=mayonez,麵包=半條=ekmek|打開罐頭，把裡面的油倒掉/鮪魚和美乃滋放碗裡，拌勻/麵包用手撕開，把鮪魚夾進去|不用煮，直接吃|
+鷹嘴豆鮪魚沙拉|5|無|熟鷹嘴豆罐頭=1 罐=haşlanmış nohut,鮪魚罐頭=1 罐=ton balığı,橄欖油=2 大匙=zeytinyağı,檸檬汁=1 大匙=limon suyu|鷹嘴豆倒出來，用水洗一洗，水倒掉/鮪魚的油倒掉，和鷹嘴豆放在大碗/加橄欖油、檸檬汁和一點鹽，拌勻|不用煮，直接吃|配麵包更飽。
+烤雞配白飯|5|無|現成烤雞=1 隻=piliç çevirme,白飯=2 碗=pilav|去超市熟食區或烤雞店，買一隻烤好的雞，順便買飯/洗手，用手把雞肉撕下來，皮和骨頭放旁邊/雞肉放在飯上面，就可以吃|買的時候要是熱的|沒吃完的兩小時內放冰箱，隔天熱到冒煙再吃。
+起司煎吐司|8|爐|吐司=4 片=tost ekmeği,起司片=4 片=kaşar peyniri,奶油=1 大匙=tereyağı|兩片吐司中間夾兩片起司，做兩份/開小火，鍋子放奶油，等它融化/放吐司，每面煎 2 分鐘|外面金黃、起司融化|
+水煮蛋|15|爐|帶殼蛋=4 顆=yumurta|蛋放進小鍋，加水蓋過蛋/開中火，等水滾，冒大泡泡/水滾後再煮 10 分鐘/關火，把蛋放到冷水裡，等 3 分鐘再剝殼，沾鹽吃|蛋黃是硬的、不會流|一次煮 4 顆，剩的帶殼放冰箱，隔天也能吃。
+醬油荷包蛋拌飯|8|爐|荷包蛋=4 顆=yumurta,熱白飯=2 碗=pilav,醬油=1 大匙=soya sosu|開中小火，下 1 大匙油/蛋打進鍋裡，一次 2 顆/蓋上鍋蓋，等 3 分鐘/關火，蛋盛到飯上，淋醬油|蛋白全白、蛋黃不流動|飯可以買現成的（pilav）。
+蛋花粥|15|爐|白飯=2 碗=pilav,雞湯塊=1 塊=tavuk bulyon,蛋液=蛋 2 顆=yumurta|小鍋放白飯和雞湯塊，加 4 碗水/開中火，煮滾後轉小火，煮 10 分鐘，偶爾攪一攪/慢慢倒入蛋液，再煮 2 分鐘/關火，盛到碗裡|蛋凝固、飯變軟爛|好消化，胃不舒服時也比較容易吃。
+泡麵加蛋加菜|8|爐|泡麵=2 包=hazır noodle,荷包蛋=2 顆=yumurta,菠菜葉=1 把=ıspanak|菠菜洗乾淨，用手撕開/開中火，小鍋加 4 碗水，煮滾/放泡麵和調味包，蛋打進去，煮 4 分鐘/放菠菜，再煮 1 分鐘，關火|蛋白全白、蛋黃不流動|調味包先放一半，試味道再加。
+罐頭醬義大利麵|15|爐|義大利麵=200 克=spagetti,義大利麵醬=1 罐=makarna sosu,起司絲=1 把=rendelenmiş kaşar|開大火，大鍋裝半鍋水，煮滾，加 1 小匙鹽/放義大利麵，煮 10 分鐘，偶爾攪一攪/關火，把水倒掉，小心蒸氣/倒入麵醬，開小火拌 2 分鐘，撒起司絲|咬一根，中間沒有硬硬的白心|
+優格小餃子 Mantı|15|爐|土耳其小餃子=400 克=mantı,原味優格=1 杯=yoğurt,奶油=1 大匙=tereyağı|開大火，大鍋裝半鍋水，煮滾/放小餃子，煮 12 分鐘，照包裝上的時間/關火，把水倒掉，盛到盤子/放奶油拌一拌，淋優格|切開一顆，裡面的肉沒有紅色|超市冷藏櫃或冷凍櫃都有。
+扁豆湯配麵包|15|爐|扁豆湯包=1 包=hazır mercimek çorbası,麵包=半條=ekmek|小鍋倒進湯包，加水，水量看包裝/開中火，一直攪，煮滾後轉小火，煮 10 分鐘/關火，盛到碗裡，用麵包沾著吃|湯變濃、沒有粉塊|
+香蕉燕麥牛奶|4|微|燕麥=1 杯=yulaf ezmesi,牛奶=2 杯=süt,香蕉=2 根=muz,蜂蜜=1 大匙=bal|燕麥和牛奶放大碗，不要超過半碗高，會滿出來/微波 2 分鐘，拿出來攪一攪/再微波 1 分鐘/香蕉用手折成小段放上去，淋蜂蜜|燕麥變軟、變稠|
+玉米起司飯|6|微|白飯=2 碗=pilav,玉米罐頭=1 罐=konserve mısır,起司絲=1 把=rendelenmiş kaşar,奶油=1 大匙=tereyağı|玉米罐頭的水倒掉/白飯、玉米、奶油放大碗，拌勻/撒起司絲，微波 3 分鐘|中間也是熱的、起司融化|`.split('\n').map(l=>{const[n,t,u,i,s,d,e]=l.split('|');return{n,t:+t,u,items:i.split(',').map(x=>{const[a,b,c]=x.split('=');return{n:a,amt:b,tr:c}}),s:s.split('/'),d,e,lazy:1}});
+const lz=r=>APPS.hand({n:r.n,items:r.items.map(i=>({...i})),nocut:1,fire:r.u=='爐',v:r.u=='爐'&&/吐司|荷包蛋拌/.test(r.n)?'pan':r.u=='爐'?'pot':'bowl',vs:t=>/碗/.test(t)&&!/[4]\s?碗|鍋/.test(t)?'bowl':/盤子/.test(t)?'plate':r.u=='爐'?/吐司|荷包蛋拌/.test(r.n)?'pan':'pot':'bowl',cook:r.s.map(t=>({t,h:r.u=='無'?'照著做':'動手做'})),done:r.d,end:r.e,tool:{無:'碗、湯匙，不用開火',爐:/吐司|荷包蛋拌/.test(r.n)?'平底鍋、鍋鏟':'一個鍋子、湯匙',微:'可以微波的大碗、湯匙'}[r.u]});
+// ── 今天吃什麼
+const E=document.getElementById('eat'),eq=x=>E.querySelector(x),EK='wokSim.v1.eat';let es={w:'',h:['爐','電'],l:[]};try{es={...es,...JSON.parse(localStorage.getItem(EK)||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem(EK,JSON.stringify(es))}catch(e){}},UN={爐:'爐子',微:'微波爐',電:'電鍋',烤:'烤箱'};
+const WANT={'':'都可以',cut:'不想切菜',fire:'不想開火',meat:'想吃肉',carb:'想吃飯麵'};
+function pool(){APPS.a.show(-1);const ok=r=>!APPS.a.ban(r.items.map(i=>i.n+' '+(i.tr||'')).join().toLowerCase(),r.n);const P=[...LZ.filter(ok),...APPS.a.easy(),...APPS.b.easy()].map(r=>r.cut!=null?r:{...r,cut:r.lazy?0:r.items.some(i=>{const L=APPS.cutOf(r,i);return L&&!L.egg})?1:0});
+ return P.filter(r=>!/^(電鍋白飯|茶葉蛋)$/.test(r.n)&&r.items.some(i=>/雞|牛|羊|豬|肉|魚|蝦|蛋|豆腐|起司|飯|麵|餃|鷹嘴豆|扁豆|燕麥|優格/.test(i.n))).filter(r=>r.u=='無'||es.h.includes(r.u)).filter(r=>!es.w||(es.w=='cut'?!r.cut:es.w=='fire'?r.u!='爐':es.w=='meat'?r.items.some(i=>/雞(?!蛋|湯)|牛(?!奶)|羊|豬|肉|魚|蝦|餃/.test(i.n)):r.items.some(i=>/飯|麵|白米|吐司|燕麥|餃/.test(i.n))))}
+let pick=null,et=0;
+function draw(){const c=eq('#ebd');c.innerHTML=`<div id="ers" aria-live="polite"></div><div id="ebt"><button type="button" id="ego">就吃這個，教我做</button><button type="button" id="eag">換一個</button></div><h3>今天想要</h3><div class="ch" id="ew">${Object.entries(WANT).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${k==es.w}">${v}</button>`).join('')}</div><h3>家裡有</h3><div class="ch" id="eh">${Object.entries(UN).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${es.h.includes(k)}">${v}</button>`).join('')}</div>`;
+ eq('#ew').onclick=e=>{const b=e.target.closest('button');if(b){es.w=b.dataset.k;save();draw();decide()}};eq('#eh').onclick=e=>{const b=e.target.closest('button');if(b){const k=b.dataset.k;es.h=es.h.includes(k)?es.h.filter(x=>x!=k):[...es.h,k];save();draw();decide()}};
+ eq('#eag').onclick=decide;eq('#ego').onclick=()=>{if(!pick)return;E.close();pick.lazy?lz(pick):APPS.go(pick.m,pick.n)}}
+function decide(){clearTimeout(et);const L=pool(),box=eq('#ers');if(!L.length){pick=null;box.innerHTML='<p>沒有符合的菜，換一個條件試試。</p>';eq('#ego').disabled=true;return}
+ let F=L.filter(r=>!es.l.includes(r.n));if(!F.length){F=L.filter(r=>r.n!=es.l[0]);es.l=es.l.slice(0,1);if(!F.length)F=L}const w=F.flatMap(r=>r.lazy||!r.cut?[r,r]:[r]);pick=w[Math.random()*w.length|0];es.l=[pick.n,...es.l].slice(0,12);save();
+ const fin=()=>{const r=pick;box.innerHTML=`<small>今天就吃</small><b class="nm">${r.n}</b><p>大約 ${r.t} 分鐘・${r.u=='無'?'不用開火':UN[r.u]}・${r.cut?'要切一點菜':'不用切菜'}</p><p class="mt">要買：${r.items.filter(i=>i.n!='水').map(i=>i.n+(i.tr?`<i lang="tr">${i.tr}</i>`:'')).join('、')}</p>`;for(const b of E.querySelectorAll('#ebt button'))b.disabled=false};
+ if(calm)return fin();for(const b of E.querySelectorAll('#ebt button'))b.disabled=true;let k=0;(function sp(){if(k++>11)return fin();box.innerHTML=`<small>幫你選</small><b class="nm go">${L[Math.random()*L.length|0].n}</b>`;et=setTimeout(sp,50+k*k*1.6)})()}
+APPS.eat=()=>{eq('#etl').textContent='今天吃什麼';draw();E.showModal();decide()};
+APPS.lazy=()=>{eq('#etl').textContent='超級簡單';APPS.a.show(-1);const L=LZ.filter(r=>!APPS.a.ban(r.items.map(i=>i.n+' '+i.tr).join().toLowerCase(),r.n));const ek=APPS.b.easy().filter(r=>r.m==2);eq('#ebd').innerHTML='<h3>電鍋：抹油、切肉、調味，按下去就好</h3><div class="el2">'+ek.map(r=>`<button type="button" data-k="${r.n}"><b>${r.n}</b><small>${r.t} 分鐘</small></button>`).join('')+'</div><h3>連切都不用切</h3><div class="el2">'+L.map(r=>`<button type="button" data-n="${r.n}"><b>${r.n}</b><small>${r.t} 分鐘・${r.u=='無'?'不用開火':UN[r.u]}</small></button>`).join('')+'</div>';eq('#ebd').onclick=e=>{const b=e.target.closest('.el2 button');if(b){E.close();b.dataset.k?APPS.go(2,b.dataset.k):lz(LZ.find(r=>r.n==b.dataset.n))}};E.showModal()};
+eq('#ecl').onclick=()=>E.close();E.onclose=()=>clearTimeout(et);APPS.handOpen=()=>D.open||E.open;APPS.LZ=LZ;APPS.lzGo=lz;APPS.pool=pool;
+for(const b of document.querySelectorAll('.eatb'))b.onclick=()=>APPS.eat();
+for(const id of['flt','oflt']){const e=document.createElement('div');e.className='ez';e.innerHTML='<div class="two"><button type="button" data-x="eat"><b>不知道吃什麼？幫我決定</b></button><button type="button" data-x="lazy"><b>超級簡單的菜</b></button></div><h3>不會煮，先做這四道</h3><div>'+EZ.map((x,i)=>`<button type="button" data-e="${i}"><b>${x[0]}</b><small>${x[1]}</small></button>`).join('')+'</div>';document.getElementById(id).prepend(e);e.onclick=v=>{const b=v.target.closest('button');if(b){e.closest('dialog').close();b.dataset.x?APPS[b.dataset.x]():EZ[b.dataset.e][2]()}}}
+}
+</script>
+<script>
 // ───────── 鐵鍋 ─────────
 {
 /*SIM-START*/
@@ -661,7 +1040,7 @@ beef 牛肉片 b8242c 6f4230/牛柳 b32028 6a3e2c strip/羊肉片 c4404a 7d4c3a/
 pork 豬肉片 f0a3a0 c99872/五花肉片 f3b9b0 c98f62/松阪豬 f2aaa4 d3a075/梅花肉 ec9896 bd8762 chunk/排骨 e89a92 a9694a chunk/五花肉塊 f0aca4 9c5836 chunk/里肌肉塊 f0a5a0 c4875a chunk/豬肝 7c2226 5a3630/熟五花肉片 ead0bf c58f63/牛肉辣腸 a83220 7c2214 coin
 strip 豬肉絲 f0a09c c89a78/雞肉絲 f6cfc0 ecd2ac
 mince 豬絞肉 ee9d98 a87854/雞絞肉 f5cabc d9b48c/羊絞肉 b83a40 6f4230/漢堡排 b43a38 6e4028 patty/牛肉丸 b8403c 7a4a2c ball2
-chick 雞腿塊 f7c9b0 c98a4a/雞丁 f7cfbf dcb07a/雞片 f7cfbf e2bd8c slice/雞翅 f6d0b0 c4803c seg2/火雞肉片 f5cfc4 e4c79a slice
+chick 雞腿塊 f7c9b0 c98a4a/雞丁 f7cfbf dcb07a/雞片 f7cfbf e2bd8c slice/雞翅 f6d0b0 c4803c seg2/火雞肉片 f5cfc4 e4c79a slice/雞腿排 f4c9ae b8702c patty
 shrimp 蝦仁 b9c0bd f58a5c/帶殼蝦 8e9ea0 ee5f30
 squid 中卷 f3eae8 f6dcd2/花枝 f7f1ee f3ded4 slice/透抽 f1e4e4 f4d6cc/泡發魷魚 c9886c b06a48 strip
 clam 蛤蜊 a89a80 c9b48c/海瓜子 b08e68 c8a070/螃蟹塊 5c7478 ea5a24 chunk/鮮蚵 a8aca0 8e9284 ball/淡菜 1c2028 262a36
@@ -678,9 +1057,11 @@ noodle 油麵 f6d858 e6b83c/米粉 f7f3e6 e6cf9c/烏龍麵 fbf8ee f2e2bc/粄條 
 pre 鴨血 6c2420 54201c cube/熟大腸 dcb48c b88450 ring/皮蛋 4c4838 38342a/鹹蛋黃 f29a1c e88c14 bit/炸排骨 d08c40 b87430/炸魚片 dfa850 c88c38/筍絲 dcbc6c c09c4c strip/毛豆 6cb83c 58982c ball/玉米粒 fbd238 f0bc20 ball/叉燒 b8402c 963020/臘肉 b8483c a03c2c slice/香腸 c04434 a43424 coin/鷹嘴豆 e8cc8c d8b060 ball/杏桃乾 f08c20 d87414 coin/腰豆 7a1f20 5e1618 ball`;
 const ING={};
 for(const l of RAW.split('\n')){const i=l.indexOf(' '),ty=l.slice(0,i);for(const s of l.slice(i+1).split('/')){const[n,a,b,sh]=s.split(' '),t=TY[ty];ING[n]={n,ty,raw:'#'+a,ck:'#'+b,sh:sh||t[0],num:sh?({sunny:2,patty:2,mac:40,mini:10,ball2:11,rice:60,coin:12,ball:12,ring:14,seg:16,seg2:13,leaf:14,arc:14,slice:18,strip:20,chunk:13,bit:40,cube:12,floret:9}[sh]||t[1]):t[1],c:t[2],lo:t[3],hi:t[4],q:t[5],tol:t[6],safe:t[7],calm:t[8]}}}
-ING['羊肉塊'].c=ING['牛腩'].c=ING['牛腱'].c=180;for(const n of['薑片','老薑片','蒜頭','蒜片','辣椒','乾辣椒','豆豉','花椒','豆瓣醬'])ING[n].num=9;ING['韭蔥'].num=20;ING['荷包蛋'].c=90;Object.assign(ING['漢堡排'],{c:210,calm:1});Object.assign(ING['牛排'],{c:200,calm:1,safe:0});Object.assign(ING['牛肉丸'],{c:150});ING['巴西里'].num=22;ING['牛培根'].num=10;ING['石榴籽'].num=26;ING['鯷魚'].c=100;
+ING['羊肉塊'].c=ING['牛腩'].c=ING['牛腱'].c=180;for(const n of['薑片','老薑片','蒜頭','蒜片','辣椒','乾辣椒','豆豉','花椒','豆瓣醬'])ING[n].num=9;ING['韭蔥'].num=20;ING['荷包蛋'].c=90;Object.assign(ING['漢堡排'],{c:210,calm:1});Object.assign(ING['雞腿排'],{c:210,calm:1});Object.assign(ING['牛排'],{c:200,calm:1,safe:0});Object.assign(ING['牛肉丸'],{c:150});ING['巴西里'].num=22;ING['牛培根'].num=10;ING['石榴籽'].num=26;ING['鯷魚'].c=100;
 for(const n of['梅花肉','排骨','五花肉塊','里肌肉塊'])ING[n].c=150;ING['熟五花肉片'].c=45;ING['熟五花肉片'].safe=0;
 const DISH=`#零失敗
+香料煎雞腿排|雞腿排;蒜頭
+番茄炒蛋 Menemen|青椒;番茄;蛋液
 懶人番茄炒蛋|番茄;蛋液;醬鹽糖水
 蔥花煎蛋|蛋液;蔥花
 醬油荷包蛋|荷包蛋;醬醬油 1 匙
@@ -883,7 +1264,9 @@ for(const l of DISH.split('\n')){if(l[0]=='#'){cat=l.slice(1);continue}
  const pt=st.reduce((a,x)=>a+(x.k!='add'?0:/herb|nut/.test(x.ing[0].ty)?.5:1),0)+(st.some(x=>x.k=='out')?1.5:0)+(br?br.min>=40?3:br.min>=15?1.5:1:0)+(fs.some(i=>i.ty=='fish')?1:0)+(fs.some(i=>i.ty=='clam')?1:0);
  REC.push({n,cat,st,lv:cat=='零失敗'?0:pt<=4?1:pt<=5.9?2:3,pt,food:s.split(';').filter(p=>!/^(出|回|燜|醬)/.test(p)).join(',')})}
 // 零失敗：真的下廚的做法（材料｜步驟｜怎樣算好）
-const HOW=Object.fromEntries(`懶人番茄炒蛋|番茄 2 顆切塊、雞蛋 3 顆打散|中火下 1 大匙油，番茄炒 3 分鐘，炒到出水變軟/倒入蛋液，先不要動，數到 10/輕輕推幾下，加調味，蛋不流動就關火|蛋沒有生的液體就是好了
+const HOW=Object.fromEntries(`香料煎雞腿排|去骨雞腿排 2 片、鹽 ½ 小匙、黑胡椒 ¼ 小匙、奧勒岡 ½ 小匙（可省）、大蒜 2 瓣|雞肉用紙巾擦乾，兩面都要/兩面抹鹽、黑胡椒、奧勒岡，抹完洗手、洗砧板/先不要開火。平底鍋下 1 大匙油，雞皮朝下放進去。沒有皮也可以/開中小火，煎 8 分鐘，中間都不要動它/翻面，丟進壓過的大蒜，再煎 6 分鐘/關火，放 3 分鐘再切|切開最厚的地方，裡面全白、沒有粉紅色，流出來的汁是透明的。還粉紅就再煎 2 分鐘
+番茄炒蛋 Menemen|雞蛋 3 顆、番茄 2 顆切丁、青椒 1 根切丁、鹽 ¼ 小匙、黑胡椒少許、麵包|開中火，下 1 大匙油，青椒炒 2 分鐘/放番茄，炒 5 分鐘，炒到出水、變濃稠/加鹽和黑胡椒，拌一下/蛋直接打進鍋裡，不用先打散，用鍋鏟輕輕劃開/再煮 2 分鐘，蛋不流動就關火，用麵包沾著吃|蛋白全白、蛋沒有生的液體
+懶人番茄炒蛋|番茄 2 顆切塊、雞蛋 3 顆打散|中火下 1 大匙油，番茄炒 3 分鐘，炒到出水變軟/倒入蛋液，先不要動，數到 10/輕輕推幾下，加調味，蛋不流動就關火|蛋沒有生的液體就是好了
 蔥花煎蛋|雞蛋 3 顆、蔥 1 根切碎、鹽 ¼ 小匙|蛋打散，加鹽/中小火下 1 大匙油，倒入蛋液/撒蔥花，邊邊凝固後對折，再煎 1 分鐘|用鍋鏟壓一下，沒有蛋液流出來
 醬油荷包蛋|雞蛋 2 顆|中小火下 1 大匙油，蛋直接打進鍋裡/蓋鍋蓋燜 3 分鐘，不用翻面/淋醬油，馬上關火|蛋白全白、蛋黃凝固
 洋蔥炒蛋|洋蔥半顆切絲、雞蛋 3 顆打散|中火下 1 大匙油，洋蔥炒 4 分鐘到變軟/倒入蛋液，數到 10 再推/加調味，拌一下關火|洋蔥透明、蛋不流動
@@ -977,8 +1360,8 @@ const MIX=Object.fromEntries(`三杯醬=醬油 2,米酒 2,麻油 1,糖 0.5
 醬油老抽=醬油 1.5,老抽 0.5,糖 0.5`.split('\n').map(l=>{const[a,b]=l.split('=');return[a,b.split(',').map(x=>{const i=x.indexOf(' ');return[x.slice(0,i),x.slice(i+1)]})]}));
 const mix=x=>{if(!MIX[x.nm])throw Error('缺醬汁 '+x.nm);if(x.k!='braise')return MIX[x.nm];if(x.nm=='米酒')return[['米酒','2 杯'],['水','1 杯']];if(x.nm=='可樂醬油')return MIX[x.nm];return[...MIX[x.nm].filter(a=>a[0]!='水'),[/高湯/.test(x.nm)?'高湯':'水',(x.min<=3?'2':x.min<=6?'¾':x.min<=12?'1':x.min<=20?'1½':x.min<=40?'3':'4')+' 杯']]};
 // 食材份量，2 人份：當主角的量｜當配角的量
-const AMT=Object.fromEntries(`薑片 5 片/老薑片 8 片/薑絲 1 小把/蒜頭 6 瓣/蒜末 3 瓣/蒜片 3 瓣/辣椒 1 根/乾辣椒 8 根/花椒 1 小匙/豆豉 1 大匙/豆瓣醬 1 大匙/紅蔥頭 4 瓣/蝦米 1 大匙/蔥白 2 根/酸菜 100 克/菜脯 50 克/酸豆 80 克/牛肉片 250 克|100 克/牛柳 250 克/羊肉片 250 克/牛絞肉 250 克|80 克/牛腩 500 克/牛腱 500 克/羊肉塊 500 克/牛肉辣腸 150 克|60 克/豬肉片 200 克|80 克/五花肉片 200 克/松阪豬 250 克/排骨 400 克/五花肉塊 450 克/里肌肉塊 250 克/豬肝 250 克/熟五花肉片 250 克/豬肉絲 200 克|80 克/豬絞肉 200 克|80 克/雞絞肉 250 克/羊絞肉 150 克/雞腿塊 去骨腿 2 片（400 克）/雞丁 300 克/雞片 300 克/雞翅 8 支/火雞肉片 300 克/蝦仁 250 克|120 克/帶殼蝦 300 克/中卷 1 隻（300 克）/花枝 250 克/泡發魷魚 100 克/蛤蜊 600 克/螃蟹塊 2 隻/鮮蚵 250 克/淡菜 800 克（帶殼）/魚片 300 克/鮭魚排 2 片（300 克）/鱈魚排 2 片（300 克）/虱目魚肚 1 大片/吳郭魚排 2 片（300 克）/鯷魚 300 克/鱸魚片 2 片（300 克）/鯛魚片 2 片（300 克）/鰹魚塊 400 克/蛋液 蛋 4 顆|蛋 2 顆/荷包蛋 2 顆/板豆腐 1 塊（400 克）/嫩豆腐 1 盒（300 克）/雞蛋豆腐 1 盒（300 克）/豆干 200 克|100 克/百頁豆腐 300 克/哈羅米起司 200 克/馬鈴薯 2 顆（300 克）/紅蘿蔔 1 條|½ 條/白蘿蔔 300 克/竹筍 150 克|100 克/栗子 150 克/苦瓜 1 條/四季豆 300 克/茄子 2 條（300 克）/南瓜 300 克|200 克/杏鮑菇 300 克/芹菜根 1 顆（300 克）/抱子甘藍 300 克/綠花椰 1 顆（300 克）/白花椰 1 小顆（400 克）/洋蔥 1 顆|½ 顆/彩椒 1 顆/青椒 2 顆/小黃瓜 2 條|1 條/香菇 6 朵|4 朵/木耳 50 克/芹菜 150 克|100 克/蒜苗 2 根/蔥段 3 根|2 根/韭菜花 200 克/蒜薹 200 克/銀芽 100 克/鳳梨 150 克/番茄 3 顆|2 顆/蘆筍 200 克/荷蘭豆 80 克/水蓮 300 克/櫛瓜 2 條|1 條/韭蔥 1 根（200 克）/尖椒 300 克|150 克/紅甜椒 1 顆/洋菇 300 克|150 克/高麗菜 ¼ 顆（300 克）|200 克/空心菜 300 克|250 克/芥蘭 250 克/菠菜 1 把（300 克）/大白菜 400 克|250 克/甜菜葉 400 克/黑甘藍 200 克/九層塔 1 把/蔥花 蔥 1 根/香菜 3 株/枸杞 1 大匙/檸檬片 ½ 顆/石榴籽 3 大匙/花生 3 大匙/腰果 50 克/榛果 40 克/核桃 40 克/白芝麻 1 小匙/白飯 2 碗/布格麥 煮熟 2 碗/油麵 300 克/米粉 150 克（乾）/粄條 400 克/冬粉 2 把（80 克）/鴨血 1 塊（200 克）/熟大腸 150 克/鹹蛋黃 3 顆/筍絲 150 克/毛豆 50 克/叉燒 100 克/臘肉 200 克/鷹嘴豆 1 罐（瀝乾 240 克）/杏桃乾 8 顆/牛培根 100 克|60 克/牛排 2 片（400 克）/漢堡排 牛絞肉 400 克，壓 2 片/牛肉丸 牛絞肉 300 克，捏 12 顆/義大利麵 200 克（先煮好）/通心粉 200 克（先煮好）/腰豆 1 罐（瀝乾 240 克）/巴西里 3 株/玉米粒 300 克|100 克`.split('/').map(x=>{const i=x.indexOf(' ');return[x.slice(0,i),x.slice(i+1).split('|')]}));
-const OVR=Object.fromEntries(`滑蛋牛肉:牛肉片 150 克,蛋液 蛋 4 顆/滑蛋蝦仁:蝦仁 200 克,蛋液 蛋 4 顆/木須肉:蛋液 蛋 3 顆,豬肉絲 150 克/麻婆豆腐:豬絞肉 120 克,嫩豆腐 400 克/魚香茄子:豬絞肉 100 克/乾鍋白花椰:牛肉辣腸 100 克/薑絲大腸:熟大腸 250 克/蔥爆牛肉:蔥段 6 根/蔥爆羊肉:蔥段 6 根/京醬肉絲:蔥段 4 根/螞蟻上樹:豬絞肉 100 克/懶人番茄炒蛋:番茄 2 顆,蛋液 蛋 3 顆/蔥花煎蛋:蛋液 蛋 3 顆/洋蔥炒蛋:洋蔥 ½ 顆,蛋液 蛋 3 顆/菠菜炒蛋:蛋液 蛋 2 顆/番茄燜雞腿:番茄 3 顆/懶人牛肉燥:牛絞肉 300 克/洋蔥牛肉:洋蔥 1 顆/洋蔥炒雞片:洋蔥 1 顆,雞片 雞胸 1 片（250 克）/蒜炒高麗菜:高麗菜 ¼ 顆（300 克）/蒜炒櫛瓜:櫛瓜 2 條/辣腸炒飯:牛肉辣腸 100 克/蔥油炒麵:蔥段 3 根,油麵 煮好的麵 2 人份/韭蔥炒蛋:韭蔥 1 根（150 克）/西班牙馬鈴薯烘蛋:馬鈴薯 2 顆（300 克）,洋蔥 ½ 顆/番茄肉醬麵:牛絞肉 200 克/美式辣豆醬:牛絞肉 250 克/紐奧良雞肉飯:雞丁 200 克/培根炒蛋:蛋液 蛋 4 顆,牛培根 100 克/德式煎馬鈴薯:馬鈴薯 3 顆（500 克）/漢堡排佐洋蔥醬:洋蔥 1 顆`.split('/').map(x=>{const[a,b]=x.split(':');return[a,Object.fromEntries(b.split(',').map(y=>{const i=y.indexOf(' ');return[y.slice(0,i),y.slice(i+1)]}))]}));
+const AMT=Object.fromEntries(`雞腿排 2 片（400 克）/薑片 5 片/老薑片 8 片/薑絲 1 小把/蒜頭 6 瓣/蒜末 3 瓣/蒜片 3 瓣/辣椒 1 根/乾辣椒 8 根/花椒 1 小匙/豆豉 1 大匙/豆瓣醬 1 大匙/紅蔥頭 4 瓣/蝦米 1 大匙/蔥白 2 根/酸菜 100 克/菜脯 50 克/酸豆 80 克/牛肉片 250 克|100 克/牛柳 250 克/羊肉片 250 克/牛絞肉 250 克|80 克/牛腩 500 克/牛腱 500 克/羊肉塊 500 克/牛肉辣腸 150 克|60 克/豬肉片 200 克|80 克/五花肉片 200 克/松阪豬 250 克/排骨 400 克/五花肉塊 450 克/里肌肉塊 250 克/豬肝 250 克/熟五花肉片 250 克/豬肉絲 200 克|80 克/豬絞肉 200 克|80 克/雞絞肉 250 克/羊絞肉 150 克/雞腿塊 去骨腿 2 片（400 克）/雞丁 300 克/雞片 300 克/雞翅 8 支/火雞肉片 300 克/蝦仁 250 克|120 克/帶殼蝦 300 克/中卷 1 隻（300 克）/花枝 250 克/泡發魷魚 100 克/蛤蜊 600 克/螃蟹塊 2 隻/鮮蚵 250 克/淡菜 800 克（帶殼）/魚片 300 克/鮭魚排 2 片（300 克）/鱈魚排 2 片（300 克）/虱目魚肚 1 大片/吳郭魚排 2 片（300 克）/鯷魚 300 克/鱸魚片 2 片（300 克）/鯛魚片 2 片（300 克）/鰹魚塊 400 克/蛋液 蛋 4 顆|蛋 2 顆/荷包蛋 2 顆/板豆腐 1 塊（400 克）/嫩豆腐 1 盒（300 克）/雞蛋豆腐 1 盒（300 克）/豆干 200 克|100 克/百頁豆腐 300 克/哈羅米起司 200 克/馬鈴薯 2 顆（300 克）/紅蘿蔔 1 條|½ 條/白蘿蔔 300 克/竹筍 150 克|100 克/栗子 150 克/苦瓜 1 條/四季豆 300 克/茄子 2 條（300 克）/南瓜 300 克|200 克/杏鮑菇 300 克/芹菜根 1 顆（300 克）/抱子甘藍 300 克/綠花椰 1 顆（300 克）/白花椰 1 小顆（400 克）/洋蔥 1 顆|½ 顆/彩椒 1 顆/青椒 2 顆/小黃瓜 2 條|1 條/香菇 6 朵|4 朵/木耳 50 克/芹菜 150 克|100 克/蒜苗 2 根/蔥段 3 根|2 根/韭菜花 200 克/蒜薹 200 克/銀芽 100 克/鳳梨 150 克/番茄 3 顆|2 顆/蘆筍 200 克/荷蘭豆 80 克/水蓮 300 克/櫛瓜 2 條|1 條/韭蔥 1 根（200 克）/尖椒 300 克|150 克/紅甜椒 1 顆/洋菇 300 克|150 克/高麗菜 ¼ 顆（300 克）|200 克/空心菜 300 克|250 克/芥蘭 250 克/菠菜 1 把（300 克）/大白菜 400 克|250 克/甜菜葉 400 克/黑甘藍 200 克/九層塔 1 把/蔥花 蔥 1 根/香菜 3 株/枸杞 1 大匙/檸檬片 ½ 顆/石榴籽 3 大匙/花生 3 大匙/腰果 50 克/榛果 40 克/核桃 40 克/白芝麻 1 小匙/白飯 2 碗/布格麥 煮熟 2 碗/油麵 300 克/米粉 150 克（乾）/粄條 400 克/冬粉 2 把（80 克）/鴨血 1 塊（200 克）/熟大腸 150 克/鹹蛋黃 3 顆/筍絲 150 克/毛豆 50 克/叉燒 100 克/臘肉 200 克/鷹嘴豆 1 罐（瀝乾 240 克）/杏桃乾 8 顆/牛培根 100 克|60 克/牛排 2 片（400 克）/漢堡排 牛絞肉 400 克，壓 2 片/牛肉丸 牛絞肉 300 克，捏 12 顆/義大利麵 200 克（先煮好）/通心粉 200 克（先煮好）/腰豆 1 罐（瀝乾 240 克）/巴西里 3 株/玉米粒 300 克|100 克`.split('/').map(x=>{const i=x.indexOf(' ');return[x.slice(0,i),x.slice(i+1).split('|')]}));
+const OVR=Object.fromEntries(`香料煎雞腿排:蒜頭 2 瓣/番茄炒蛋 Menemen:青椒 1 根,番茄 2 顆,蛋液 蛋 3 顆/滑蛋牛肉:牛肉片 150 克,蛋液 蛋 4 顆/滑蛋蝦仁:蝦仁 200 克,蛋液 蛋 4 顆/木須肉:蛋液 蛋 3 顆,豬肉絲 150 克/麻婆豆腐:豬絞肉 120 克,嫩豆腐 400 克/魚香茄子:豬絞肉 100 克/乾鍋白花椰:牛肉辣腸 100 克/薑絲大腸:熟大腸 250 克/蔥爆牛肉:蔥段 6 根/蔥爆羊肉:蔥段 6 根/京醬肉絲:蔥段 4 根/螞蟻上樹:豬絞肉 100 克/懶人番茄炒蛋:番茄 2 顆,蛋液 蛋 3 顆/蔥花煎蛋:蛋液 蛋 3 顆/洋蔥炒蛋:洋蔥 ½ 顆,蛋液 蛋 3 顆/菠菜炒蛋:蛋液 蛋 2 顆/番茄燜雞腿:番茄 3 顆/懶人牛肉燥:牛絞肉 300 克/洋蔥牛肉:洋蔥 1 顆/洋蔥炒雞片:洋蔥 1 顆,雞片 雞胸 1 片（250 克）/蒜炒高麗菜:高麗菜 ¼ 顆（300 克）/蒜炒櫛瓜:櫛瓜 2 條/辣腸炒飯:牛肉辣腸 100 克/蔥油炒麵:蔥段 3 根,油麵 煮好的麵 2 人份/韭蔥炒蛋:韭蔥 1 根（150 克）/西班牙馬鈴薯烘蛋:馬鈴薯 2 顆（300 克）,洋蔥 ½ 顆/番茄肉醬麵:牛絞肉 200 克/美式辣豆醬:牛絞肉 250 克/紐奧良雞肉飯:雞丁 200 克/培根炒蛋:蛋液 蛋 4 顆,牛培根 100 克/德式煎馬鈴薯:馬鈴薯 3 顆（500 克）/漢堡排佐洋蔥醬:洋蔥 1 顆`.split('/').map(x=>{const[a,b]=x.split(':');return[a,Object.fromEntries(b.split(',').map(y=>{const i=y.indexOf(' ');return[y.slice(0,i),y.slice(i+1)]}))]}));
 const PRO=/^(beef|pork|strip|chick|mince|shrimp|squid|clam|fish|egg|tofu)$/;
 for(const r of REC){const a=r.st.flatMap(s=>s.ing),gr=a.some(i=>/grain|noodle/.test(i.ty)),veg=r.cat=='青菜';let pro=0;const has=a.some(i=>PRO.test(i.ty));
  for(const s of r.st){if(s.k=='oil'){const m=HOW[r.n]&&HOW[r.n].s.join().match(/下 ([\d½]+ [大小]匙)油/);s.amt=HOW[r.n]?m?m[1]:'少許':'2 大匙'}
@@ -1065,7 +1448,7 @@ function start(i){cur=i;g=game(REC[i]);$('end').hidden=true;$('pick').textConten
  $('heiName').textContent=REC[i].st.some(s=>s.k=='braise')?'入味':'鍋氣';
  $('steps').innerHTML=[...REC[i].st.map(s=>[{out:'盛起來',back:'肉回鍋'}[s.k]&&(s.k=='out'?'盛起來':'倒回鍋')||s.sh.replace(/^下油$/,'油'),s.why,s.amt]),['起鍋','上桌']].map(([a,b,c],i)=>`<span><b>${i+1}</b><em>${a}${c?` <u>${c.replace(/（.*）/,'').replace(/^(蛋|蔥|去骨腿|雞胸) /,'')}</u>`:''}</em><small>${b}</small></span>`).join('');
  {const m=REC[i].st.find(s=>s.nm);$('mix').hidden=!m;if(m)$('mix').innerHTML=`<b>${m.nm}比例</b>`+mix(m).map(([a,b])=>`<span>${a} <b>${b}</b></span>`).join('：')+'<small>單位大匙</small>'}lastN=-1;
- $('howb').textContent=HOW[REC[i].n]?'看白話做法':'看材料和做法';$('tags').innerHTML='';if(V)V.load();setHeat(0);ui()}
+ $('howb').textContent='手把手教我';$('tags').innerHTML='';if(V)V.load();setHeat(0);ui()}
 function setHeat(h){g.h=h;for(const b of $('fire').children)b.setAttribute('aria-pressed',b.dataset.h==h)}
 function doStep(j){if(g.fin)return;const s=g.r.st[j];if(act(g,j)){if(V)V.act(s,j);hiss=1}ui()}
 function stir(){if(g.fin||!inW(g).length||g.lid)return;g.un=0;if(V)V.stir();hiss=.7}
@@ -1091,7 +1474,7 @@ function ui(){const n=nxt(g),q=gate(g,n),s=g.r.st[n],sc=g.fin?g.fs:score(g),w=in
  $('sc').textContent=sc.t;$('fill').style.height=sc.t+'%';
  $('word').textContent=g.fin?word(sc.t):!g.h&&!w.length?'先開火':!food(w).length?'還沒下主料':sc.raw.length?'還沒熟':g.burn>.15?'有點焦了':!s&&q.s=='go'?'可以起鍋了':'繼續煮';
  sc.b.forEach((x,i)=>{$('b'+i).style.width=x*100+'%';$('v'+i).textContent=Math.round(x*100)});
- if(n!=lastN){lastN=n;[...$('steps').children].forEach((e,i)=>e.className=i<g.used.length&&g.used[i]?'ok':i==n?'now':'');const e=$('steps').children[n];if(e)$('steps').scrollTo({left:e.offsetLeft-$('steps').offsetLeft-20,behavior:calm?'auto':'smooth'})}
+ if(n!=lastN){lastN=n;[...$('steps').children].forEach((e,i)=>e.className=i<g.used.length&&g.used[i]?'ok':i==n?'now':'');const e=$('steps').children[n];if(e)$('steps').scrollTo({top:$('steps').children[Math.min(lastN,$('steps').children.length-1)]?.offsetTop-$('steps').offsetTop-60||0,left:e.offsetLeft-$('steps').offsetLeft-20,behavior:calm?'auto':'smooth'})}
  const b=$('next');b.className=g.fin?'':q.s=='go'?'go':q.s=='late'?'late':'';b.disabled=!!g.fin||(!s&&!w.length);b.firstChild.style.width=q.p*100+'%';b.lastChild.textContent=s?s.tx:'起鍋上桌';
  const th=tip(g);for(const x of $('fire').children)x.className=!g.fin&&x.dataset.h==th&&g.h!=th?'tip':'';
  const needStir=!g.fin&&!g.lid&&g.wet<=0&&food(w).length&&g.T>150&&g.un>(food(w).some(i=>i.s.calm)?50:17);
@@ -1240,9 +1623,9 @@ function build(){
 
 // ───────── 選菜 ─────────
 const RGS=['全部','亞洲食物','歐洲食物','北美洲食物','伊斯坦堡料理'];let fr='全部';const LV=['零失敗','簡單','中階','高級'];let fc='全部',fl=-1,md=0,hv=new Set();const IST='伊斯坦堡食材',cats=['全部',...new Set(REC.map(r=>r.cat).filter(c=>c!=IST&&c!='零失敗'&&!/洲食物/.test(c)))];
-const TR=Object.fromEntries('雞肉 tavuk,雞翅 tavuk kanat,牛肉 dana eti,牛腩牛腱 dana kuşbaşı,羊肉 kuzu eti,羊絞肉 kuzu kıyma,牛絞肉 dana kıyma,綠花椰 brokoli,菠菜 ıspanak,火雞肉 hindi eti,牛肉辣腸 sucuk,蝦 karides,中卷花枝 kalamar,淡菜 midye,鯷魚 hamsi,魚 balık,雞蛋 yumurta,哈羅米起司 hellim,白飯 pirinç,布格麥 bulgur,櫛瓜 kabak,韭蔥 pırasa,尖椒 sivri biber,彩椒 kapya biber,洋菇 mantar,甜菜葉 pazı,黑甘藍 karalahana,抱子甘藍 brüksel lahanası,芹菜根 kereviz,鷹嘴豆 nohut,杏桃乾 kuru kayısı,洋蔥 soğan,番茄 domates,馬鈴薯 patates,紅蘿蔔 havuç,茄子 patlıcan,高麗菜 lahana,白花椰 karnabahar,栗子 kestane,小黃瓜 salatalık,四季豆 taze fasulye,南瓜 balkabağı,杏鮑菇 istiridye mantarı,芹菜 kereviz sapı,蘆筍 kuşkonmaz,鱸魚片 levrek,鯛魚片 çipura,鰹魚塊 palamut,榛果 fındık,核桃 ceviz,石榴籽 nar'.split(',').map(x=>{const i=x.indexOf(' ');return[x.slice(0,i),x.slice(i+1)]}));delete TR['杏鮑菇'];Object.assign(TR,{義大利麵:'spagetti',通心粉:'makarna',牛培根:'dana bacon',漢堡排:'dana kıyma',牛肉丸:'dana kıyma',牛排:'dana antrikot',腰豆:'Meksika fasulyesi',巴西里:'maydanoz',玉米粒:'mısır'});
+const TR=Object.fromEntries('雞肉 tavuk,雞翅 tavuk kanat,牛肉 dana eti,牛腩牛腱 dana kuşbaşı,羊肉 kuzu eti,羊絞肉 kuzu kıyma,牛絞肉 dana kıyma,綠花椰 brokoli,菠菜 ıspanak,火雞肉 hindi eti,牛肉辣腸 sucuk,蝦 karides,中卷花枝 kalamar,淡菜 midye,鯷魚 hamsi,魚 balık,雞蛋 yumurta,哈羅米起司 hellim,白飯 pirinç,布格麥 bulgur,櫛瓜 kabak,韭蔥 pırasa,尖椒 sivri biber,彩椒 kapya biber,洋菇 mantar,甜菜葉 pazı,黑甘藍 karalahana,抱子甘藍 brüksel lahanası,芹菜根 kereviz,鷹嘴豆 nohut,杏桃乾 kuru kayısı,洋蔥 soğan,番茄 domates,馬鈴薯 patates,紅蘿蔔 havuç,茄子 patlıcan,高麗菜 lahana,白花椰 karnabahar,栗子 kestane,小黃瓜 salatalık,四季豆 taze fasulye,南瓜 balkabağı,杏鮑菇 istiridye mantarı,芹菜 kereviz sapı,蘆筍 kuşkonmaz,鱸魚片 levrek,鯛魚片 çipura,鰹魚塊 palamut,榛果 fındık,核桃 ceviz,石榴籽 nar'.split(',').map(x=>{const i=x.indexOf(' ');return[x.slice(0,i),x.slice(i+1)]}));delete TR['杏鮑菇'];Object.assign(TR,{義大利麵:'spagetti',通心粉:'makarna',牛培根:'dana bacon',漢堡排:'dana kıyma',牛肉丸:'dana kıyma',牛排:'dana antrikot',腰豆:'Meksika fasulyesi',雞腿排:'tavuk pirzola',青椒:'yeşil biber',蒜頭:'sarımsak',蒜末:'sarımsak',蒜片:'sarımsak',蔥花:'taze soğan',蔥段:'taze soğan',薑片:'zencefil',薑絲:'zencefil',巴西里:'maydanoz',玉米粒:'mısır'});
 try{hv=new Set(JSON.parse(localStorage.getItem(KEY+'.have'))||[])}catch(e){}
-const HG=[['肉類','雞肉=雞腿塊,雞丁,雞片,雞絞肉/雞翅=雞翅/豬肉=豬肉片,豬肉絲,松阪豬,里肌肉塊/五花肉=五花肉片,五花肉塊,熟五花肉片/排骨=排骨/豬絞肉=豬絞肉/牛絞肉=牛絞肉,漢堡排,牛肉丸/牛排=牛排/牛培根=牛培根/牛肉=牛肉片,牛柳/牛腩牛腱=牛腩,牛腱/羊肉=羊肉片,羊肉塊/羊絞肉=羊絞肉/火雞肉=火雞肉片/牛肉辣腸=牛肉辣腸/豬肝=豬肝/大腸=熟大腸/鴨血=鴨血/臘肉=臘肉/叉燒=叉燒'],['海鮮','蝦=蝦仁,帶殼蝦/中卷花枝=中卷,花枝/乾魷魚=泡發魷魚/蛤蜊=蛤蜊/鮮蚵=鮮蚵/螃蟹=螃蟹塊/淡菜=淡菜/鯷魚=鯷魚/魚=鱸魚片,鯛魚片,鰹魚塊,魚片,鮭魚排,鱈魚排,虱目魚肚,吳郭魚排'],['蛋、豆腐','雞蛋=蛋液,荷包蛋/豆腐=板豆腐,嫩豆腐,雞蛋豆腐/豆干=豆干/百頁豆腐=百頁豆腐/鹹蛋=鹹蛋黃/哈羅米起司=哈羅米起司'],['飯麵','白飯=白飯/油麵=油麵/義大利麵=義大利麵/通心粉=通心粉/米粉=米粉/粄條=粄條/冬粉=冬粉/布格麥=布格麥'],['隱藏','彩椒=彩椒,紅甜椒']].map(([a,b])=>[a,b.split('/').map(x=>x.split('=')[0]),b]);
+const HG=[['肉類','雞肉=雞腿塊,雞腿排,雞丁,雞片,雞絞肉/雞翅=雞翅/豬肉=豬肉片,豬肉絲,松阪豬,里肌肉塊/五花肉=五花肉片,五花肉塊,熟五花肉片/排骨=排骨/豬絞肉=豬絞肉/牛絞肉=牛絞肉,漢堡排,牛肉丸/牛排=牛排/牛培根=牛培根/牛肉=牛肉片,牛柳/牛腩牛腱=牛腩,牛腱/羊肉=羊肉片,羊肉塊/羊絞肉=羊絞肉/火雞肉=火雞肉片/牛肉辣腸=牛肉辣腸/豬肝=豬肝/大腸=熟大腸/鴨血=鴨血/臘肉=臘肉/叉燒=叉燒'],['海鮮','蝦=蝦仁,帶殼蝦/中卷花枝=中卷,花枝/乾魷魚=泡發魷魚/蛤蜊=蛤蜊/鮮蚵=鮮蚵/螃蟹=螃蟹塊/淡菜=淡菜/鯷魚=鯷魚/魚=鱸魚片,鯛魚片,鰹魚塊,魚片,鮭魚排,鱈魚排,虱目魚肚,吳郭魚排'],['蛋、豆腐','雞蛋=蛋液,荷包蛋/豆腐=板豆腐,嫩豆腐,雞蛋豆腐/豆干=豆干/百頁豆腐=百頁豆腐/鹹蛋=鹹蛋黃/哈羅米起司=哈羅米起司'],['飯麵','白飯=白飯/油麵=油麵/義大利麵=義大利麵/通心粉=通心粉/米粉=米粉/粄條=粄條/冬粉=冬粉/布格麥=布格麥'],['隱藏','彩椒=彩椒,紅甜椒']].map(([a,b])=>[a,b.split('/').map(x=>x.split('=')[0]),b]);
 const BASEN={};for(const g of HG)for(const x of g[2].split('/')){const[a,b]=x.split('=');for(const y of b.split(','))BASEN[y]=a}
 const PAN=new Set(['蔥段']),MUST=new Set(['酸菜','菜脯']);
 for(const r of REC)r.main=[...new Set(r.st.flatMap(s=>s.ing).filter(i=>MUST.has(i.n)||!PAN.has(i.n)&&!['aro','herb','nut'].includes(i.ty)).map(i=>BASEN[i.n]||i.n))];
@@ -1278,10 +1661,27 @@ $('goto').onclick=()=>{const d=$('dlg');d.scrollTo({top:$('list').offsetTop-d.qu
 $('have').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('clr' in b.dataset)hv.clear();else{const x=b.dataset.x;hv.has(x)?hv.delete(x):hv.add(x)}try{localStorage.setItem(KEY+'.have',JSON.stringify([...hv]))}catch(e){}list()};
 function openList(){list();$('dlg').showModal()}
 $('q').oninput=list;$('q').onkeydown=e=>{if(e.key=='Enter')e.preventDefault()};$('list').onclick=e=>{const b=e.target.closest('button');if(b){$('dlg').close();setDemo(false);start(+b.dataset.i)}};
-$('howb').onclick=()=>{const R=REC[cur],h=HOW[R.n],m=R.st.find(s=>s.nm),full=s=>s.ing[0].n+' '+s.amt;
+// 手把手：把每一步寫到不用猜
+const DO={aro:n=>`放${n}，炒 20 秒，聞到香味就好，不要等到變黑`,beef:n=>/腩|腱|塊/.test(n)?`放${n}攤開，每面煎 2 分鐘，外面變色就好`:n=='牛排'?`放牛排，每面煎 3 分鐘，煎的時候不要一直翻`:/培根/.test(n)?`放牛培根，煎 2 分鐘到邊邊捲起來`:`放${n}攤開，先不要動，數到 30。再翻炒 1 分鐘，到沒有紅色`,pork:n=>/腸/.test(n)?`放${n}攤開，每面煎 2 分鐘`:`放${n}攤開，煎 2 分鐘不要動，再炒 3 分鐘，到沒有粉紅色`,strip:n=>`放${n}撥散，炒 3 分鐘，到沒有粉紅色`,chick:n=>`放${n}攤開，煎 2 分鐘不要動，再炒 4 分鐘，到外面全白`,mince:n=>/排|丸/.test(n)?`放${n}，每面煎 4 分鐘，中間不要壓`:`放${n}，用鍋鏟壓散，炒 4 分鐘，到沒有紅色`,shrimp:n=>`放${n}排開，每面煎 1.5 分鐘，變成橘紅色就好`,squid:n=>`放${n}，快炒 2 分鐘，捲起來變白就好`,clam:n=>`放${n}，蓋上鍋蓋 4 分鐘，殼打開就好`,fish:n=>`放${n}，煎 4 分鐘都不要動它。翻面，再煎 3 分鐘`,egg:n=>n=='荷包蛋'?'蛋直接打進鍋裡，煎 2 分鐘':'倒入蛋液，先不要動，數到 10。再用鍋鏟輕輕推，到不會流動',tofu:n=>`放${n}排開，每面煎 3 分鐘，到金黃色`,hard:n=>n=='四季豆'?'放四季豆炒 2 分鐘，加 4 大匙水，蓋鍋燜 8 分鐘，一定要變軟才能吃':`放${n}炒 2 分鐘，加 3 大匙水，蓋鍋 5 分鐘，到筷子插得進去`,veg:n=>n=='洋蔥'?'放洋蔥炒 4 分鐘，到變軟、有點透明':n=='番茄'?'放番茄炒 3 分鐘，到出水變軟':`放${n}炒 2 分鐘，到有點變軟`,leaf:n=>`放${n}炒 2 分鐘，菜變軟就好`,herb:n=>`撒${n}，拌一下`,nut:n=>`撒${n}`,grain:n=>`放${n}，用鍋鏟壓散，炒 4 分鐘`,noodle:n=>`放煮好的${n}，拌炒 2 分鐘`,pre:n=>`放${n}炒 2 分鐘，要熱透`};
+const easyA=R=>{const h=HOW[R.n],mm=h?h.s.join().match(/\d+(?= ?(到 \d+ )?分)/g)||[]:[];return{n:R.n,m:-1,u:'爐',t:Math.ceil((mm.reduce((a,b)=>a+ +b,0)+8)/5)*5,items:R.st.filter(s=>s.k=='add').map(s=>({n:s.ing[0].n,amt:s.amt,tr:TR[s.ing[0].n]||TR[BASEN[s.ing[0].n]]||''})),txt:h?h.m+'/'+h.s.join('/'):'',slow:!!R.st.find(s=>s.k=='braise')}};
+function hand(){const R=REC[cur],h=HOW[R.n],m=R.st.find(s=>s.nm),u=([a,b])=>a+' '+b+(/[匙杯罐塊]/.test(b)?'':' 大匙'),I=R.st.filter(s=>s.k=='add').map(s=>({n:s.ing[0].n,amt:s.amt,tr:TR[s.ing[0].n]||TR[BASEN[s.ing[0].n]]||''})),br=R.st.find(s=>s.k=='braise'),cook=[];let dn=safeOf(R);
+ const sauce=m?mix(m).map(u):[];
+ if(h){if(m&&sauce.length>1&&!/煮|塊/.test(m.nm))cook.push({h:'先調醬汁',t:`拿一個小碗，倒進${sauce.filter(x=>!/水 \S+ ?杯/.test(x)).join('、')}，攪勻放旁邊`,tip:'先調好，煮的時候才不會手忙腳亂。'});h.s.forEach(x=>cook.push({t:x}))}
+ else{if(m&&sauce.length>1)cook.push({h:'先調醬汁',t:`拿一個小碗，倒進${sauce.filter(x=>!/^(水|高湯) .*杯/.test(x)).join('、')}，攪勻放旁邊`,tip:'先調好，煮的時候才不會手忙腳亂。'});
+  const aro=x=>x&&x.k=='add'&&x.ing[0].ty=='aro';R.st.forEach((s,i)=>{if(aro(s)&&aro(R.st[i-1]))return;let n=s.ing[0]&&s.ing[0].n;if(aro(s))for(let j=i+1;aro(R.st[j]);j++)n+='、'+R.st[j].ing[0].n;const ty=s.ing[0]&&s.ing[0].ty;let t,tip='';
+   if(s.k=='oil')t=`開中火，下 ${s.amt}油，等 1 分鐘`,tip='油會像水一樣流動，就是熱了。冒煙就先關小。';
+   else if(s.k=='add'){const wet=br&&R.st.indexOf(br)>i&&(ty=='hard'||ty=='veg'&&n!='洋蔥'),aft=R.st.slice(0,i).some(x=>x.k=='braise');t=wet?`放${n}，拌炒 1 分鐘，等一下會再燜熟`:aft&&ty=='aro'?`撒${n}，拌一下`:DO[ty](n);if(/^(beef|squid)$/.test(ty)&&!/腩|腱|塊|排|培根/.test(n))t='轉大火。'+t;else if(R.st.slice(0,i).reverse().find(x=>x.k!='out'&&x.k!='back')?.ing[0]&&/^(beef|squid)$/.test(R.st[i-1]?.ing[0]?.ty||R.st[i-2]?.ing[0]?.ty||''))t='轉中火。'+t}
+   else if(s.k=='sauce')t=`倒進調好的${s.nm}，拌 1 分鐘，到湯汁變稠`,tip='醬會往外噴，慢慢倒。';
+   else if(s.k=='braise')t=`倒入${s.nm}和${mix(s).slice(-1)[0].join(' ')}，煮滾後轉小火，蓋鍋 ${s.min} 分鐘`,tip=s.min>=30?'每 15 分鐘看一下，水快乾了就加半杯。':'';
+   else if(s.k=='out')t='先全部盛到乾淨的盤子上，等一下再放回來';else t='盤子上的倒回鍋裡，拌 1 分鐘';
+   cook.push({t,tip})});cook.push({h:'起鍋',t:'關火，盛到盤子上'})}
+ APPS.hand({n:R.n,items:I,sauce:h?(m?sauce:[]).concat(R.n=='香料煎雞腿排'?['鹽 ½ 小匙','黑胡椒 ¼ 小匙','奧勒岡 ½ 小匙（可省）','油 1 大匙']:/Menemen/.test(R.n)?['鹽 ¼ 小匙','黑胡椒少許','油 1 大匙']:[]):sauce,txt:h?h.m+'/'+h.s.join('/'):'',slow:!!br,cook,done:h?h.d:dn,fire:1,tool:'刀、砧板、平底鍋或炒鍋、鍋鏟'+(br||/蓋鍋|鍋蓋/.test(cook.map(x=>x.t).join())?'、鍋蓋':''),end:/Menemen/.test(R.n)?'配麵包（ekmek）最剛好。':R.n=='香料煎雞腿排'?'配白飯或麵包都可以。火候抓不準的話，改做電鍋的「鹽蒸雞腿排」，不用顧火。':'',full})}
+$('howb').onclick=hand;
+function safeOf(R){const f=R.st.flatMap(s=>s.ing),has=q=>f.some(i=>q.test(i.ty+' '+i.n));return [[/^chick|雞絞肉/,'雞肉切開沒有粉紅色'],[/^mince (?!雞)|牛絞肉|辣腸/,'絞肉、辣腸裡面沒有紅色'],[/^(pork (?!牛)|strip)/,'豬肉切開沒有粉紅色'],[/^fish/,'魚肉全白，用筷子一撥就散（鮭魚是淡粉色）'],[/^shrimp/,'蝦子整隻變橘紅'],[/^squid/,'中卷、花枝變白捲起來'],[/蛤蜊|淡菜/,'殼有打開，沒開的不要吃'],[/鮮蚵/,'鮮蚵邊緣捲起、整顆變硬'],[/螃蟹/,'蟹殼全紅、蟹肉變白'],[/^egg/,'蛋不流動'],[/四季豆/,'四季豆完全熟軟，沒熟會讓人不舒服'],[/牛腩|牛腱|羊肉塊/,'筷子能輕鬆插進肉裡，不夠軟就加水再燜'],[/^beef .*(片|柳)/,'肉片沒有紅色就好，再炒會變硬']].filter(a=>has(a[0])).map(a=>a[1]).join('；')||'菜變軟、醬汁收得差不多就好'}
+function full(){const R=REC[cur],h=HOW[R.n],m=R.st.find(s=>s.nm),full=s=>s.ing[0].n+' '+s.amt;
  const steps=h?h.s:R.st.map(s=>s.k=='oil'?`熱鍋，下油 ${s.amt}`:s.k=='add'?`下${s.ing[0].n}（${s.why}）`:s.k=='sauce'?`淋上調好的${s.nm}，大火煮到變稠`:s.k=='braise'?`倒入${s.nm}和${mix(s).slice(-1)[0].join(' ')}，滾了轉小火，蓋鍋 ${s.min} 分鐘`:s.k=='out'?'先盛起來，免得炒老':'倒回鍋裡拌勻').concat('起鍋');
- const f=R.st.flatMap(s=>s.ing),has=q=>f.some(i=>q.test(i.ty+' '+i.n)),safe=[[/^chick|雞絞肉/,'雞肉切開沒有粉紅色'],[/^mince (?!雞)|牛絞肉|辣腸/,'絞肉、辣腸裡面沒有紅色'],[/^(pork (?!牛)|strip)/,'豬肉切開沒有粉紅色'],[/^fish/,'魚肉全白，用筷子一撥就散（鮭魚是淡粉色）'],[/^shrimp/,'蝦子整隻變橘紅'],[/^squid/,'中卷、花枝變白捲起來'],[/蛤蜊|淡菜/,'殼有打開，沒開的不要吃'],[/鮮蚵/,'鮮蚵邊緣捲起、整顆變硬'],[/螃蟹/,'蟹殼全紅、蟹肉變白'],[/^egg/,'蛋不流動'],[/四季豆/,'四季豆完全熟軟，沒熟會讓人不舒服'],[/牛腩|牛腱|羊肉塊/,'筷子能輕鬆插進肉裡，不夠軟就加水再燜'],[/^beef .*(片|柳)/,'肉片沒有紅色就好，再炒會變硬']].filter(a=>has(a[0])).map(a=>a[1]).join('；')||'菜變軟、醬汁收得差不多就好';
- $('how').innerHTML=`<h2>${R.n}<small>2 人份</small></h2><h3>材料</h3>${h?`<p>${h.m}</p>`:`<ul>${R.st.filter(s=>s.k=='add').map(s=>`<li><span>${s.ing[0].n}${TR[s.ing[0].n]||TR[BASEN[s.ing[0].n]]?` <i lang="tr">${TR[s.ing[0].n]||TR[BASEN[s.ing[0].n]]}</i>`:''}</span><b>${s.amt}</b></li>`).join('')}</ul>`}${m?`<h3>${h?'調味':m.nm}</h3><p>${mix(m).map(([a,b])=>a+' '+b+(/[匙杯罐塊]/.test(b)?'':' 大匙')).join('、')}</p>`:''}<h3>做法</h3><ol>${steps.map(x=>`<li>${x}</li>`).join('')}</ol><h3>怎樣算好了</h3><p>${h?h.d:safe}</p><button>知道了</button>`;$('how').querySelector('button').onclick=()=>$('how').close();$('how').showModal();$('how').scrollTop=0};
+ const f=R.st.flatMap(s=>s.ing),has=q=>f.some(i=>q.test(i.ty+' '+i.n)),safe=safeOf(R);
+ $('how').innerHTML=`<h2>${R.n}<small>2 人份</small></h2><h3>材料</h3>${h?`<p>${h.m}</p>`:`<ul>${R.st.filter(s=>s.k=='add').map(s=>`<li><span>${s.ing[0].n}${TR[s.ing[0].n]||TR[BASEN[s.ing[0].n]]?` <i lang="tr">${TR[s.ing[0].n]||TR[BASEN[s.ing[0].n]]}</i>`:''}</span><b>${s.amt}</b></li>`).join('')}</ul>`}${m?`<h3>${h?'調味':m.nm}</h3><p>${mix(m).map(([a,b])=>a+' '+b+(/[匙杯罐塊]/.test(b)?'':' 大匙')).join('、')}</p>`:''}<h3>做法</h3><ol>${steps.map(x=>`<li>${x}</li>`).join('')}</ol><h3>怎樣算好了</h3><p>${h?h.d:safe}</p><button>知道了</button>`;$('how').querySelector('button').onclick=()=>$('how').close();$('how').showModal();$('how').scrollTop=0}
 $('pick').onclick=openList;$('demo').onclick=()=>{const v=!demo;setDemo(v);if(v)start(cur)};
 $('fire').onclick=e=>{const b=e.target.closest('button');if(b&&!g.fin){setHeat(+b.dataset.h);ui()}};
 $('next').onclick=()=>{const n=nxt(g);n<g.r.st.length?doStep(n):serve()};$('stir').onclick=()=>{stir();ui()};$('serve').onclick=serve;
@@ -1289,7 +1689,7 @@ $('spd').onclick=e=>{const b=e.target.closest('button');if(b){speed=+b.dataset.s
 addEventListener('keydown',e=>{if(!ROOT.hidden&&e.code=='Space'&&!e.target.closest('button,input,dialog')){e.preventDefault();stir()}});
 
 let last=0,uiT=0,dT=0;
-function loop(now){requestAnimationFrame(loop);if(ROOT.hidden){last=now;if(gain)gain.gain.value=0;return}const dt=Math.min(.05,(now-last)/1000||0);last=now;const open=$('dlg').open||$('how').open;
+function loop(now){requestAnimationFrame(loop);if(ROOT.hidden){last=now;if(gain)gain.gain.value=0;return}const dt=Math.min(.05,(now-last)/1000||0);last=now;const open=$('dlg').open||$('how').open||APPS.handOpen();
  if(!g.fin&&!open){let s=dt*speed;if(g.br&&!g.brDone&&g.h)s*=Math.max(1,Math.min(20,g.r.st.find(x=>x.k=='braise').min*1.5));while(s>0){const h=Math.min(.25,s);tick(g,h);s-=h}
   if(demo){dT+=dt;if(dT>.25){const h=tip(g);if(h!=g.h){setHeat(h);dT=0}}const n=nxt(g),q=gate(g,n);if((q.s=='go'||q.s=='late')&&(uiHold+=dt)>.35){uiHold=0;n<g.r.st.length?doStep(n):serve()}else if(g.un>12)stir()}}
  uiT+=dt;if(uiT>.12){uiT=0;ui()}
@@ -1299,7 +1699,7 @@ let uiHold=0;
 const boot=d=>{const i=REC.findIndex(r=>r.n==d?.dish);g=game(REC[0]);
  try{V=build();$('load').hidden=true}catch(e){V=null;$('load').textContent='這個瀏覽器開不了 3D 畫面，下面的按鈕和美味度還是可以玩'}
  start(i<0?Math.max(0,REC.findIndex(r=>!banned(r))):i);requestAnimationFrame(loop)};
-APPS.a={boot,dish:()=>REC[cur].n,show(){try{no=JSON.parse(localStorage.getItem(KEY+'.no'))||[]}catch(e){}}};
+APPS.a={boot,easy:()=>REC.filter(r=>!r.lv&&!banned(r)).map(easyA),ban:(t,n)=>no.some(k=>keys(k).some(w=>t.includes(w)||n.includes(k))),hand(n){start(REC.findIndex(r=>r.n==n));hand()},dish:()=>REC[cur].n,show(){try{no=JSON.parse(localStorage.getItem(KEY+'.no'))||[]}catch(e){}}};
 }
 </script>
 <script>
@@ -1318,7 +1718,7 @@ beef 牛肉片 b8242c 6f4230/牛柳 b32028 6a3e2c strip/羊肉片 c4404a 7d4c3a/
 pork 豬肉片 f0a3a0 c99872/五花肉片 f3b9b0 c98f62/松阪豬 f2aaa4 d3a075/梅花肉 ec9896 bd8762 chunk/排骨 e89a92 a9694a chunk/五花肉塊 f0aca4 9c5836 chunk/里肌肉塊 f0a5a0 c4875a chunk/豬肝 7c2226 5a3630/熟五花肉片 ead0bf c58f63/牛肉辣腸 a83220 7c2214 coin
 strip 豬肉絲 f0a09c c89a78/雞肉絲 f6cfc0 ecd2ac
 mince 豬絞肉 ee9d98 a87854/雞絞肉 f5cabc d9b48c/羊絞肉 b83a40 6f4230/漢堡排 b43a38 6e4028 patty/牛肉丸 b8403c 7a4a2c ball2
-chick 雞腿塊 f7c9b0 c98a4a/雞丁 f7cfbf dcb07a/雞片 f7cfbf e2bd8c slice/雞翅 f6d0b0 c4803c seg2/火雞肉片 f5cfc4 e4c79a slice
+chick 雞腿塊 f7c9b0 c98a4a/雞丁 f7cfbf dcb07a/雞片 f7cfbf e2bd8c slice/雞翅 f6d0b0 c4803c seg2/火雞肉片 f5cfc4 e4c79a slice/雞腿排 f4c9ae b8702c patty
 shrimp 蝦仁 b9c0bd f58a5c/帶殼蝦 8e9ea0 ee5f30
 squid 中卷 f3eae8 f6dcd2/花枝 f7f1ee f3ded4 slice/透抽 f1e4e4 f4d6cc/泡發魷魚 c9886c b06a48 strip
 clam 蛤蜊 a89a80 c9b48c/海瓜子 b08e68 c8a070/螃蟹塊 5c7478 ea5a24 chunk/鮮蚵 a8aca0 8e9284 ball/淡菜 1c2028 262a36
@@ -1335,7 +1735,7 @@ noodle 油麵 f6d858 e6b83c/米粉 f7f3e6 e6cf9c/烏龍麵 fbf8ee f2e2bc/粄條 
 pre 鴨血 6c2420 54201c cube/熟大腸 dcb48c b88450 ring/皮蛋 4c4838 38342a/鹹蛋黃 f29a1c e88c14 bit/炸排骨 d08c40 b87430/炸魚片 dfa850 c88c38/筍絲 dcbc6c c09c4c strip/毛豆 6cb83c 58982c ball/玉米粒 fbd238 f0bc20 ball/叉燒 b8402c 963020/臘肉 b8483c a03c2c slice/香腸 c04434 a43424 coin/鷹嘴豆 e8cc8c d8b060 ball/杏桃乾 f08c20 d87414 coin/腰豆 7a1f20 5e1618 ball`;
 const ING={};
 for(const l of RAW.split('\n')){const i=l.indexOf(' '),ty=l.slice(0,i);for(const s of l.slice(i+1).split('/')){const[n,a,b,sh]=s.split(' '),t=TY[ty];ING[n]={n,ty,raw:'#'+a,ck:'#'+b,sh:sh||t[0],num:sh?({sunny:2,patty:2,mac:40,mini:10,ball2:11,rice:60,coin:12,ball:12,ring:14,seg:16,seg2:13,leaf:14,arc:14,slice:18,strip:20,chunk:13,bit:40,cube:12,floret:9}[sh]||t[1]):t[1],c:t[2],lo:t[3],hi:t[4],q:t[5],tol:t[6],safe:t[7],calm:t[8]}}}
-ING['羊肉塊'].c=ING['牛腩'].c=ING['牛腱'].c=180;for(const n of['薑片','老薑片','蒜頭','蒜片','辣椒','乾辣椒','豆豉','花椒','豆瓣醬'])ING[n].num=9;ING['韭蔥'].num=20;ING['荷包蛋'].c=90;Object.assign(ING['漢堡排'],{c:210,calm:1});Object.assign(ING['牛排'],{c:200,calm:1,safe:0});Object.assign(ING['牛肉丸'],{c:150});ING['巴西里'].num=22;ING['牛培根'].num=10;ING['石榴籽'].num=26;ING['鯷魚'].c=100;
+ING['羊肉塊'].c=ING['牛腩'].c=ING['牛腱'].c=180;for(const n of['薑片','老薑片','蒜頭','蒜片','辣椒','乾辣椒','豆豉','花椒','豆瓣醬'])ING[n].num=9;ING['韭蔥'].num=20;ING['荷包蛋'].c=90;Object.assign(ING['漢堡排'],{c:210,calm:1});Object.assign(ING['雞腿排'],{c:210,calm:1});Object.assign(ING['牛排'],{c:200,calm:1,safe:0});Object.assign(ING['牛肉丸'],{c:150});ING['巴西里'].num=22;ING['牛培根'].num=10;ING['石榴籽'].num=26;ING['鯷魚'].c=100;
 for(const n of['梅花肉','排骨','五花肉塊','里肌肉塊'])ING[n].c=150;ING['熟五花肉片'].c=45;ING['熟五花肉片'].safe=0;
 
 for(const l of `chick 雞腿排 f4c9ae b8702c fillet 2 1.5
@@ -1356,7 +1756,7 @@ hard 整顆馬鈴薯 c99a5c b07c40 chunk 2 2.5
 egg 帶殼蛋 e8c4a0 b98a60 egg 6 1`.split('\n')){const[ty,n,a,b,sh,num,sz]=l.split(' ');ING[n]={n,ty,raw:'#'+a,ck:'#'+b,sh,num:+num,sz:+sz}}
 Object.assign(ING['鮭魚排'],{num:2,sz:1.4});Object.assign(ING['鱸魚片'],{num:2,sz:1.4});Object.assign(ING['鯛魚片'],{num:2,sz:1.4});ING['雞翅'].num=8;ING['雞翅'].sh='wing';for(const[n,c,k]of[['雞翅','f0b49c','c4803c'],['鱸魚片','dcb8ae','e2d2b8'],['鯛魚片','dfb4aa','e2d2b8']]){ING[n].raw='#'+c;ING[n].ck='#'+k}ING['蝦仁'].num=16;ING['蒜末'].num=26;ING['淡菜'].num=16;ING['馬鈴薯'].num=18;ING['抱子甘藍'].num=16;ING['洋菇'].num=18;
 const TR=Object.fromEntries('雞肉 tavuk,雞翅 tavuk kanat,牛肉 dana eti,牛腩牛腱 dana kuşbaşı,羊肉 kuzu eti,羊絞肉 kuzu kıyma,牛絞肉 dana kıyma,綠花椰 brokoli,菠菜 ıspanak,火雞肉 hindi eti,牛肉辣腸 sucuk,蝦 karides,中卷花枝 kalamar,淡菜 midye,鯷魚 hamsi,魚 balık,雞蛋 yumurta,哈羅米起司 hellim,白飯 pirinç,布格麥 bulgur,櫛瓜 kabak,韭蔥 pırasa,尖椒 sivri biber,彩椒 kapya biber,洋菇 mantar,甜菜葉 pazı,黑甘藍 karalahana,抱子甘藍 brüksel lahanası,芹菜根 kereviz,鷹嘴豆 nohut,杏桃乾 kuru kayısı,洋蔥 soğan,番茄 domates,馬鈴薯 patates,紅蘿蔔 havuç,茄子 patlıcan,高麗菜 lahana,白花椰 karnabahar,栗子 kestane,小黃瓜 salatalık,四季豆 taze fasulye,南瓜 balkabağı,杏鮑菇 istiridye mantarı,芹菜 kereviz sapı,蘆筍 kuşkonmaz,鱸魚片 levrek,鯛魚片 çipura,鰹魚塊 palamut,榛果 fındık,核桃 ceviz,石榴籽 nar'.split(',').map(x=>{const i=x.indexOf(' ');return[x.slice(0,i),x.slice(i+1)]}));
-Object.assign(TR,{漢堡排:'dana kıyma',吐司:'tost ekmeği',千層麵皮:'lazanya',玉米片:'mısır cipsi',通心粉:'makarna',白米:'pirinç',腰豆:'Meksika fasulyesi',整顆馬鈴薯:'patates',帶殼蛋:'yumurta',玉米粒:'mısır',鱈魚排:'morina',鱸魚片:'levrek',牛腩:'dana kuşbaşı',牛腱:'dana incik',老薑片:'zencefil',蒜頭:'sarımsak',地瓜:'tatlı patates',玉米:'mısır',雞腿排:'tavuk but (kemiksiz)',羊肋排:'kuzu pirzola',鯖魚:'uskumru',牛肉丸:'dana kıyma',起司絲:'rendelenmiş kaşar',鮭魚排:'somon',帶殼蝦:'karides',蝦仁:'karides (ayıklanmış)',蛋液:'yumurta',羊肉塊:'kuzu kuşbaşı',牛肉片:'dana eti (ince dilim)',雞腿塊:'tavuk but (kemiksiz)',雞丁:'tavuk',雞片:'tavuk göğsü',大白菜:'Çin lahanası',蔥段:'taze soğan',蔥花:'taze soğan',蒜末:'sarımsak',薑絲:'zencefil',薑片:'zencefil',檸檬片:'limon',辣椒:'acı biber'});
+Object.assign(TR,{漢堡排:'dana kıyma',吐司:'tost ekmeği',千層麵皮:'lazanya',玉米片:'mısır cipsi',通心粉:'makarna',白米:'pirinç',腰豆:'Meksika fasulyesi',雞腿排:'tavuk pirzola',雞腿塊:'kemiksiz tavuk but',雞丁:'tavuk',整顆馬鈴薯:'patates',帶殼蛋:'yumurta',玉米粒:'mısır',鱈魚排:'morina',鱸魚片:'levrek',牛腩:'dana kuşbaşı',牛腱:'dana incik',老薑片:'zencefil',蒜頭:'sarımsak',地瓜:'tatlı patates',玉米:'mısır',雞腿排:'tavuk but (kemiksiz)',羊肋排:'kuzu pirzola',鯖魚:'uskumru',牛肉丸:'dana kıyma',起司絲:'rendelenmiş kaşar',鮭魚排:'somon',帶殼蝦:'karides',蝦仁:'karides (ayıklanmış)',蛋液:'yumurta',羊肉塊:'kuzu kuşbaşı',牛肉片:'dana eti (ince dilim)',雞腿塊:'tavuk but (kemiksiz)',雞丁:'tavuk',雞片:'tavuk göğsü',大白菜:'Çin lahanası',蔥段:'taze soğan',蔥花:'taze soğan',蒜末:'sarımsak',薑絲:'zencefil',薑片:'zencefil',檸檬片:'limon',辣椒:'acı biber'});
 const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),CAT=t=>t.some(i=>i.ty=='grain')?'飯麵':t.some(i=>i.ty=='chick')?'雞肉':t.some(i=>/shrimp|clam|fish/.test(i.ty))?'海鮮':t.some(i=>i.ty=='beef'||i.ty=='mince'||i.n=='牛肉辣腸')?'牛羊':t.some(i=>i.ty=='egg'||i.ty=='tofu')?'蛋和起司':'蔬菜';
 const cup=v=>v==.5?'半杯':v%1?`${v|0} 杯半`:v+' 杯';
 const REC=[];{let m=0,rg='';for(const l of `#0 亞洲食物
@@ -1447,6 +1847,17 @@ BBQ 雞肉丁|1|雞丁=300 克|烤肉醬 4,水 2|500|11|.4翻面;.7翻面|bowl|3
 馬克杯起司通心粉|1|通心粉=160 克（乾的）,起司絲=80 克|水 2 杯,牛奶 4,鹽 ½ 小匙|800|11|.35拌一拌;.7拌一拌|bowl|3|通心粉、水、鹽放很大的碗，水會滾，不要超過一半高/熟了加牛奶、起司絲拌到融化
 微波辣豆醬|1|牛絞肉=200 克,腰豆=1 罐（瀝乾 240 克）,番茄=2 顆|番茄膏 2,辣椒粉 1,孜然粉 1 小匙,鹽 1 小匙,水 4|800|13|.3把肉拌散;.65拌一拌|bowl|3|番茄切丁/全部放大碗拌勻，肉要撥散
 #2 亞洲食物
+鹽蒸雞腿排|0|雞腿排=2 片（400 克）|橄欖油 1,鹽 ¾ 小匙,黑胡椒 ¼ 小匙|1.5|27||plate|5|雞腿排用紙巾擦乾/兩面抹 1 大匙橄欖油/兩面抹鹽和黑胡椒，抹完洗手、洗砧板/放在盤子上，不要疊在一起
+蒜味醬油蒸雞|0|雞腿塊=去骨腿 2 片（400 克）,蒜頭=4 瓣|醬油 2,油 1,糖 0.5|1|20||plate|5|雞肉放大碗，加醬油、油、糖，拌勻/倒進有一點深度的盤子，攤平/蒜頭放上面
+洋菇蒸雞|0|雞腿塊=去骨腿 2 片（400 克）,洋菇=150 克|醬油 2,油 1,鹽 ¼ 小匙|1|20||plate|5|雞肉和洋菇放大碗，加所有調味，拌勻/倒進有一點深度的盤子，攤平
+番茄蒸雞|0|雞腿塊=去骨腿 2 片（400 克）,番茄=2 顆|橄欖油 1,鹽 1 小匙,黑胡椒 ¼ 小匙|1.5|27||bowl|5|雞肉放內鍋，加橄欖油、鹽、黑胡椒，拌勻/番茄切塊鋪上面，不用加水，番茄會出水
+馬鈴薯蒸雞|0|雞腿塊=去骨腿 2 片（400 克）,馬鈴薯=2 顆（300 克）|醬油 3,油 1,糖 1,水 ½ 杯|2|36||bowl|10|雞肉和馬鈴薯放內鍋，加醬油、油、糖，拌勻/倒 ½ 杯水
+優格咖哩蒸雞|0|雞丁=300 克|原味優格 4,咖哩粉 1,油 1,鹽 ½ 小匙|1|20||plate|5|雞肉放大碗，加所有調味，拌勻/倒進有一點深度的盤子，攤平
+番茄起司蒸蛋|0|蛋液=蛋 3 顆,番茄=1 顆,起司絲=30 克|水 ¾ 杯,鹽 ¼ 小匙|1|16||bowl|3|番茄切小丁，放進大碗/蛋液加水和鹽，攪勻，倒進碗裡/撒起司絲
+辣腸蒸飯|0|白米=1 量米杯,牛肉辣腸=80 克|水 1 量米杯|1|20||bowl|10|洗好的米放進內鍋，加 1 量米杯水/辣腸片鋪上面，不要攪；熟了用飯匙拌一拌
+玉米雞肉飯|0|白米=1 量米杯,雞丁=去骨腿 1 片（150 克）,玉米粒=100 克|水 0.9 量米杯,醬油 1.5,油 1|1|22||bowl|10|洗好的米放進內鍋，加水、醬油、油，攪一下/鋪上雞肉和玉米粒，不要攪；熟了用飯匙拌一拌
+奶油蒸蝦|0|蝦仁=250 克|奶油 1,鹽 ¼ 小匙|.5|10||plate|2|蝦仁用紙巾擦乾，放在盤子上攤平/撒鹽，放上奶油
+番茄雞肉炊飯|0|白米=1 量米杯,雞丁=去骨腿 1 片（150 克）,番茄=1 顆,洋蔥=½ 顆|水 0.8 量米杯,鹽 1 小匙,黑胡椒 ¼ 小匙,橄欖油 1|1|22||bowl|10|洗好的米放進內鍋，加水、鹽、黑胡椒、橄欖油，攪一下/鋪上洋蔥丁，再鋪雞肉，不要攪/整顆番茄放在正中間；熟了用飯匙把番茄壓碎，全部拌勻
 電鍋白飯|0|白米=1½ 量米杯|水 1½ 量米杯|1|18||bowl|15|米洗兩次，瀝乾/和水一起放內鍋，泡 30 分鐘；熟了用飯匙翻鬆
 電鍋蒸蛋|0|蛋液=蛋 3 顆|水 1¼ 杯,醬油 1 小匙,鹽 ¼ 小匙|1|15||bowl|3|蛋打散，加溫水和調味攪勻，過篩/倒進碗裡，鍋蓋夾一根筷子留縫，蛋才會嫩
 蒸地瓜|0|地瓜=2 條（400 克）||1.5|27||plate|5|地瓜洗乾淨，不用削皮/放盤子上，不要疊
@@ -1470,6 +1881,8 @@ BBQ 雞肉丁|1|雞丁=300 克|烤肉醬 4,水 2|500|11|.4翻面;.7翻面|bowl|3
 滷牛腱|2|牛腱=500 克,薑片=5 片,蔥段=3 根|醬油 6,米酒 3,糖 1.5,八角 2 個,水 2 杯|3|54|.5翻面|bowl|30|牛腱整塊滾水燙 3 分鐘洗乾淨/全部放內鍋；放涼再切才不會散
 紅燒羊肉|2|羊肉塊=500 克,紅蘿蔔=1 條,薑片=5 片|豆瓣醬 1,醬油 3,米酒 3,糖 1,水 2 杯|3|54||bowl|20|羊肉滾水燙 2 分鐘洗乾淨/紅蘿蔔切大塊，全部放內鍋
 #2 歐洲食物
+檸檬香草蒸雞腿排|0|雞腿排=2 片（400 克）,檸檬片=½ 顆|橄欖油 1,鹽 ¾ 小匙,奧勒岡 1 小匙|1.5|27||plate|5|雞腿排用紙巾擦乾/兩面抹 1 大匙橄欖油/兩面抹鹽和奧勒岡，抹完洗手、洗砧板/放在盤子上，鋪檸檬片
+檸檬蒸鱸魚|0|鱸魚片=2 片（300 克）,檸檬片=½ 顆|橄欖油 1,鹽 ½ 小匙|.5|11||plate|3|魚片用紙巾擦乾/兩面抹 1 大匙橄欖油/兩面抹鹽/放在盤子上，鋪檸檬片
 奶油蒸鮭魚|0|鮭魚排=2 片（300 克）,檸檬片=½ 顆|奶油 1,鹽 ½ 小匙,黑胡椒 ¼ 小匙|.5|11||plate|3|鮭魚擦乾，抹鹽和黑胡椒/放上奶油和檸檬片
 普羅旺斯燉菜|0|茄子=1 條,櫛瓜=1 條,紅甜椒=1 顆,番茄=2 顆|橄欖油 2,番茄膏 1,鹽 1 小匙,百里香 1 小匙|1|20||bowl|10|蔬菜都切一口大小/和調味拌勻放內鍋，不用加水，菜會出水
 馬鈴薯泥|0|馬鈴薯=3 顆（450 克）|奶油 2,牛奶 5,鹽 ½ 小匙|1.5|27||bowl|5|馬鈴薯削皮切薄片，薄一點才容易熟/熟了把水倒掉，趁熱壓碎，拌奶油、牛奶、鹽
@@ -1539,7 +1952,7 @@ function ui(){const r=g.r,q=gate(g),s=r.st[g.k],sc=g.fin&&g.fs?g.fs:score(g);
  const left=g.in&&r.m==2?Math.max(0,g.set*r.min/r.heat*60-g.ct):g.in?Math.max(0,(1-g.d)/Math.max(1e-9,rateD(g))):0,ms=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');$('cl0').textContent=g.in?'還要':g.out?'已靜置':r.m?'時間':'已預熱';$('cl1').textContent=ms(g.in?left:g.out?g.rt:g.on?g.t:0);
  $('sc').textContent=sc.t;$('fill').style.height=sc.t+'%';sc.b.forEach((x,i)=>{$('b'+i).style.width=x*100+'%';$('v'+i).textContent=Math.round(x*100)});
  $('word').textContent=g.fin?word(sc.t):!g.in&&!g.out?'還沒開始煮':sc.raw?'還沒熟':g.d>1.25?'太乾了':g.b>1.35?'焦了':g.out?'靜置中':q.s=='go'&&s.k=='out'?'可以拿出來了':'繼續加熱';
- if(g.k!=last1){last1=g.k;[...$('steps').children].forEach((e,i)=>e.className=i<g.k?'ok':i==g.k?'now':'');const e=$('steps').children[g.k];if(e)$('steps').scrollTo({left:e.offsetLeft-$('steps').offsetLeft-20,behavior:calm?'auto':'smooth'})}
+ if(g.k!=last1){last1=g.k;[...$('steps').children].forEach((e,i)=>e.className=i<g.k?'ok':i==g.k?'now':'');const e=$('steps').children[g.k];if(e)$('steps').scrollTo({top:e.offsetTop-$('steps').offsetTop-60,left:e.offsetLeft-$('steps').offsetLeft-20,behavior:calm?'auto':'smooth'})}
  for(const b of $('heat').querySelectorAll('[data-w]'))b.setAttribute('aria-pressed',b.dataset.w==g.set);if($('so'))$('so').textContent=r.m?cup(g.set):g.set+'°C';
  const b=$('next');b.className=pourN?'':q.s=='go'?'go':q.s=='late'?'late':'';b.disabled=!!g.fin||!!busy;b.firstChild.style.width=q.p*100+'%';b.lastChild.textContent=s?s.k=='pre'?`開始預熱 ${g.set}°C`:r.m==2&&s.k=='cov'?`倒 ${cup(g.set)}水`:s.tx:'完成';$('take').hidden=!g.in||r.m==2;
  let m;const off=g.set!=r.heat&&!g.out&&!(r.m==2&&g.cov),u=r.m?'W':'°C';
@@ -1550,13 +1963,13 @@ function ui(){const r=g.r,q=gate(g),s=r.st[g.k],sc=g.fin&&g.fs?g.fs:score(g);
  if($('say').textContent!=m)$('say').textContent=m}
 $('spd').onclick=e=>{const b=e.target.closest('button');if(b){speed=+b.dataset.s;for(const x of $('spd').querySelectorAll('button'))x.setAttribute('aria-pressed',x==b)}};
 // 做法
-$('howb').onclick=()=>{const r=REC[cur],f=r.ing,has=q=>f.some(i=>q.test(i.ty+' '+i.n));
+$('howb').onclick=()=>how(1);function how(hd){const r=REC[cur],f=r.ing,has=q=>f.some(i=>q.test(i.ty+' '+i.n));
  const S=[[/^chick/,'雞肉切開最厚的地方沒有粉紅色，有溫度計的話要到 74°C'],[/^mince|辣腸|絞肉/,'絞肉、辣腸裡面沒有紅色'],[/^fish/,'魚肉不透明，用筷子一撥就散'],[/^shrimp/,'蝦子整隻變橘紅'],[/^clam/,'殼有打開，沒開的不要吃'],[/^egg 蛋液/,r.ves=='bowl'&&/蒸蛋/.test(r.n)?'輕輕搖一搖，中間不會流動':'蛋完全凝固，不流動'],[/羊肉塊/,r.min>50?'筷子能輕鬆插進肉裡':'切開沒有血水'],[/羊肋排/,'切開沒有血水，有溫度計的話要到 63°C'],[/^beef 牛肉片/,'肉片沒有紅色'],[/白米/,'米粒中間沒有白心'],[/牛腩|牛腱/,'筷子能輕鬆插進肉裡'],[/帶殼蛋/,'剝開蛋黃完全凝固'],[/^(hard|veg) |^leaf/,'蔬菜用筷子插得進去']].filter(a=>has(a[0])).map(a=>a[1]);
  const ck=r.m==2,T=[],post=[];for(const x of r.prep){const m=x.match(/^(.*?)[；，]?((?:熟了|出爐再|石榴籽最後).*)$/);if(m){if(m[1])T.push(m[1]);post.push(m[2])}else T.push(x)}if(ck){T.push(`外鍋倒 ${cup(r.heat)}水（量米杯，一杯 180 毫升）`);T.push('內鍋或盤子放進去，蓋上鍋蓋，按下開關');r.mids.forEach(x=>T.push(`大約第 ${r.mm(x.f)}鐘開蓋${x.tx}，小心蒸氣，再蓋回去`));T.push(`等開關自己跳起來，大約 ${r.min} 分鐘`);T.push(`先不要開蓋，燜 ${r.rest} 分鐘。還沒熟透，就外鍋再加半杯水，再按一次`)}
  else if(r.m){let p=0;T.push('蓋上微波蓋或盤子，留一條縫讓蒸氣出來');r.mids.forEach(x=>{T.push(`${r.heat}W 微波 ${r.mm(x.f-p)}鐘，拿出來${x.tx}`);p=x.f});T.push(`再 ${r.heat}W 微波 ${r.mm(1-p)}鐘`.replace(p?'':'再 ',''));T.push(`蓋著靜置 ${r.rest} 分鐘，餘熱會讓裡面熟透。沒熟就每次加 1 分鐘`)}
  else{T.splice(Math.max(0,T.length-1),0,`烤箱預熱到 ${r.heat}°C，上下火（有風扇的烤箱少 20°C）`);T.push(`放中層烤，全部 ${r.min} 分鐘`);r.mids.forEach(x=>T.push(`第 ${r.mm(x.f)}鐘：${x.tx}`));T.push(`戴隔熱手套拿出來${r.rest?`，靜置 ${r.rest} 分鐘再切`:''}`)}
- T.push(...post);$('how').innerHTML=`<h2>${r.n}<small>2 人份</small></h2><h3>材料</h3><ul>${f.map(i=>`<li><span>${i.n}${TR[i.n]?` <i lang="tr">${TR[i.n]}</i>`:''}</span><b>${i.amt}</b></li>`).join('')}</ul>${r.sauce.length?`<h3>調味</h3><p>${r.sauce.map(a=>a.join(' ')).join('、')}</p>`:''}<h3>做法</h3><ol>${T.map(x=>`<li>${x}</li>`).join('')}</ol><h3>怎樣算好了</h3><p>${S.join('；')||'熱透就好'}</p><h3>安全提醒</h3><p>${ck?'台灣買的 110V 電鍋不能直接插在土耳其的 220 到 230V 插座，會燒壞甚至起火，轉接頭沒有變壓功能；要用 220V 機型。開蓋時臉不要靠近，蒸氣很燙。':r.m?'不要放金屬、鋁箔、有金邊的碗盤，也不要微波帶殼的蛋。家裡是 700W 的話，時間多加 15% 左右。':'烤盤、烤皿和門都很燙，一定要戴隔熱手套。'}碰過生肉的醬料要煮滾才能再用。</p><button>知道了</button>`;
- $('how').querySelector('button').onclick=()=>$('how').close();$('how').showModal();$('how').scrollTop=0};
+ T.push(...post);const sf=ck?'台灣買的 110V 電鍋不能直接插土耳其的插座（220V），會燒壞甚至起火，轉接頭也沒用。要用 220V 的。':r.m?'不要放金屬、鋁箔、有金邊的碗盤。家裡是 700W 的話，時間多加一點。':'烤盤和門都很燙，一定要戴隔熱手套。';if(hd)return APPS.hand({n:r.n,items:f.map(i=>({n:i.n,amt:i.amt,tr:TR[i.n]||''})),sauce:r.sauce.map(a=>a.join(' ')),txt:r.prep.join('/'),slow:1,v:['tray','bowl','pot'][r.m],vs:t=>/平底鍋/.test(t)?'pan':/大碗|碗裡/.test(t)?'bowl':/盤子/.test(t)?'plate':['tray','bowl','pot'][r.m],cook:T.map(t=>({t,h:/^(外鍋|內鍋|烤箱預熱|放中層|蓋上|\d+W|再 \d+W)/.test(t)?['放進烤箱','放進微波爐','放進電鍋'][r.m]:/^(等開關|先不要開蓋|蓋著靜置|戴隔熱)/.test(t)?'等它好':'把料放好'})),done:S.join('；')||'熱透就好',tool:['烤箱、烤盤、隔熱手套','微波爐、可微波的大碗或盤子、蓋子','電鍋、量米杯'][r.m]+'、刀、砧板',note:sf,end:ck&&r.ves=='plate'?'沒有電鍋：大鍋放 3 公分高的水，中間倒扣一個碗，盤子放在碗上，蓋鍋、中火蒸一樣久。水快乾了就加熱水。':r.n=='番茄雞肉炊飯'?'沒有電鍋：改用有蓋子的小鍋，水加到 1 杯，煮滾後轉最小火蓋鍋 18 分鐘，關火燜 10 分鐘。按一下就煮飯的電子鍋：不用外鍋的水，直接按煮飯。':'',full:()=>how(0)});$('how').innerHTML=`<h2>${r.n}<small>2 人份</small></h2><h3>材料</h3><ul>${f.map(i=>`<li><span>${i.n}${TR[i.n]?` <i lang="tr">${TR[i.n]}</i>`:''}</span><b>${i.amt}</b></li>`).join('')}</ul>${r.sauce.length?`<h3>調味</h3><p>${r.sauce.map(a=>a.join(' ')).join('、')}</p>`:''}<h3>做法</h3><ol>${T.map(x=>`<li>${x}</li>`).join('')}</ol><h3>怎樣算好了</h3><p>${S.join('；')||'熱透就好'}</p><h3>安全提醒</h3><p>${ck?'台灣買的 110V 電鍋不能直接插在土耳其的 220 到 230V 插座，會燒壞甚至起火，轉接頭沒有變壓功能；要用 220V 機型。開蓋時臉不要靠近，蒸氣很燙。':r.m?'不要放金屬、鋁箔、有金邊的碗盤，也不要微波帶殼的蛋。家裡是 700W 的話，時間多加 15% 左右。':'烤盤、烤皿和門都很燙，一定要戴隔熱手套。'}碰過生肉的醬料要煮滾才能再用。</p><button>知道了</button>`;
+ $('how').querySelector('button').onclick=()=>$('how').close();$('how').showModal();$('how').scrollTop=0}
 // ───────── 3D ─────────
 function build(){
  const T=THREE,st=$('stage'),rd=new T.WebGLRenderer({antialias:true});APPS.ratio(rd);rd.outputEncoding=T.sRGBEncoding;rd.toneMapping=T.LinearToneMapping;rd.toneMappingExposure=.66;rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFSoftShadowMap;st.prepend(rd.domElement);
@@ -1711,12 +2124,12 @@ $('q').oninput=list;$('list').onclick=e=>{const b=e.target.closest('button');if(
 function openList(){list();$('dlg').showModal();$('dlg').scrollTop=0}$('pick').onclick=openList;
 const go=m=>{if(m==REC[cur].m)return;setDemo(false);fl=-1;fc='全部';const i=REC.findIndex(r=>r.m==m&&!ban(r));start(i<0?REC.findIndex(r=>r.m==m):i)};
 let last=0,uT=0;
-function loop(now){requestAnimationFrame(loop);if(ROOT.hidden){last=now;return}const dt=Math.min(.05,(now-last)/1000||0);last=now;const open=$('dlg').open||$('how').open;
+function loop(now){requestAnimationFrame(loop);if(ROOT.hidden){last=now;return}const dt=Math.min(.05,(now-last)/1000||0);last=now;const open=$('dlg').open||$('how').open||APPS.handOpen();
  if(!g.fin&&!open&&!busy){const f=g.in?g.r.min*60/30:g.out?Math.max(12,g.r.rest*60/6):g.on?62:1;let s=dt*speed*f;if(g.on||g.in||g.out)while(s>0){const h=Math.min(5,s);tick(g,h);s-=h}
   if(demo){const q=gate(g);if((q.s=='go'||q.s=='late')&&(hold+=dt)>.6){hold=0;next()}}}
  if((uT+=dt)>.12){uT=0;ui()}if(V&&!open)V.draw(dt,now)}
 const boot=d=>{let i=REC.findIndex(r=>bk(r)==d?.dish);if(i<0)i=Math.max(0,REC.findIndex(r=>!ban(r)));g=game(REC[i]);try{V=build();$('load').hidden=true}catch(e){console.error(e);V=null;$('load').textContent='這個瀏覽器開不了 3D 畫面，下面的按鈕和美味度還是可以玩'}start(i);requestAnimationFrame(loop)};
-APPS.b={boot,dish:()=>bk(REC[cur]),show(m){no=get(NOK,[]);go(m)}};
+APPS.b={boot,easy:()=>{no=get(NOK,[]);return REC.filter(r=>!r.lv&&!ban(r)).map(r=>({n:r.n,m:r.m,u:['烤','微','電'][r.m],t:Math.ceil((r.min+r.rest+8)/5)*5,items:r.ing.map(i=>({n:i.n,amt:i.amt,tr:TR[i.n]||''})),txt:r.prep.join('/'),slow:1}))},hand(n,m){start(REC.findIndex(r=>r.n==n&&r.m==(m??2)));how(1)},dish:()=>bk(REC[cur]),show(m){no=get(NOK,[]);go(m)}};
 }
 </script>
 <script>
@@ -1724,6 +2137,7 @@ APPS.b={boot,dish:()=>bk(REC[cur]),show(m){no=get(NOK,[]);go(m)}};
 {
 const ra=document.getElementById('appA'),rb=document.getElementById('appB'),K='wokSim.v1.tab';let tab=-1,up={},d0={};
 const show=m=>{tab=m;ra.hidden=m>=0;rb.hidden=m<0;const k=m<0?'a':'b';if(!up[k]){up[k]=1;APPS[k].boot({dish:d0[k]})}APPS[k].show(m);try{localStorage.setItem(K,m)}catch(e){}};
+APPS.go=(m,n)=>{if(m!=tab)show(m);APPS[m<0?'a':'b'].hand(n,m)};
 for(const x of document.querySelectorAll('.mach'))x.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&+b.dataset.m!=tab)show(+b.dataset.m)});
 for(const b of ra.querySelectorAll('.mach button'))b.setAttribute('aria-pressed',b.dataset.m=='-1');
 const boot=d=>{d0=d||{};let m=d0.tab;if(m==null)try{m=+(localStorage.getItem(K)??-1)}catch(e){m=-1}show([-1,0,1,2].includes(m)?m:-1)};
